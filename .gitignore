@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+__pycache__/
+
+# Signing keys never go in the repo (CI gets them from secrets).
+*.p12
+*.jks
+*.keystore
