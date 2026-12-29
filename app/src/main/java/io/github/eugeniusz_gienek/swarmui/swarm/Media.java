@@ -37,7 +37,10 @@ public final class Media {
     /** What's sent: the path, or the whole file. */
     String value() throws IOException {
         if (path != null) return path;
-        return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(file.toPath()));
+        byte[] all = Files.readAllBytes(file.toPath());
+        // It's done when it's picked already. But this is the only way out, so whatever comes here goes without the place where it was taken
+        if (mime.equals("image/jpeg") || mime.equals("image/png") || mime.equals("image/webp")) all = Strip.photo(all);
+        return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(all);
     }
 
     JSONObject write() {

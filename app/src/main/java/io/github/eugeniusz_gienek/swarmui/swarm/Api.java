@@ -39,13 +39,28 @@ public final class Api {
      * @throws Trouble the one that says most, if there were several
      */
     public static Api connect(List<String> bases, Site site, Http.Call call) throws Trouble {
-        Trouble best = null;
+        // More than one means that nobody has typed http:// or https://. Then a password isn't sent without encryption, but asked about
+        boolean guessed = bases.size() > 1;
+        Trouble best = null, certificate = null;
         for (String base : bases) {
+            Site to = site.at(base);
+            boolean open = guessed && !to.secure();
+            String there;
             try {
-                return connect(site.at(base), call, 0);
+                Api api = connect(open ? to.bare() : to, site, call, 0);
+                if (certificate == null || api.site.secure()) return api;
+                there = api.site.base;
             } catch (Trouble e) {
                 if (e.kind == Trouble.Kind.CANCELLED) throw e;
+                if (open && !e.base.startsWith("https://") && (e.kind == Trouble.Kind.PASSWORD || e.kind == Trouble.Kind.LOGIN)) e.open = e.base;
+                if (certificate == null && (e.kind == Trouble.Kind.UNKNOWN_CA || e.kind == Trouble.Kind.WRONG_NAME || e.kind == Trouble.Kind.EXPIRED)) certificate = e;
                 if (best == null || telling(e) > telling(best)) best = e;
+                there = e.open;
+            }
+            if (certificate != null && there != null) {
+                // There is encryption, it only needs a hand. Going without it has to be said, not found out later
+                certificate.open = there;
+                throw certificate;
             }
         }
         if (best == null) throw new Trouble(Trouble.Kind.ADDRESS, "");
@@ -64,6 +79,7 @@ public final class Api {
             case GATEWAY:
             case GATEWAY_TIMEOUT:
             case FORBIDDEN: return 6;
+            case DOWNGRADE: return 5;
             case NOT_SWARM:
             case NOT_FOUND:
             case WANTS_TLS: return 4;
@@ -75,14 +91,18 @@ public final class Api {
         }
     }
 
-    private static Api connect(Site site, Http.Call call, int moved) throws Trouble {
+    /** all has the passwords, even if they aren't for site. */
+    private static Api connect(Site site, Site all, Http.Call call, int moved) throws Trouble {
         Api api = new Api(site);
         try {
             api.renew(call);
             return api;
         } catch (Moved e) {
-            if (moved > 3) throw new Trouble(Trouble.Kind.NOT_SWARM, e.to);
-            return connect(site.at(e.to), call, moved + 1);
+            if (moved > 3) throw new Trouble(Trouble.Kind.NOT_SWARM, e.to).at(site.base);
+            Site next = all.at(e.to);
+            return connect(next.secure() || site.authorization != null || site.token != null ? next : next.bare(), all, call, moved + 1);
+        } catch (Trouble e) {
+            throw e.at(site.base);
         }
     }
 
@@ -100,8 +120,15 @@ public final class Api {
         if (answer.status >= 300 && answer.status < 400 && answer.location != null) {
             // Mostly nginx sending http to https. Only to the same machine: the password isn't for anybody else
             String to = answer.location;
+            if (to.startsWith("//")) to = (site.secure() ? "https:" : "http:") + to;
             int at = to.indexOf(SESSION);
-            if (at > 0 && new Site(to.substring(0, at), null, null, null).host().equalsIgnoreCase(site.host()) && !to.startsWith(site.base + "/")) {
+            if (at > 0 && to.startsWith("http") && new Site(to.substring(0, at), null, null, null).host().equalsIgnoreCase(site.host()) && !to.startsWith(site.base + "/")) {
+                // And never from https back to http, where everybody on the way could read it
+                if (site.secure() && !to.startsWith("https://")) {
+                    Trouble trouble = new Trouble(Trouble.Kind.DOWNGRADE, "→ " + to.substring(0, at));
+                    trouble.open = to.substring(0, at);
+                    throw trouble;
+                }
                 throw new Moved(to.substring(0, at));
             }
             throw new Trouble(Trouble.Kind.NOT_SWARM, "→ " + to).status(answer.status);

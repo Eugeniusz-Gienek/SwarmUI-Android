@@ -39,6 +39,8 @@ public final class Trouble extends IOException {
         PLAIN,
         /** http:// where the server wants https. */
         WANTS_TLS,
+        /** An https:// address that points to one with http://. */
+        DOWNGRADE,
         /** The proxy asks for a user name and a password. */
         PASSWORD,
         /** It has got some, and they are wrong. */
@@ -69,6 +71,10 @@ public final class Trouble extends IOException {
     public final List<X509Certificate> chain;
     /** For {@link Kind#PASSWORD}: true for a user name and password, false if it's another kind of key. */
     public boolean basic = true;
+    /** Which address it's about, if several were tried. */
+    public String base;
+    /** An address without encryption where it could go on. Nobody has asked for that one, so nothing secret has been sent there. Or null. */
+    public String open;
     /** The status that came over http, or 0. */
     public int status;
     /** SwarmUI's short name for an error, or null. */
@@ -86,6 +92,12 @@ public final class Trouble extends IOException {
         super(message, cause);
         this.kind = kind;
         this.chain = chain == null ? new ArrayList<>() : chain;
+    }
+
+    /** Notes where it happened, unless that's known already. */
+    public Trouble at(String base) {
+        if (this.base == null) this.base = base;
+        return this;
     }
 
     public Trouble status(int status) {

@@ -448,4 +448,14 @@
         <item quantity="many">jeszcze %1$d</item>
         <item quantity="other">jeszcze %1$d</item>
     </plurals>
+    <string name="open_secret">Droga do %1$s nie jest szyfrowana. Każdy po drodze mógłby odczytać hasło, więc nie zostało jeszcze wysłane.</string>
+    <string name="open_send">Wyślij bez szyfrowania</string>
+    <string name="open_other">Odpowiada też %1$s, ale bez szyfrowania.</string>
+    <string name="open_use">Kontynuuj bez szyfrowania</string>
+    <string name="open_connected">Połączono z %1$s, bez szyfrowania</string>
+    <string name="t_downgrade">Ten adres prowadzi do adresu bez szyfrowania</string>
+    <string name="a_downgrade">Przekierowuje z https:// na http://. Aplikacja tam nie poszła, bo wtedy każdy po drodze mógłby odczytać hasło i prompty. Jeśli przed SwarmUI stoi nginx, to pewnie w jednym z przekierowań jest „http://”.</string>
+    <string name="cant_bare">Ten plik może zdradzać, gdzie powstał</string>
+    <string name="cant_bare_words">Telefony i kamery zapisują w filmach i nagraniach miejsce, czas i swoją nazwę. Aplikacja usuwa to przed wysłaniem, ale z tym plikiem się nie udało.</string>
+    <string name="use_anyway">Użyj mimo to</string>
 </resources>

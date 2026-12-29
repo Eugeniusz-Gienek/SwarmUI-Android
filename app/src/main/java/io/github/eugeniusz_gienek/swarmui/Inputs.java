@@ -12,6 +12,7 @@ import android.provider.OpenableColumns;
 
 import io.github.eugeniusz_gienek.swarmui.swarm.Choice;
 import io.github.eugeniusz_gienek.swarmui.swarm.Media;
+import io.github.eugeniusz_gienek.swarmui.swarm.Strip;
 
 import java.io.DataInputStream;
 import java.io.EOFException;
@@ -31,7 +32,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.zip.InflaterInputStream;
 
-/** Pictures and other files on their way from the phone to SwarmUI. */
+/**
+ * Pictures and other files on their way from the phone to SwarmUI. Phones write into them where and when they were taken, and with what.
+ * That's nobody's business there, so it stays on the phone.
+ */
 final class Inputs {
     /** Longer than that only makes the way to the server longer. */
     private static final int LONGEST = 4096;
@@ -57,6 +61,27 @@ final class Inputs {
         if (files != null) for (File file : files) if (!used.contains(file) && !file.delete()) return;
     }
 
+    /** The file could only go with everything that's written into it. That's for the user to decide. */
+    static final class Telling extends IOException {
+        final transient Media media;
+
+        Telling(Media media, Throwable why) {
+            super(why);
+            this.media = media;
+        }
+    }
+
+    private static File copy(Context context, Uri uri) throws IOException {
+        File file = fresh(context, "in");
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("Nothing there");
+            Files.copy(in, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (SecurityException e) {
+            throw new IOException(e);
+        }
+        return file;
+    }
+
     private static String nameOf(ContentResolver resolver, Uri uri) {
         try (Cursor cursor = resolver.query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getString(0);
@@ -72,14 +97,17 @@ final class Inputs {
         ContentResolver resolver = context.getContentResolver();
         String name = nameOf(resolver, uri), type = resolver.getType(uri);
         if (type == null) type = Saved.mime(name);
-        File file = fresh(context, "in");
-        try (InputStream in = resolver.openInputStream(uri)) {
-            if (in == null) throw new IOException("Nothing there");
-            Files.copy(in, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        } catch (SecurityException e) {
-            throw new IOException(e);
+        File file = copy(context, uri);
+        if (type.startsWith("image/")) return picture(context, file, name);
+        File bare = fresh(context, "bare");
+        try {
+            if (!Strip.knows(file)) throw new IOException("Another kind of file");
+            Strip.clean(file, bare);
+        } catch (IOException | RuntimeException e) {
+            throw new Telling(new Media(file, null, type, name, 0, 0), e);
         }
-        return type.startsWith("image/") ? picture(context, file, name) : new Media(file, null, type, name, 0, 0);
+        Files.deleteIfExists(file.toPath());
+        return new Media(bare, null, type, name, 0, 0);
     }
 
     /** Makes a picture fit for sending: the right way up, not huge, and in a format that SwarmUI can read. */
@@ -88,22 +116,33 @@ final class Inputs {
         options.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(file.getPath(), options);
         String mime = options.outMimeType;
-        int width = options.outWidth, height = options.outHeight, turn = 0;
+        int width = options.outWidth, height = options.outHeight;
+        Matrix matrix = new Matrix();
         if (width <= 0) throw new IOException("Not a picture");
         try {
-            turn = turned(new ExifInterface(file.getPath()).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL));
+            upright(matrix, new ExifInterface(file.getPath()).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL));
         } catch (IOException e) {
             // No such information, so it's the right way up
         }
         boolean known = "image/png".equals(mime) || "image/jpeg".equals(mime) || "image/webp".equals(mime);
-        if (known && turn == 0 && Math.max(width, height) <= LONGEST) return new Media(file, null, mime, name, width, height);
+        if (known && matrix.isIdentity() && Math.max(width, height) <= LONGEST) {
+            try {
+                File bare = fresh(context, mime.substring(6));
+                Files.write(bare.toPath(), Strip.photo(Files.readAllBytes(file.toPath())));
+                BitmapFactory.decodeFile(bare.getPath(), options);
+                if (options.outWidth == width && options.outHeight == height) {
+                    Files.deleteIfExists(file.toPath());
+                    return new Media(bare, null, mime, name, width, height);
+                }
+            } catch (IOException e) {
+                // Something odd is in there, but painting it anew always works
+            }
+        }
         Bitmap bitmap = Pictures.decode(file, LONGEST);
         if (bitmap == null) throw new IOException("Not a picture");
         float by = Math.min(1f, (float) LONGEST / Math.max(bitmap.getWidth(), bitmap.getHeight()));
-        if (turn != 0 || by < 1) {
-            Matrix matrix = new Matrix();
-            matrix.postScale(by, by);
-            matrix.postRotate(turn);
+        matrix.postScale(by, by);
+        if (!matrix.isIdentity()) {
             bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
         }
         Media media = write(context, bitmap, name);
@@ -120,12 +159,41 @@ final class Inputs {
         return new Media(file, null, clear ? "image/png" : "image/jpeg", name, bitmap.getWidth(), bitmap.getHeight());
     }
 
-    private static int turned(int orientation) {
+    /** Phones turn pictures only on paper. Some cameras for selfies also mirror them like that. */
+    private static void upright(Matrix matrix, int orientation) {
         switch (orientation) {
-            case ExifInterface.ORIENTATION_ROTATE_90: return 90;
-            case ExifInterface.ORIENTATION_ROTATE_180: return 180;
-            case ExifInterface.ORIENTATION_ROTATE_270: return 270;
-            default: return 0;
+            case ExifInterface.ORIENTATION_TRANSPOSE:
+            case ExifInterface.ORIENTATION_ROTATE_90:
+                matrix.postRotate(90);
+                break;
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+            case ExifInterface.ORIENTATION_ROTATE_180:
+                matrix.postRotate(180);
+                break;
+            case ExifInterface.ORIENTATION_TRANSVERSE:
+            case ExifInterface.ORIENTATION_ROTATE_270:
+                matrix.postRotate(270);
+                break;
+            default:
+        }
+        switch (orientation) {
+            case ExifInterface.ORIENTATION_FLIP_HORIZONTAL:
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+            case ExifInterface.ORIENTATION_TRANSPOSE:
+            case ExifInterface.ORIENTATION_TRANSVERSE:
+                matrix.postScale(-1, 1);
+                break;
+            default:
+        }
+    }
+
+    /** The same for a picture that's just been picked. */
+    static String metadata(Context context, Uri uri) throws IOException {
+        File file = copy(context, uri);
+        try {
+            return metadata(file);
+        } finally {
+            Files.deleteIfExists(file.toPath());
         }
     }
 

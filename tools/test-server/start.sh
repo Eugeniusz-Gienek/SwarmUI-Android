@@ -5,7 +5,8 @@
 #   tools/test-server/start.sh <folder>     (needs git, dotnet, nginx, openssl, python3 with aiohttp, numpy and pillow)
 #
 # Ports: 7801 SwarmUI itself, 8443 https with password and websockets, 8444 https without websockets,
-#        8445 https with a certificate for another name, 8080 redirects to 8443
+#        8445 https with a certificate for another name, 8080 redirects to 8443,
+#        8081 http with password, 8082 http with an account of SwarmUI, 8448 https that redirects to 8081
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"; dir=$(cd "$1" && pwd)

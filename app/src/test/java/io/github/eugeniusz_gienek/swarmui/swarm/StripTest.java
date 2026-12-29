@@ -81,12 +81,79 @@ public class StripTest {
         byte[] words = box("udta", box("meta", big(0), box("ilst", box("\u00a9cmt", box("data", SECRET)))));
         same(join(box("ftyp", "isom"), box("moov", box("mvhd", "times"), box("trak", box("tkhd", "one"), box("udta", SECRET)), words), box("mdat", FRAMES)));
         same(join(box("ftyp", "qt  "), box("mdat", FRAMES), box("moov", words), box("uuid", SECRET)));
+        // Makers of cameras have boxes of their own
+        same(join(box("ftyp", "qt  "), box("moov", box("gps ", "secret place"), box("mvhd", big(0))), box("mdat", FRAMES), box("sefd", "secret phone")));
         // The last box may go on until the end
         same(join(box("ftyp", "isom"), box("moov", words), big(0), "mdat", FRAMES));
         byte[] tags = element(0x1254C367, element(0x7373, element(0x67C8, SECRET)));
         same(join(element(0x1A45DFA3, "webm"), element(0x18538067, element(0x1549A966, element(0x2AD7B1, "x"), element(0x7BA9, "secret")), tags, element(0x1F43B675, FRAMES))));
         // Written live, so nobody knew how long it gets
         same(join(element(0x1A45DFA3, "webm"), big(0x18538067), new byte[]{1, -1, -1, -1, -1, -1, -1, -1}, tags, element(0x1F43B675, FRAMES)));
+    }
+
+    @Test
+    public void whenItWasRecorded() throws IOException {
+        byte[] when = "12345678".getBytes(StandardCharsets.ISO_8859_1), nothing = new byte[8];
+        byte[][] both = {when, nothing};
+        byte[][] files = new byte[2][];
+        for (int i = 0; i < 2; i++) {
+            files[i] = join(box("ftyp", "isom"), box("moov", box("mvhd", big(0), both[i], "how long"), box("trak", box("tkhd", big(7), both[i], "one"),
+                    box("mdia", box("mdhd", big(1 << 24), both[i], both[i], "how long"), box("hdlr", big(0), "mhlrvide", i == 0 ? "secret camera" : new byte[13])))), box("mdat", FRAMES));
+        }
+        org.junit.Assert.assertArrayEquals(files[1], clean(files[0]));
+        same(join(element(0x1A45DFA3, "webm"), element(0x18538067, element(0x1549A966, element(0x4461, "secret d")), element(0x1F43B675, FRAMES))));
+    }
+
+    // ---- Photos ----
+
+    private static byte[] part(int kind, Object... inside) {
+        byte[] all = join(inside);
+        return join(0xff, kind, new byte[]{(byte) (all.length + 2 >> 8), (byte) (all.length + 2)}, all);
+    }
+
+    private static byte[] piece(String name, Object... inside) {
+        byte[] all = join(inside);
+        return join(big(all.length), name, all, "sum!");
+    }
+
+    private static void photo(byte[] before, byte[] wanted) throws IOException {
+        org.junit.Assert.assertArrayEquals(wanted, Strip.photo(before));
+        // Nothing left to do
+        assertTrue(wanted == Strip.photo(wanted));
+    }
+
+    @Test
+    public void photos() throws IOException {
+        byte[] start = {-1, -40}, end = {-1, -39};
+        byte[] jfif = part(0xe0, "JFIF\0", new byte[9]), icc = part(0xe2, "ICC_PROFILE\0", 1, 1, "colours"), adobe = part(0xee, "Adobe", new byte[7]);
+        byte[] table = part(0xdb, new byte[65]), size = part(0xc2, "size"), huffman = part(0xc4, "codes"), scan = part(0xda, "one"), other = part(0xda, "two");
+        // Bytes with 255 in the picture itself, and marks for starting anew
+        byte[] first = join(FRAMES, 0xff, 0, 0xff, 0xd0, FRAMES, 0xff, 0xd7), second = join(FRAMES, 0xff, 0);
+        photo(join(start, jfif, part(0xe1, "Exif\0\0", "secret place"), part(0xe1, "http://ns.adobe.com/xap/1.0/\0", "secret"), icc, part(0xe2, "MPF\0", "secret"), adobe,
+                        part(0xed, "Photoshop 3.0\0"), part(0xfe, "secret"), table, size, huffman, scan, first, 0xff, huffman, part(0xfe, "secret"), other, second, end, "secret video"),
+                join(start, jfif, icc, adobe, table, size, huffman, scan, first, huffman, other, second, end));
+
+        byte[] png = {-119, 'P', 'N', 'G', 13, 10, 26, 10};
+        byte[] head = piece("IHDR", "size"), gamma = piece("gAMA", "x"), data = piece("IDAT", FRAMES), last = piece("IEND");
+        photo(join(png, head, gamma, piece("eXIf", "secret"), piece("tEXt", "parameters\0", SECRET), piece("tIME", "secret"), data, data, piece("vpAg", "secret"), last, "secret"),
+                join(png, head, gamma, data, data, last));
+
+        byte[] seen = join(chunk("ICCP", "col"), chunk("VP8 ", FRAMES)), all = join(new byte[]{'W', 'E', 'B', 'P'}, chunk("VP8X", new byte[]{32 | 8 | 4, 0, 0, 0, 1, 0, 0, 1, 0, 0}), seen, chunk("EXIF", "secret"), chunk("XMP ", "secret!"));
+        byte[] bare = join("WEBP", chunk("VP8X", new byte[]{32, 0, 0, 0, 1, 0, 0, 1, 0, 0}), seen);
+        photo(join("RIFF", little(all.length), all, "secret behind it"), join("RIFF", little(bare.length), bare));
+    }
+
+    @Test
+    public void brokenPhotosDontGetThrough() {
+        for (byte[] file : new byte[][]{join(0xff, 0xd8, part(0xe1, "Exif")), join(0xff, 0xd8, 0xff, 0xe1, 0x70, 0, "Exif"), join(0xff, 0xd8, part(0xda, "x"), FRAMES), join("GIF89a", FRAMES), join(0xff, 0xd8, "?!"),
+                join(0x89, "PNG\r\n", 0x1a, "\n", big(-1), "IDAT", FRAMES), join("RIFF", little(5000), "WEBP", "VP8 ", little(4000), FRAMES), new byte[0]}) {
+            try {
+                Strip.photo(file);
+                fail();
+            } catch (IOException e) {
+                // As it should be. The app paints such a picture anew then
+            }
+        }
     }
 
     @Test
@@ -112,7 +179,9 @@ public class StripTest {
     public void ratherNothingThanHalfOfIt() throws IOException {
         for (byte[] file : new byte[][]{
                 join("OggS", SECRET, FRAMES),
-                join(box("ftyp", "isom"), box("moov", box("odd ", SECRET)), box("mdat", FRAMES)),
+                join(box("ftyp", "isom"), box("moov", box("trak", box("odd ", SECRET))), box("mdat", FRAMES)),
+                // The way of a camera, written down between the pictures
+                join(box("ftyp", "isom"), box("moov", box("trak", box("mdia", box("hdlr", big(0), "mhlrmeta", "GPS ")))), box("mdat", FRAMES)),
                 join(box("ftyp", "isom"), big(5000), "moov", FRAMES)}) {
             File from = folder.newFile(), to = new File(folder.getRoot(), "clean");
             Files.write(from.toPath(), file);

@@ -29,6 +29,7 @@ final class TroubleWords {
             case TLS: return c.getString(R.string.t_tls);
             case PLAIN: return c.getString(R.string.t_plain);
             case WANTS_TLS: return c.getString(R.string.t_wants_tls);
+            case DOWNGRADE: return c.getString(R.string.t_downgrade);
             case PASSWORD: return c.getString(trouble.basic ? R.string.t_password : R.string.t_key);
             case WRONG_PASSWORD: return c.getString(R.string.t_wrong_password);
             case LOGIN: return c.getString("ratelimit".equals(trouble.id) ? R.string.t_too_often : "invalid_login".equals(trouble.id) ? R.string.t_wrong_login : R.string.t_login);
@@ -58,6 +59,7 @@ final class TroubleWords {
             case TLS: return c.getString(R.string.a_tls);
             case PLAIN: return c.getString(R.string.a_plain);
             case WANTS_TLS: return c.getString(R.string.a_wants_tls);
+            case DOWNGRADE: return c.getString(R.string.a_downgrade);
             case PASSWORD: return c.getString(trouble.basic ? R.string.a_password : R.string.a_key);
             case WRONG_PASSWORD: return c.getString(R.string.a_wrong_password);
             case LOGIN: return c.getString("ratelimit".equals(trouble.id) ? R.string.a_too_often : R.string.a_login);
@@ -80,6 +82,7 @@ final class TroubleWords {
             case TLS:
             case BROKEN:
             case NOT_SWARM:
+            case DOWNGRADE:
             case FORBIDDEN:
             case GATEWAY:
                 return trouble.getMessage();
@@ -138,6 +141,7 @@ final class TroubleWords {
             case TLS:
             case PLAIN:
             case WANTS_TLS:
+            case DOWNGRADE:
             case PASSWORD:
             case WRONG_PASSWORD:
             case LOGIN:

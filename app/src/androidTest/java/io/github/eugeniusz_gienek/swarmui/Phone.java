@@ -191,6 +191,18 @@ final class Phone {
         TEST.waitForIdleSync();
     }
 
+    private static long down;
+
+    /** One finger, step by step, for what "input" is too coarse for. what is one of MotionEvent.ACTION_... */
+    static void finger(int what, float x, float y) {
+        long now = SystemClock.uptimeMillis();
+        if (what == android.view.MotionEvent.ACTION_DOWN) down = now;
+        android.view.MotionEvent event = android.view.MotionEvent.obtain(down, now, what, x, y, 0);
+        event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        TEST.sendPointerSync(event);
+        event.recycle();
+    }
+
     static void touch(int x, int y) {
         shell("input tap " + x + " " + y);
         SystemClock.sleep(500);

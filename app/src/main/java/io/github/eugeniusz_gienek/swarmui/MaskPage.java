@@ -17,6 +17,7 @@ import android.widget.LinearLayout;
 
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
 import io.github.eugeniusz_gienek.swarmui.swarm.Media;
+import io.github.eugeniusz_gienek.swarmui.swarm.Scale;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -66,7 +67,7 @@ final class MaskPage extends Page {
         };
         fill[0].run();
         tools.addView(chips);
-        View size = Ui.slider(activity, 100, 30, at -> board.size(at), () -> { });
+        View size = new Slider(activity, new Scale(0, 100, 0, 100, 1), 30, at -> board.size((int) Math.round(at)), () -> { }).plain();
         size.setContentDescription(text(R.string.brush_size));
         tools.addView(size, Ui.rest());
         page.addView(tools);

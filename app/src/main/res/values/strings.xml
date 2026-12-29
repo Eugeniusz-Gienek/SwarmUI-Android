@@ -441,4 +441,14 @@
         <item quantity="one">%1$d to go</item>
         <item quantity="other">%1$d to go</item>
     </plurals>
+    <string name="open_secret">There’s no encryption on the way to %1$s. Everybody in between could read the password, so it hasn’t been sent yet.</string>
+    <string name="open_send">Send it without encryption</string>
+    <string name="open_other">There’s also an answer from %1$s, but without encryption.</string>
+    <string name="open_use">Go on without encryption</string>
+    <string name="open_connected">Connected to %1$s, without encryption</string>
+    <string name="t_downgrade">This address leads to one without encryption</string>
+    <string name="a_downgrade">It points from https:// to http://. The app didn’t follow, because then everybody on the way could read your password and your prompts. If nginx is in front of SwarmUI, there’s probably an “http://” in one of its redirects.</string>
+    <string name="cant_bare">This file may say where it was recorded</string>
+    <string name="cant_bare_words">Phones and cameras write the place, the time and their own name into videos and sounds. The app takes that out before anything is sent, but with this file it couldn’t.</string>
+    <string name="use_anyway">Use it anyway</string>
 </resources>

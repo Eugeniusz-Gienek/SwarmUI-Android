@@ -448,4 +448,14 @@
         <item quantity="many">ще %1$d</item>
         <item quantity="other">ще %1$d</item>
     </plurals>
+    <string name="open_secret">Шлях до %1$s не шифрується. Кожен на цьому шляху міг би прочитати пароль, тож його ще не надіслано.</string>
+    <string name="open_send">Надіслати без шифрування</string>
+    <string name="open_other">Відповідає також %1$s, але без шифрування.</string>
+    <string name="open_use">Продовжити без шифрування</string>
+    <string name="open_connected">З’єднано з %1$s, без шифрування</string>
+    <string name="t_downgrade">Ця адреса веде на адресу без шифрування</string>
+    <string name="a_downgrade">Вона переспрямовує з https:// на http://. Застосунок туди не пішов, бо тоді кожен на цьому шляху міг би прочитати пароль і промпти. Якщо перед SwarmUI стоїть nginx, то, мабуть, в одному з його переспрямувань є «http://».</string>
+    <string name="cant_bare">Цей файл може видати, де його записано</string>
+    <string name="cant_bare_words">Телефони й камери записують у відео та звуки місце, час і свою назву. Застосунок прибирає це перед надсиланням, але з цим файлом не вийшло.</string>
+    <string name="use_anyway">Усе одно використати</string>
 </resources>

@@ -29,6 +29,8 @@ final class ConnectPage extends Page {
     private final boolean fresh;
     private final Server draft;
     private Trouble trouble;
+    /** What was in the address field when the trouble came up. */
+    private String tried = "";
     private boolean more;
     private Http.Call call;
     private int turn;
@@ -259,6 +261,7 @@ final class ConnectPage extends Page {
         switch (trouble.kind) {
             case PASSWORD:
             case WRONG_PASSWORD:
+                openly(card);
                 if (trouble.basic || draft.lock.equals(Server.BASIC)) {
                     draft.lock = Server.BASIC;
                     EditText user = field(R.string.user, draft.user, Ui.NAME, text -> draft.user = text);
@@ -272,17 +275,18 @@ final class ConnectPage extends Page {
                     onGo(key);
                     card.addView(key, Ui.below(activity, 12));
                 }
-                TroubleWords.add(card, Ui.button(activity, text(R.string.get_in), true, this::go));
+                TroubleWords.add(card, Ui.button(activity, text(trouble.open != null ? R.string.open_send : R.string.get_in), true, this::goThere));
                 break;
             case LOGIN:
+                openly(card);
                 EditText account = field(R.string.account, draft.account, Ui.NAME, text -> draft.account = text.trim());
                 EditText secret = field(R.string.password, "", Ui.SECRET, text -> { });
                 card.addView(account, Ui.below(activity, 12));
                 card.addView(secret, Ui.below(activity, 10));
-                TroubleWords.add(card, Ui.button(activity, text(R.string.log_in), true, () -> login(secret.getText().toString())));
+                TroubleWords.add(card, Ui.button(activity, text(trouble.open != null ? R.string.open_send : R.string.log_in), true, () -> login(secret.getText().toString())));
                 TroubleWords.add(card, Ui.button(activity, text(R.string.use_token), false, () -> Sheet.type(activity, text(R.string.use_token), text(R.string.token_hint), "", Ui.SECRET, text(R.string.log_in), token -> {
                     draft.token = token;
-                    go();
+                    goThere();
                 })));
                 break;
             case UNKNOWN_CA:
@@ -322,12 +326,35 @@ final class ConnectPage extends Page {
             default:
                 if (trouble.passing()) TroubleWords.add(card, Ui.button(activity, text(R.string.try_again), true, this::go));
         }
+        if (trouble.open != null && trouble.kind != Trouble.Kind.PASSWORD && trouble.kind != Trouble.Kind.LOGIN) {
+            if (trouble.kind != Trouble.Kind.DOWNGRADE) card.addView(Ui.body(activity, text(R.string.open_other, trouble.open)), Ui.below(activity, 14));
+            TroubleWords.add(card, Ui.button(activity, text(R.string.open_use), false, this::goThere));
+        }
         help.addView(card, Ui.below(activity, 16));
+    }
+
+    /** Says what it means to type a password now, if there's no encryption and nobody has asked for that. */
+    private void openly(LinearLayout card) {
+        if (trouble.open == null) return;
+        TextView words = Ui.withIcon(Ui.body(activity, text(R.string.open_secret, trouble.open)), R.drawable.ic_warn, R.color.warn);
+        words.setPadding(dp(14), dp(12), dp(14), dp(12));
+        words.setBackground(Ui.shape(activity, R.color.raised, 14));
+        card.addView(words, Ui.below(activity, 12));
+    }
+
+    /** Goes on where the trouble came up. If that's an address without encryption, it's written down now, so it's clear what is meant. */
+    private void goThere() {
+        agreed();
+        go();
+    }
+
+    private void agreed() {
+        if (trouble != null && trouble.open != null && address.getText().toString().equals(tried)) address.setText(trouble.open);
     }
 
     private void onGo(EditText input) {
         input.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        Ui.entered(input, this::go);
+        Ui.entered(input, this::goThere);
     }
 
     private void exactly(LinearLayout card, X509Certificate shown) {
@@ -358,6 +385,7 @@ final class ConnectPage extends Page {
     // ---- Connecting ----
 
     private void login(String password) {
+        agreed();
         busy(true);
         int mine = ++turn;
         Site site = draft.site().as(null);
@@ -408,10 +436,17 @@ final class ConnectPage extends Page {
             busy(false);
             Api api = (Api) all[0];
             draft.base = api.site.base;
+            boolean open = typed.bases.size() > 1 && !api.site.secure();
+            if (open) {
+                // It let the app in without any of this, and from now on it would be sent along without encryption
+                draft.lock = Server.OPEN;
+                draft.token = "";
+            }
             swarm.store.keep(draft);
             swarm.welcome(draft, api, (Fields) all[1], (JSONObject) all[2], (JSONObject) all[3]);
             trouble = null;
             activity.go(MainActivity.CREATE);
+            if (open) Ui.say(activity, text(R.string.open_connected, draft.base));
         }, e -> {
             if (mine == turn) wrong(e);
         });
@@ -439,6 +474,9 @@ final class ConnectPage extends Page {
         busy(false);
         if (e.kind == Trouble.Kind.CANCELLED) return;
         trouble = e;
+        tried = address.getText().toString();
+        // Logging in has to go to the address that asked for it
+        if (e.base != null) draft.base = e.base;
         // What was found out about the address stays, what was typed isn't thrown away
         fill();
         // The button that goes on is next to the password then, and one of them is enough

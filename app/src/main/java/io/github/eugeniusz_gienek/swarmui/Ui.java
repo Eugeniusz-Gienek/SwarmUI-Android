@@ -25,7 +25,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -201,15 +200,20 @@ final class Ui {
 
     static ImageButton iconButton(Context c, int icon, int says, Runnable tap) {
         ImageButton button = new ImageButton(c);
+        icon(button, icon, c.getString(says), 48);
+        button.setOnClickListener(v -> tap.run());
+        return button;
+    }
+
+    static void icon(ImageButton button, int icon, String says, float size) {
+        Context c = button.getContext();
         button.setImageResource(icon);
         button.setImageTintList(ColorStateList.valueOf(c.getColor(R.color.ink)));
         button.setBackground(tappable(c, 0, 24));
         button.setScaleType(ImageView.ScaleType.CENTER);
-        button.setContentDescription(c.getString(says));
-        button.setTooltipText(c.getString(says));
-        button.setLayoutParams(square(c, 48));
-        button.setOnClickListener(v -> tap.run());
-        return button;
+        button.setContentDescription(says);
+        button.setTooltipText(says);
+        button.setLayoutParams(square(c, size));
     }
 
     static TextView button(Context c, CharSequence text, boolean main, Runnable tap) {
@@ -323,33 +327,6 @@ final class Ui {
     /** A soft click under the finger. */
     static void tick(View view) {
         view.performHapticFeedback(Build.VERSION.SDK_INT >= 34 ? HapticFeedbackConstants.SEGMENT_TICK : HapticFeedbackConstants.CLOCK_TICK);
-    }
-
-    static SeekBar slider(Context c, int steps, int at, Consumer<Integer> moved, Runnable done) {
-        SeekBar bar = new Slider(c, moved, done);
-        bar.setMax(Math.max(1, steps));
-        bar.setProgress(at);
-        bar.setMinimumHeight(dp(c, 40));
-        bar.setSplitTrack(false);
-        bar.setProgressTintList(ColorStateList.valueOf(c.getColor(R.color.accent)));
-        bar.setThumbTintList(ColorStateList.valueOf(c.getColor(R.color.accent)));
-        bar.setProgressBackgroundTintList(ColorStateList.valueOf(c.getColor(R.color.quiet)));
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar view, int progress, boolean user) {
-                // From keys and TalkBack. What fingers do is up to Slider
-                if (user) moved.accept(progress);
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar view) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar view) {
-            }
-        });
-        return bar;
     }
 
     // ---- Typing ----

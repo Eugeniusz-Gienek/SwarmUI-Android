@@ -438,4 +438,14 @@
         <item quantity="one">vielä %1$d</item>
         <item quantity="other">vielä %1$d</item>
     </plurals>
+    <string name="open_secret">Yhteys osoitteeseen %1$s ei ole salattu. Kuka tahansa matkan varrella voisi lukea salasanan, joten sitä ei ole vielä lähetetty.</string>
+    <string name="open_send">Lähetä ilman salausta</string>
+    <string name="open_other">Myös %1$s vastaa, mutta ilman salausta.</string>
+    <string name="open_use">Jatka ilman salausta</string>
+    <string name="open_connected">Yhdistetty: %1$s, ilman salausta</string>
+    <string name="t_downgrade">Tämä osoite johtaa salaamattomaan osoitteeseen</string>
+    <string name="a_downgrade">Se ohjaa osoitteesta https:// osoitteeseen http://. Sovellus ei seurannut, koska silloin kuka tahansa matkan varrella voisi lukea salasanasi ja promptisi. Jos SwarmUI:n edessä on nginx, jossakin sen uudelleenohjauksessa on luultavasti ”http://”.</string>
+    <string name="cant_bare">Tämä tiedosto saattaa kertoa, missä se on tallennettu</string>
+    <string name="cant_bare_words">Puhelimet ja kamerat kirjoittavat videoihin ja ääniin paikan, ajan ja oman nimensä. Sovellus poistaa ne ennen lähettämistä, mutta tästä tiedostosta se ei onnistunut.</string>
+    <string name="use_anyway">Käytä silti</string>
 </resources>

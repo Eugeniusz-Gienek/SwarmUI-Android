@@ -1,0 +1,5 @@
+- Sliders for real fingers: they go over round values, don't slip when you lift the finger, and there's − and + for exact steps. Hold them to go faster
+- Weights and other values go beyond the slider's usual end: pull it there, and it makes more room
+- Photos, videos and sounds from the phone are sent without the place, the time and the camera inside
+- A password isn't sent without encryption anymore, unless you say so
+- Fixed: logging in to SwarmUI when only the computer's name was typed

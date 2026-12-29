@@ -33,6 +33,12 @@ None of it goes into Android's cloud backup or to a new phone. Uninstalling the 
 - What you **copy** is in Android's clipboard, like everything you copy. Prompts are marked as sensitive there, so Android doesn't show them in its little preview
 - "Open in the browser" gives the browser the address of your server, not the password
 
+## What goes to the server
+
+- What you've written and set, and the pictures, videos and sounds that you've picked for it. Phones write into those where and when they were
+  recorded and with what. The app takes that out before anything is sent, without making the picture or the video worse. If it can't, it asks you first
+- Your password, but never without encryption unless you've agreed to that: by typing `http://` in front of the address, or when the app asks
+
 ## What happens on the server
 
 That's not up to the app. SwarmUI saves pictures with their prompts in its output folder, writes a log, and whoever runs the server can see both.

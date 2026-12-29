@@ -370,8 +370,9 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         intent.setAction(Intent.ACTION_MAIN);
         if (uri != null) {
             Work.run(() -> {
-                Media media = Inputs.take(this, uri);
-                return new Object[]{media, media.file == null ? null : Inputs.metadata(media.file)};
+                // First, as nothing of that is left in the copy that goes to the server
+                String metadata = Inputs.metadata(this, uri);
+                return new Object[]{Inputs.take(this, uri), metadata};
             }, got -> received((Media) got[0], (String) got[1]), e -> Ui.say(this, R.string.cant_read_file));
         } else if (text != null && !text.trim().isEmpty()) {
             go(CREATE);

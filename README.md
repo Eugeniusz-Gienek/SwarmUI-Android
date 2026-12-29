@@ -27,7 +27,7 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
   an update of the app. Basic and advanced ones, groups, search, and an explanation for each
 - **Live previews** while it generates, several pictures at once, the queue, and a stop button that stops
 - **No accidents while scrolling**: the prompt and everything else fold up separately, down to the picture and the Generate button. Sliders only move when you pull
-  their knob
+  their knob, over round values and without slipping when you lift the finger. − and + next to them make exact steps, and any value can be typed
 - **Prompts on a phone**: tap a word and make it stronger or weaker, suggestions while you type (if SwarmUI has a word list),
   LoRAs, embeddings, wildcards, regions and segments from a menu instead of from memory
 - **Init images and masks**: from the phone, the gallery or another app, and you paint the mask with your finger
@@ -81,6 +81,8 @@ location / {
 - Sharing a picture offers "only the picture" first. SwarmUI writes the prompt and all settings into its files, videos included, so whoever gets
   the full file gets the prompt. Saving to the phone can leave it out, too. If it can't be taken out of a file (Ogg sounds), the app says so
   instead of pretending
+- Photos, videos and sounds from the phone go to the server without the place, the time and the camera that phones write into them
+- A password never goes out without encryption, unless you've typed `http://` or said yes when the app asks
 - App lock with the phone's fingerprint or PIN, if you want one. It also hides the app in the app switcher
 - Nothing goes into Android's cloud backup
 

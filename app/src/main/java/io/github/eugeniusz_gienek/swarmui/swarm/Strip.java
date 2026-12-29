@@ -1,6 +1,7 @@
 package io.github.eugeniusz_gienek.swarmui.swarm;
 
 import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -15,8 +16,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Takes the prompt out of videos, sounds and animations. SwarmUI writes it into the place for comments. What's seen and heard stays bit
- * for bit as it is: the comments are only overwritten with nothing, so everything else keeps its place in the file.
+ * Takes out of files what isn't seen or heard, in both directions. What comes from SwarmUI has the prompt in the place for comments. What
+ * goes there from the phone often says where, when and with what it was recorded.
+ *
+ * Videos, sounds and animations stay bit for bit as they are: the comments are only overwritten with nothing, so everything else keeps
+ * its place in the file.
  *
  * In the end the file is searched for what SwarmUI always writes. If it's still there, or the file isn't understood, there's an
  * exception instead of a file that only seems to be clean.
@@ -26,7 +30,13 @@ public final class Strip {
     private static final String MARK = "sui_image_params";
     private static final Set<String> WAVE = new HashSet<>(Arrays.asList("fmt ", "data", "fact", "JUNK")),
             WEBP = new HashSet<>(Arrays.asList("VP8X", "ANIM", "ANMF", "VP8 ", "VP8L", "ALPH", "ICCP")),
-            MP4_INSIDE = new HashSet<>(Arrays.asList("moov", "trak", "mdia", "minf")), MP4_AWAY = new HashSet<>(Arrays.asList("udta", "meta", "uuid"));
+            MP4_INSIDE = new HashSet<>(Arrays.asList("moov", "trak", "mdia", "minf")), MP4_AWAY = new HashSet<>(Arrays.asList("udta", "meta", "uuid")),
+            // Makers of cameras put boxes of their own next to these
+            MP4_OUTSIDE = new HashSet<>(Arrays.asList("ftyp", "styp", "moov", "mdat", "moof", "mfra", "sidx", "ssix", "pdin", "wide", "free", "skip")),
+            MP4_MOVIE = new HashSet<>(Arrays.asList("mvhd", "trak", "mvex", "iods", "free", "skip")),
+            MP4_TIMES = new HashSet<>(Arrays.asList("mvhd", "tkhd", "mdhd"));
+    private static final Set<String> PNG = new HashSet<>(Arrays.asList("IHDR", "PLTE", "IDAT", "IEND", "tRNS", "cHRM", "gAMA", "iCCP", "sBIT", "sRGB", "cICP", "mDCV", "cLLI",
+            "bKGD", "acTL", "fcTL", "fdAT"));
 
     private Strip() {
     }
@@ -53,7 +63,7 @@ public final class Strip {
                     else if (is(head, 0, "fLaC")) flac(file);
                     else if (is(head, 0, "\u001aEß£")) matroska(file);
                     else if (is(head, 0, "OggS")) throw new IOException("Ogg");
-                    else mp4(file, 0, file.length());
+                    else mp4(file, 0, file.length(), null);
                 }
             }
             if (contains(to, MARK)) throw new IOException("Still in there");
@@ -94,7 +104,7 @@ public final class Strip {
 
     // ---- MP4 and MOV: boxes in boxes ----
 
-    private static void mp4(RandomAccessFile file, long from, long to) throws IOException {
+    private static void mp4(RandomAccessFile file, long from, long to, String around) throws IOException {
         for (long at = from; at + 8 <= to; ) {
             file.seek(at);
             long size = file.readInt() & 0xffffffffL, head = 8;
@@ -107,14 +117,26 @@ public final class Strip {
             }
             if (size < head) throw new IOException("Not a box");
             inside(at + size, to);
-            if (MP4_AWAY.contains(name)) {
+            boolean ours = around == null ? MP4_OUTSIDE.contains(name) : !around.equals("moov") || MP4_MOVIE.contains(name);
+            if (MP4_AWAY.contains(name) || !ours) {
                 file.seek(at + 4);
                 file.write("free".getBytes(StandardCharsets.ISO_8859_1));
                 nothing(file, at + head, at + size);
             } else if (name.equals("free") || name.equals("skip")) {
                 nothing(file, at + head, at + size);
             } else if (MP4_INSIDE.contains(name)) {
-                mp4(file, at + head, at + size);
+                mp4(file, at + head, at + size, name);
+            } else if (MP4_TIMES.contains(name)) {
+                // When it was recorded, and when it was changed
+                file.seek(at + head);
+                int length = file.read() == 1 ? 16 : 8;
+                if (size >= head + 4 + length) nothing(file, at + head + 4, at + head + 4 + length);
+            } else if (name.equals("hdlr") && size >= head + 12) {
+                file.seek(at + head + 8);
+                // Some cameras write the way they went into a track of its own, between the pictures
+                if (name(file).equals("meta")) throw new IOException("A track that's neither picture nor sound");
+                // Behind that comes a name, and some write the one of the camera there
+                nothing(file, at + head + 12, at + size);
             }
             at += size;
         }
@@ -122,7 +144,7 @@ public final class Strip {
 
     // ---- WebM and Matroska: elements with sizes of any length ----
 
-    private static final long SEGMENT = 0x18538067L, TAGS = 0x1254C367L, INFO = 0x1549A966L, TITLE = 0x7BA9L, ATTACHMENTS = 0x1941A469L, VOID = 0xECL, UNKNOWN = -1;
+    private static final long SEGMENT = 0x18538067L, TAGS = 0x1254C367L, INFO = 0x1549A966L, TITLE = 0x7BA9L, ATTACHMENTS = 0x1941A469L, VOID = 0xECL, DATE = 0x4461L, UNKNOWN = -1;
 
     private static long number(RandomAccessFile file, boolean keepMark) throws IOException {
         int first = file.readUnsignedByte(), length = Integer.numberOfLeadingZeros(first) - 23;
@@ -155,7 +177,7 @@ public final class Strip {
             if (size == UNKNOWN) throw new IOException("Endless element");
             long end = start + size;
             inside(end, to);
-            if (id == TAGS || id == TITLE || id == ATTACHMENTS || id == VOID) emptied(file, at, end);
+            if (id == TAGS || id == TITLE || id == ATTACHMENTS || id == DATE || id == VOID) emptied(file, at, end);
             else if (id == INFO) elements(file, start, end);
             at = end;
         }
@@ -309,6 +331,96 @@ public final class Strip {
                 }
             }
         }
+    }
+
+    // ---- Photos: only what's needed to see them ----
+
+    /**
+     * A JPEG, PNG or WebP without the place, the time, the camera, small previews and whatever comes after the picture, like the video of
+     * a "motion photo". The picture itself isn't touched, so it doesn't lose anything.
+     *
+     * @return the same bytes if there's nothing to take out
+     */
+    public static byte[] photo(byte[] all) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(all.length);
+        try {
+            if (is(all, 0, "\u00ff\u00d8")) jpeg(all, out);
+            else if (is(all, 0, "\u0089PNG\r\n\u001a\n")) png(all, out);
+            else if (is(all, 0, "RIFF") && is(all, 8, "WEBP")) webp(all, out);
+            else throw new IOException("Another kind of picture");
+        } catch (ArrayIndexOutOfBoundsException | IllegalArgumentException e) {
+            throw new IOException("Cut off", e);
+        }
+        return out.size() == all.length ? all : out.toByteArray();
+    }
+
+    private static int big(byte[] all, int at, int length) {
+        int value = 0;
+        for (int i = 0; i < length; i++) value = value << 8 | all[at + i] & 255;
+        return value;
+    }
+
+    private static void copy(byte[] all, int from, int to, ByteArrayOutputStream out) throws IOException {
+        if (to > all.length || to < from) throw new IOException("Cut off");
+        out.write(all, from, to - from);
+    }
+
+    private static void jpeg(byte[] all, ByteArrayOutputStream out) throws IOException {
+        copy(all, 0, 2, out);
+        for (int at = 2; ; ) {
+            if ((all[at] & 255) != 255) throw new IOException("Not a marker");
+            // Any number of these may come first
+            while ((all[at + 1] & 255) == 255) at++;
+            int kind = all[at + 1] & 255;
+            if (kind == 0xd9) {
+                copy(all, at, at + 2, out);
+                return;
+            }
+            int end = at + 2 + big(all, at + 2, 2);
+            // How the picture is packed, colours, and nothing else
+            boolean needed = kind >= 0xc0 && kind <= 0xdf || kind == 0xe0 && is(all, at + 4, "JFIF\0") && end - at == 18 || kind == 0xe2 && is(all, at + 4, "ICC_PROFILE\0")
+                    || kind == 0xee && is(all, at + 4, "Adobe");
+            if (needed) copy(all, at, end, out);
+            at = end;
+            if (kind != 0xda) continue;
+            // The picture, up to the next marker that isn't part of it
+            while ((all[at] & 255) != 255 || all[at + 1] == 0 || (all[at + 1] & 0xf8) == 0xd0) at++;
+            copy(all, end, at, out);
+        }
+    }
+
+    private static void png(byte[] all, ByteArrayOutputStream out) throws IOException {
+        copy(all, 0, 8, out);
+        for (int at = 8; ; ) {
+            int length = big(all, at, 4);
+            if (length < 0 || length > all.length) throw new IOException("Cut off");
+            String name = new String(all, at + 4, 4, StandardCharsets.ISO_8859_1);
+            if (PNG.contains(name)) copy(all, at, at + 12 + length, out);
+            at += 12 + length;
+            if (name.equals("IEND")) return;
+        }
+    }
+
+    private static void webp(byte[] all, ByteArrayOutputStream out) throws IOException {
+        copy(all, 0, 12, out);
+        long whole = 8 + (Integer.reverseBytes(big(all, 4, 4)) & 0xffffffffL);
+        int last = (int) Math.min(all.length, whole);
+        for (int at = 12; at + 8 <= last; ) {
+            int length = Integer.reverseBytes(big(all, at + 4, 4)), end = at + 8 + length;
+            if (length < 0 || end > last) throw new IOException("Cut off");
+            if (WEBP.contains(new String(all, at, 4, StandardCharsets.ISO_8859_1))) {
+                copy(all, at, end, out);
+                if ((length & 1) == 1) out.write(0);
+            }
+            at = end + (length & 1);
+        }
+        byte[] now = out.toByteArray();
+        int size = Integer.reverseBytes(now.length - 8);
+        for (int i = 0; i < 4; i++) now[4 + i] = (byte) (size >> 24 - 8 * i);
+        // Says that there's EXIF and XMP
+        if (is(now, 12, "VP8X")) now[20] &= ~(8 | 4);
+        out.reset();
+        out.write(now);
     }
 
     // ---- Looking if it's really gone ----

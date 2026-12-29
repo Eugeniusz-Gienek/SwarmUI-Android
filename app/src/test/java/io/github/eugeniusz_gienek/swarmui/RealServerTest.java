@@ -75,6 +75,58 @@ public class RealServerTest {
         assertEquals(null, trouble("https://localhost:8445", null, exactly));
     }
 
+    private static Trouble wrong(String typed, Site site) {
+        try {
+            Api.connect(Site.read(typed).bases, site, null);
+            fail(typed);
+            return null;
+        } catch (Trouble e) {
+            return e;
+        }
+    }
+
+    private String heard() throws Exception {
+        java.nio.file.Path log = Paths.get(folder, "nginx", "heard.log");
+        String all = new String(Files.readAllBytes(log), java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(log, new byte[0]);
+        return all;
+    }
+
+    /** Without encryption a password only goes where somebody has said so. */
+    @Test
+    public void keepsPasswordsToItself() throws Exception {
+        Site site = new Site("", KEY, "a token", home);
+        heard();
+        // Back from https to http: doesn't go there at all
+        Trouble trouble = wrong("https://localhost:8448", site);
+        assertEquals(Trouble.Kind.DOWNGRADE, trouble.kind);
+        assertEquals("http://localhost:8081", trouble.open);
+        assertEquals("", heard());
+        // Only a guess: it asks, but without the password
+        trouble = wrong("localhost:8081", site);
+        assertEquals(Trouble.Kind.PASSWORD, trouble.kind);
+        assertEquals("http://localhost:8081", trouble.open);
+        assertEquals("POST /API/GetNewSession [-] [-]", heard().trim());
+        trouble = wrong("localhost:8082", site);
+        assertEquals(Trouble.Kind.LOGIN, trouble.kind);
+        assertEquals("http://localhost:8082", trouble.base);
+        assertEquals("POST /API/GetNewSession [-] [-]", heard().trim());
+        // Now it's meant
+        Api api = Api.connect(Site.read("http://localhost:8081").bases, site.as(null), null);
+        assertEquals("http://localhost:8081", api.site.base);
+        assertTrue(heard().contains("[" + KEY + "]"));
+        // https with an unknown CA isn't left out only because there's something without encryption next to it
+        List<String> both = java.util.Arrays.asList("https://localhost:8443", "http://localhost:7801");
+        try {
+            Api.connect(both, new Site("", null, null, nobody), null);
+            fail();
+        } catch (Trouble e) {
+            assertEquals(Trouble.Kind.UNKNOWN_CA, e.kind);
+            assertEquals("http://localhost:7801", e.open);
+        }
+        assertEquals("http://localhost:7801", Api.connect(java.util.Arrays.asList("https://localhost:7801", "http://localhost:7801"), site, null).site.base);
+    }
+
     /** Waits for what a generation says. */
     private static final class Ear implements Generator.Listener {
         final List<Generator.Item> done = Collections.synchronizedList(new ArrayList<>());

@@ -443,4 +443,14 @@
         <item quantity="many">encore %1$d</item>
         <item quantity="other">encore %1$d</item>
     </plurals>
+    <string name="open_secret">Le chemin vers %1$s n’est pas chiffré. N’importe qui entre les deux pourrait lire le mot de passe, il n’a donc pas encore été envoyé.</string>
+    <string name="open_send">Envoyer sans chiffrement</string>
+    <string name="open_other">%1$s répond aussi, mais sans chiffrement.</string>
+    <string name="open_use">Continuer sans chiffrement</string>
+    <string name="open_connected">Connecté à %1$s, sans chiffrement</string>
+    <string name="t_downgrade">Cette adresse mène à une autre sans chiffrement</string>
+    <string name="a_downgrade">Elle redirige de https:// vers http://. L’appli ne l’a pas suivie, car n’importe qui en chemin pourrait alors lire ton mot de passe et tes prompts. S’il y a un nginx devant SwarmUI, l’une de ses redirections contient sans doute « http:// ».</string>
+    <string name="cant_bare">Ce fichier dit peut-être où il a été enregistré</string>
+    <string name="cant_bare_words">Les téléphones et les caméras écrivent le lieu, l’heure et leur nom dans les vidéos et les sons. L’appli les retire avant tout envoi, mais avec ce fichier elle n’a pas pu.</string>
+    <string name="use_anyway">L’utiliser quand même</string>
 </resources>

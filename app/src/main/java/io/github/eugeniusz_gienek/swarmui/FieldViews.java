@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -18,6 +17,7 @@ import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
 import io.github.eugeniusz_gienek.swarmui.swarm.Media;
 import io.github.eugeniusz_gienek.swarmui.swarm.Param;
+import io.github.eugeniusz_gienek.swarmui.swarm.Scale;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +28,9 @@ final class FieldViews {
     interface Changes {
         /** A value is different now. */
         void value(Param param);
+
+        /** A number is where somebody wants it to be, and nobody is moving it any more. */
+        void settled(Param param);
 
         /** Other fields may have to come or go. */
         void structure();
@@ -189,35 +192,34 @@ final class FieldViews {
     }
 
     private View slider(Param param, LinearLayout below) {
-        double low = param.viewMin, high = Math.max(low + param.step, param.viewMax);
-        // More positions than a finger can tell apart make no sense
-        double step = param.step;
-        while ((high - low) / step > 400) step *= 2;
-        double by = step;
-        int steps = (int) Math.round((high - low) / by);
         TextView box = box("", () -> { });
-        SeekBar[] bar = new SeekBar[1];
+        Slider bar = new Slider(activity, new Scale(param), number(choice().get(param), param.viewMin), now -> {
+            String value = param.fit(Json.plain(now));
+            set(param, value);
+            box.setText(shown(param, value));
+        }, () -> changes.settled(param));
+        bar.setContentDescription(param.name);
         Runnable refresh = () -> {
             String value = choice().get(param);
             box.setText(shown(param, value));
-            bar[0].setProgress((int) Math.round((number(value, low) - low) / by));
+            bar.to(number(value, param.viewMin));
         };
-        int[] last = {-1};
-        bar[0] = Ui.slider(activity, steps, 0, at -> {
-            String value = param.fit(Json.plain(low + at * by));
-            set(param, value);
-            box.setText(shown(param, value));
-            if (at != last[0]) Ui.tick(bar[0]);
-            last[0] = at;
-        }, changes::structure);
-        bar[0].setContentDescription(param.name);
-        refresh.run();
+        below.addView(bar, Ui.wide());
+        return stepped(param, box, refresh);
+    }
+
+    /** − value +. The value itself can be typed. */
+    private LinearLayout stepped(Param param, TextView box, Runnable refresh) {
+        LinearLayout row = Ui.row(activity);
+        row.addView(step(param, -1, refresh));
+        row.addView(box);
+        row.addView(step(param, 1, refresh));
         box.setOnClickListener(v -> type(param, () -> {
             refresh.run();
-            changes.structure();
+            changes.settled(param);
         }));
-        below.addView(bar[0], Ui.wide());
-        return box;
+        refresh.run();
+        return row;
     }
 
     String shown(Param param, String value) {
@@ -252,26 +254,17 @@ final class FieldViews {
     }
 
     private View number(Param param, LinearLayout below) {
-        LinearLayout row = Ui.row(activity);
         TextView box = box(shown(param, choice().get(param)), () -> { });
         TextView seconds = param.view == Param.View.VIDEO_FRAMES ? Ui.quiet(activity, "") : null;
         Runnable refresh = () -> {
             box.setText(shown(param, choice().get(param)));
             if (seconds != null) seconds.setText(seconds(param));
         };
-        row.addView(step(param, -1, refresh));
-        row.addView(box);
-        row.addView(step(param, 1, refresh));
-        box.setOnClickListener(v -> type(param, () -> {
-            refresh.run();
-            changes.structure();
-        }));
         if (seconds != null) {
             seconds.setGravity(Gravity.END);
             below.addView(seconds, Ui.wide());
         }
-        refresh.run();
-        return row;
+        return stepped(param, box, refresh);
     }
 
     /** 81 frames say little, 3.4 seconds say a lot. */
@@ -282,14 +275,14 @@ final class FieldViews {
     }
 
     private View step(Param param, int way, Runnable refresh) {
-        View button = Ui.iconButton(activity, way < 0 ? R.drawable.ic_minus : R.drawable.ic_add, way < 0 ? R.string.less : R.string.more, () -> {
-            String value = param.fit(Json.plain(number(choice().get(param), 0) + way * param.step));
-            if (value == null) return;
+        Scale scale = new Scale(param);
+        return new Stepper(activity, way, param.name, times -> {
+            String before = choice().get(param), value = param.fit(Json.plain(scale.next(number(before, 0), way, times * param.step)));
+            if (value == null || value.equals(before)) return false;
             set(param, value);
             refresh.run();
-        });
-        button.setLayoutParams(Ui.square(activity, 44));
-        return button;
+            return true;
+        }, () -> changes.settled(param));
     }
 
     private View seed(Param param) {
@@ -390,12 +383,12 @@ final class FieldViews {
             below.addView(row, Ui.wide());
         }
         LinearLayout chips = Ui.row(activity);
-        Ui.addChip(chips, Ui.withIcon(Ui.chip(activity, text(now == null ? R.string.from_phone : R.string.another), false, () -> activity.pick(kind, uri -> Work.run(() -> Inputs.take(activity, uri), taken -> {
+        Ui.addChip(chips, Ui.withIcon(Ui.chip(activity, text(now == null ? R.string.from_phone : R.string.another), false, () -> activity.pick(kind, uri -> take(uri, taken -> {
             choice().set(param, taken);
             choice().touch(param);
             changes.value(param);
             changes.structure();
-        }, e -> Ui.say(activity, R.string.cant_read_file)))), picture ? R.drawable.ic_image : R.drawable.ic_attach, R.color.ink));
+        }))), picture ? R.drawable.ic_image : R.drawable.ic_attach, R.color.ink));
         if (param.id.equals("maskimage")) {
             Param base = swarm.fields.get("initimage");
             Media under = base == null ? null : choice().media(base);
@@ -423,6 +416,14 @@ final class FieldViews {
         }
         below.addView(Ui.strip(activity, chips), Ui.below(activity, now == null ? 0 : 8));
         return null;
+    }
+
+    /** Takes what was picked, without the place where it was recorded. If that's not possible, it's up to the user. */
+    private void take(android.net.Uri uri, java.util.function.Consumer<Media> then) {
+        Work.run(() -> Inputs.take(activity, uri), then, e -> {
+            if (!(e.getCause() instanceof Inputs.Telling)) Ui.say(activity, R.string.cant_read_file);
+            else Sheet.ask(activity, text(R.string.cant_bare), text(R.string.cant_bare_words), text(R.string.use_anyway), () -> then.accept(((Inputs.Telling) e.getCause()).media));
+        });
     }
 
     /** Shows a picture that's on the phone or on the server. */

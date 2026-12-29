@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import android.os.Build;
 import android.os.SystemClock;
 import android.util.Base64;
+import android.view.MotionEvent;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -17,6 +18,7 @@ import io.github.eugeniusz_gienek.swarmui.net.Trust;
 import io.github.eugeniusz_gienek.swarmui.swarm.Choice;
 import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
+import io.github.eugeniusz_gienek.swarmui.swarm.Media;
 
 import org.junit.FixMethodOrder;
 import org.junit.Test;
@@ -331,6 +333,88 @@ public class SwarmTest {
         });
     }
 
+    /** Fingers roll when they're lifted, and nobody can hit one step out of fifty. */
+    @Test
+    public void ed_slidersForFingers() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "20");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+            Ui.keyboard(activity.getWindow().getDecorView(), false);
+        });
+        SystemClock.sleep(800);
+        Slider steps = shownSlider(activity, "Steps");
+        double by = Phone.get(steps::by);
+        assertTrue("a place wide enough for a finger: " + by, by >= 2 && by <= 5);
+        // Four places further, waiting there, and then rolling over to the next one while it's lifted
+        int[] at = place(steps);
+        float wide = Phone.get(() -> (float) (steps.line() * by / 50)), start = at[0] + Ui.dp(activity, 24), there = start + 4 * wide;
+        Phone.finger(MotionEvent.ACTION_DOWN, at[0], at[1]);
+        Phone.finger(MotionEvent.ACTION_MOVE, start, at[1]);
+        for (int i = 1; i <= 8; i++) {
+            Phone.finger(MotionEvent.ACTION_MOVE, start + (there - start) * i / 8, at[1] + i);
+            SystemClock.sleep(20);
+        }
+        SystemClock.sleep(400);
+        double meant = Phone.get(() -> number("steps"));
+        assertEquals(steps.scale.near(20 + 4 * by, by), meant, by);
+        float roll = Math.min(Ui.dp(activity, 9.5f), wide * 0.9f);
+        Phone.finger(MotionEvent.ACTION_MOVE, there + roll, at[1] + 8);
+        double rolled = Phone.get(() -> number("steps"));
+        Phone.finger(MotionEvent.ACTION_UP, there + roll, at[1] + 8);
+        SystemClock.sleep(300);
+        android.util.Log.i("SwarmTest", "One place is " + by + " and " + Math.round(wide / Ui.dp(activity, 1)) + " dp. Meant " + meant + ", rolled to " + rolled);
+        assertEquals(meant, Phone.get(() -> number("steps")), 0);
+        // Exactly one more, and exactly one less
+        Phone.tap("Steps, " + words(R.string.more));
+        assertEquals(meant + 1, Phone.get(() -> number("steps")), 0);
+        Phone.tap("Steps, " + words(R.string.less));
+        Phone.tap("Steps, " + words(R.string.less));
+        assertEquals(meant - 1, Phone.get(() -> number("steps")), 0);
+        SystemClock.sleep(300);
+        Phone.picture("12h-steps");
+        // Held, it goes on and on, and stops with the finger
+        int[] more = Phone.where("Steps, " + words(R.string.more));
+        Phone.finger(MotionEvent.ACTION_DOWN, more[0] + more[2] / 2f, more[1] + more[3] / 2f);
+        SystemClock.sleep(1300);
+        Phone.finger(MotionEvent.ACTION_UP, more[0] + more[2] / 2f, more[1] + more[3] / 2f);
+        double held = Phone.get(() -> number("steps"));
+        assertTrue(meant + " " + held, held > meant + 2);
+        SystemClock.sleep(500);
+        assertEquals(held, Phone.get(() -> number("steps")), 0);
+        // The usual end isn't the last one
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "50");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        SystemClock.sleep(500);
+        Slider wider = shownSlider(activity, "Steps");
+        assertEquals(100, Phone.get(() -> wider.scale.high()), 0);
+        Phone.comfortable(activity, "sliders");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "20");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+    }
+
+    private static double number(String field) {
+        return Double.parseDouble(swarm().choice.get(swarm().fields, field));
+    }
+
+    /** Finds a slider and brings it into the middle of the screen. */
+    private static Slider shownSlider(MainActivity activity, String name) {
+        Slider[] found = new Slider[1];
+        Phone.wait("the slider " + name, 10, () -> Phone.get(() -> {
+            found[0] = slider(activity.getWindow().getDecorView(), name);
+            return found[0] != null && found[0].getWidth() > 0;
+        }));
+        Phone.on(() -> found[0].requestRectangleOnScreen(new android.graphics.Rect(0, -300, found[0].getWidth(), found[0].getHeight() + 300), true));
+        SystemClock.sleep(600);
+        return found[0];
+    }
+
     private static Slider slider(android.view.View in, String name) {
         if (in instanceof Slider && name.contentEquals(String.valueOf(in.getContentDescription()))) return (Slider) in;
         if (in instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) in).getChildCount(); i++) {
@@ -363,6 +447,19 @@ public class SwarmTest {
         SystemClock.sleep(300);
         Phone.picture("15-with-lora");
         Phone.comfortable(activity, "loras");
+        // 2 isn't the end: pulled there, there's more room
+        for (double end : new double[]{2, 4}) {
+            int[] at = place(shownSlider(activity, "watercolor"));
+            Phone.swipe(at[0], at[1], activity.getResources().getDisplayMetrics().widthPixels - 2, at[1]);
+            assertEquals(end, Phone.get(() -> swarm().choice.loras.get(0).weight), 0);
+        }
+        Phone.picture("15b-strong-lora");
+        Phone.tap("watercolor, " + words(R.string.less));
+        assertEquals(3.95, Phone.get(() -> swarm().choice.loras.get(0).weight), 0);
+        Phone.on(() -> {
+            swarm().choice.loras.get(0).weight = 0.8;
+            swarm().tell(Swarm.CHOICE);
+        });
         Phone.tapBegins(words(R.string.generate));
         Phone.wait("a picture with it", 60, () -> Phone.get(() -> !swarm().generating() && swarm().items.get(0).done() && swarm().items.get(0).metadata.contains("watercolor")));
         assertNull(Phone.get(() -> swarm().problem));
@@ -563,6 +660,103 @@ public class SwarmTest {
         assertNull(Phone.get(() -> swarm().problem));
         Phone.on(() -> swarm().forget(swarm().server));
         ready();
+    }
+
+    /** A name alone doesn't say if encryption is wanted, so a password waits until somebody has said that it may go without. */
+    @Test
+    public void ln_withoutEncryption() {
+        MainActivity activity = Phone.open();
+        ready();
+        // The proxy's password
+        Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
+        Phone.type(words(R.string.address), HOME + ":8081");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_password), 30);
+        Phone.see(Phone.CONTEXT.getString(R.string.open_secret, "http://" + HOME + ":8081"));
+        Phone.picture("26d-not-encrypted");
+        Phone.comfortable(activity, "not encrypted");
+        Phone.type(words(R.string.user), "windy");
+        Phone.type(words(R.string.password), "demo pass");
+        Phone.tap(words(R.string.open_send));
+        Phone.see("Core Parameters", 30);
+        assertEquals("http://" + HOME + ":8081", Phone.get(() -> swarm().server.base));
+        Phone.on(() -> swarm().forget(swarm().server));
+        // An account of SwarmUI, which has to be asked at the address that wants it
+        Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
+        Phone.type(words(R.string.address), HOME + ":8082");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_login), 30);
+        Phone.see(Phone.CONTEXT.getString(R.string.open_secret, "http://" + HOME + ":8082"));
+        Phone.type(words(R.string.account), "tester");
+        Phone.type(words(R.string.password), "open sesame");
+        Phone.tap(words(R.string.open_send));
+        Phone.see("Core Parameters", 30);
+        assertEquals("tester", Phone.get(() -> swarm().api.user));
+        Phone.on(() -> swarm().forget(swarm().server));
+        // A server that sends everybody from https back to http
+        Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
+        Phone.type(words(R.string.address), "https://" + HOME + ":8448");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_unknown_ca), 30);
+        Phone.on(() -> ((ConnectPage) activity.current()).addCa(Trust.read(ca())));
+        Phone.see(words(R.string.t_downgrade), 30);
+        Phone.picture("26e-back-to-http");
+        Phone.comfortable(activity, "back to http");
+        Phone.tap(words(R.string.open_use));
+        Phone.see(words(R.string.t_password), 30);
+        // That was the question already
+        assertFalse(Phone.sees(words(R.string.open_send)));
+        ready();
+    }
+
+    /** What a phone writes into its photos and videos stays on the phone. */
+    @Test
+    public void ga_photosTellNothing() throws Exception {
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(64, 48, android.graphics.Bitmap.Config.ARGB_8888);
+        for (int x = 0; x < 64; x++) for (int y = 0; y < 48; y++) bitmap.setPixel(x, y, x < 32 ? 0xffff0000 : 0xff0000ff);
+        // Which way it lies, its size when it's upright, and if the top left corner is red then
+        int[][] ways = {{0, 64, 1}, {1, 64, 1}, {2, 64, 0}, {3, 64, 0}, {4, 64, 1}, {5, 48, 1}, {6, 48, 1}, {7, 48, 0}, {8, 48, 0}};
+        for (int[] way : ways) {
+            File file = Inputs.fresh(Phone.CONTEXT, "in");
+            try (java.io.OutputStream out = Files.newOutputStream(file.toPath())) {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, out);
+            }
+            android.media.ExifInterface before = new android.media.ExifInterface(file.getPath());
+            before.setAttribute(android.media.ExifInterface.TAG_ORIENTATION, String.valueOf(way[0]));
+            before.setAttribute(android.media.ExifInterface.TAG_MODEL, "Secret Phone");
+            before.setAttribute(android.media.ExifInterface.TAG_DATETIME, "2026:12:29 15:46:00");
+            before.setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE, "50/1,3/1,41/1");
+            before.setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE_REF, "N");
+            before.setAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE, "19/1,56/1,18/1");
+            before.setAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE_REF, "E");
+            before.saveAttributes();
+            assertTrue(new String(Files.readAllBytes(file.toPath()), StandardCharsets.ISO_8859_1).contains("Secret Phone"));
+            Media media = Inputs.picture(Phone.CONTEXT, file, "photo.jpg");
+            android.media.ExifInterface after = new android.media.ExifInterface(media.file.getPath());
+            assertNull(after.getAttribute(android.media.ExifInterface.TAG_MODEL));
+            assertNull(after.getAttribute(android.media.ExifInterface.TAG_DATETIME));
+            assertFalse(after.getLatLong(new float[2]));
+            assertFalse(new String(Files.readAllBytes(media.file.toPath()), StandardCharsets.ISO_8859_1).contains("Exif"));
+            assertFalse(file.exists());
+            android.graphics.Bitmap upright = android.graphics.BitmapFactory.decodeFile(media.file.getPath());
+            assertEquals("" + way[0], way[1], upright.getWidth());
+            assertEquals("" + way[0], way[1], media.width);
+            assertEquals("" + way[0], way[2] == 1, android.graphics.Color.red(upright.getPixel(4, 4)) > 128);
+        }
+        // A video that can be cleaned, and a sound that can't
+        byte[] video = "\0\0\0\u000cftypisom\0\0\0\u001cmoov\0\0\0\u0014udtaSecretPlace!\0\0\0\u000emdatFrames".getBytes(StandardCharsets.ISO_8859_1);
+        File film = new File(Phone.CONTEXT.getCacheDir(), "film.mp4"), song = new File(Phone.CONTEXT.getCacheDir(), "song.ogg");
+        Files.write(film.toPath(), video);
+        Files.write(song.toPath(), "OggS and so on, Secret Place".getBytes(StandardCharsets.ISO_8859_1));
+        String sent = new String(Files.readAllBytes(Inputs.take(Phone.CONTEXT, android.net.Uri.fromFile(film)).file.toPath()), StandardCharsets.ISO_8859_1);
+        assertTrue(sent.contains("Frames") && !sent.contains("Secret"));
+        try {
+            Inputs.take(Phone.CONTEXT, android.net.Uri.fromFile(song));
+            org.junit.Assert.fail("Nobody was asked");
+        } catch (Inputs.Telling e) {
+            assertTrue(e.media.file.exists());
+        }
+        assertTrue(film.delete() && song.delete());
     }
 
     @Test

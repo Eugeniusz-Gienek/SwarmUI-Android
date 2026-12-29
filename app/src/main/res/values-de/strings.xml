@@ -438,4 +438,14 @@
         <item quantity="one">noch %1$d</item>
         <item quantity="other">noch %1$d</item>
     </plurals>
+    <string name="open_secret">Der Weg zu %1$s ist nicht verschlüsselt. Jeder dazwischen könnte das Passwort mitlesen, deshalb wurde es noch nicht gesendet.</string>
+    <string name="open_send">Unverschlüsselt senden</string>
+    <string name="open_other">Auch %1$s antwortet, aber ohne Verschlüsselung.</string>
+    <string name="open_use">Ohne Verschlüsselung weiter</string>
+    <string name="open_connected">Verbunden mit %1$s, ohne Verschlüsselung</string>
+    <string name="t_downgrade">Diese Adresse führt zu einer ohne Verschlüsselung</string>
+    <string name="a_downgrade">Sie leitet von https:// auf http:// um. Die App ist dem nicht gefolgt, denn dann könnte jeder unterwegs dein Passwort und deine Prompts mitlesen. Wenn nginx vor SwarmUI steht, enthält vermutlich eine seiner Weiterleitungen „http://“.</string>
+    <string name="cant_bare">Diese Datei verrät vielleicht, wo sie aufgenommen wurde</string>
+    <string name="cant_bare_words">Handys und Kameras schreiben den Ort, die Zeit und ihren Namen in Videos und Tonaufnahmen. Die App nimmt das vor dem Senden heraus, aber bei dieser Datei ging das nicht.</string>
+    <string name="use_anyway">Trotzdem verwenden</string>
 </resources>

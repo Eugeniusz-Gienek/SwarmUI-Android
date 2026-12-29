@@ -443,4 +443,14 @@
         <item quantity="many">faltan %1$d</item>
         <item quantity="other">faltan %1$d</item>
     </plurals>
+    <string name="open_secret">El camino hasta %1$s no está cifrado. Cualquiera que esté en medio podría leer la contraseña, así que aún no se ha enviado.</string>
+    <string name="open_send">Enviar sin cifrado</string>
+    <string name="open_other">También responde %1$s, pero sin cifrado.</string>
+    <string name="open_use">Seguir sin cifrado</string>
+    <string name="open_connected">Conectado a %1$s, sin cifrado</string>
+    <string name="t_downgrade">Esta dirección lleva a otra sin cifrado</string>
+    <string name="a_downgrade">Redirige de https:// a http://. La app no la ha seguido, porque entonces cualquiera en el camino podría leer tu contraseña y tus prompts. Si delante de SwarmUI hay un nginx, es probable que una de sus redirecciones tenga «http://».</string>
+    <string name="cant_bare">Este archivo puede revelar dónde se grabó</string>
+    <string name="cant_bare_words">Los teléfonos y las cámaras escriben el lugar, la hora y su propio nombre en los vídeos y sonidos. La app lo quita antes de enviar nada, pero con este archivo no ha podido.</string>
+    <string name="use_anyway">Usarlo de todos modos</string>
 </resources>

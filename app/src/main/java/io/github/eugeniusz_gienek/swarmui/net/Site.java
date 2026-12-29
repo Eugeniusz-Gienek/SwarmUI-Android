@@ -39,6 +39,11 @@ public final class Site {
         return new Site(base, authorization, otherToken, trust);
     }
 
+    /** The same without any password. */
+    public Site bare() {
+        return new Site(base, null, null, trust);
+    }
+
     public boolean secure() {
         return base.startsWith("https://");
     }

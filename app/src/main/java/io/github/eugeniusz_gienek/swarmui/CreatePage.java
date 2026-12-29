@@ -10,7 +10,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -23,6 +22,7 @@ import io.github.eugeniusz_gienek.swarmui.swarm.Lora;
 import io.github.eugeniusz_gienek.swarmui.swarm.Media;
 import io.github.eugeniusz_gienek.swarmui.swarm.Meta;
 import io.github.eugeniusz_gienek.swarmui.swarm.Param;
+import io.github.eugeniusz_gienek.swarmui.swarm.Scale;
 
 import org.json.JSONObject;
 
@@ -488,15 +488,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
         sheet.item(R.drawable.ic_image, text(R.string.use_as_init), text(R.string.init_words), () -> pick(this::init));
         sheet.item(R.drawable.ic_attach, text(R.string.use_in_prompt), text(R.string.in_prompt_words), () -> pick(this::attach));
         sheet.item(R.drawable.ic_reuse, text(R.string.read_settings), text(R.string.read_settings_words), () -> activity.pick("image/*", uri -> Work.run(() -> {
-            // Not through Inputs.take: that may write the picture anew, without what's hidden in it
-            java.io.File file = Inputs.fresh(activity, "read");
-            try (java.io.InputStream in = activity.getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new java.io.IOException("Nothing there");
-                java.nio.file.Files.copy(in, file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                return Meta.read(Inputs.metadata(file));
-            } finally {
-                java.nio.file.Files.deleteIfExists(file.toPath());
-            }
+            // Not through Inputs.take: that leaves out everything that's hidden in a picture
+            return Meta.read(Inputs.metadata(activity, uri));
         }, meta -> {
             if (meta.empty()) new Sheet(activity).title(text(R.string.no_settings_inside)).words(text(R.string.no_settings_inside_words)).show();
             else reuse(meta);
@@ -590,7 +583,10 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private View lora(Lora lora) {
         LinearLayout box = Ui.column(activity);
         LinearLayout row = Ui.row(activity);
-        TextView name = Ui.oneLine(Ui.body(activity, Fields.last(lora.name)));
+        String called = Fields.last(lora.name);
+        TextView name = Ui.body(activity, called);
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setMinHeight(dp(44));
         name.setGravity(Gravity.CENTER_VERTICAL);
         name.setOnClickListener(v -> activity.open(new ModelPage(activity, "LoRA", lora.name)));
@@ -600,25 +596,35 @@ final class CreatePage extends Page implements FieldViews.Changes {
         weight.setMinWidth(dp(56));
         weight.setMinHeight(dp(40));
         weight.setBackground(Ui.tappable(activity, R.color.raised, 12));
-        row.addView(weight);
-        // From -1 to 2 covers what LoRAs are used with. The rest can be typed
-        SeekBar bar = Ui.slider(activity, 60, (int) Math.round((lora.weight + 1) * 20), at -> {
-            lora.weight = Math.round((at / 20.0 - 1) * 100) / 100.0;
-            weight.setText(weight(lora.weight));
+        // Most are used between -1 and 2. That's only what the slider starts with, some models want a lot more
+        Param weights = swarm.fields == null ? null : swarm.fields.get("loraweights");
+        boolean told = weights != null && weights.max < 9999999;
+        Scale scale = new Scale(told ? weights.min : -10, told ? weights.max : 10, -1, 2, 0.05);
+        Slider bar = new Slider(activity, scale, lora.weight, now -> {
+            lora.weight = now;
+            weight.setText(weight(now));
             swarm.changed();
         }, () -> { });
-        bar.setContentDescription(Fields.last(lora.name));
-        weight.setOnClickListener(v -> Sheet.type(activity, Fields.last(lora.name), "-10 – 10", Json.plain(lora.weight),
+        bar.setContentDescription(called);
+        java.util.function.DoublePredicate set = now -> {
+            if (now == lora.weight) return false;
+            lora.weight = now;
+            weight.setText(weight(now));
+            bar.to(now);
+            swarm.changed();
+            return true;
+        };
+        weight.setOnClickListener(v -> Sheet.type(activity, called, Json.plain(scale.min) + " – " + Json.plain(scale.max), Json.plain(lora.weight),
                 android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED, text(R.string.ok), typed -> {
                     try {
-                        lora.weight = Math.max(-10, Math.min(10, Double.parseDouble(typed.replace(',', '.'))));
+                        set.test(Math.max(scale.min, Math.min(scale.max, Double.parseDouble(typed.replace(',', '.')))));
                     } catch (NumberFormatException e) {
-                        return;
+                        // Nothing typed, nothing changed
                     }
-                    weight.setText(weight(lora.weight));
-                    bar.setProgress((int) Math.round((lora.weight + 1) * 20));
-                    swarm.changed();
                 }));
+        row.addView(new Stepper(activity, -1, called, times -> set.test(scale.next(lora.weight, -1, times * scale.step)), () -> { }));
+        row.addView(weight);
+        row.addView(new Stepper(activity, 1, called, times -> set.test(scale.next(lora.weight, 1, times * scale.step)), () -> { }));
         row.addView(Ui.iconButton(activity, R.drawable.ic_more, R.string.more_actions, () -> {
             Sheet sheet = new Sheet(activity).title(Fields.last(lora.name));
             sheet.item(R.drawable.ic_info, R.string.details, () -> activity.open(new ModelPage(activity, "LoRA", lora.name)));
@@ -719,6 +725,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private void fillSections(LinearLayout list, String wanted) {
         list.removeAllViews();
         counts.clear();
+        built.clear();
+        this.wanted = wanted;
         boolean advanced = swarm.store.is(Store.ADVANCED, false);
         for (Fields.Section section : swarm.fields.sections) {
             LinearLayout card = Ui.card(activity);
@@ -731,11 +739,32 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private static final Set<String> ELSEWHERE = new HashSet<>(java.util.Arrays.asList("prompt", "negativeprompt", "model", "loras", "loraweights", "loratencweights",
             "lorasectionconfinement", "promptimages", "promptaudios", "promptvideos"));
 
-    private boolean section(LinearLayout to, Fields.Section section, boolean advanced, String wanted) {
+    /** Which fields there are at the moment, and what they were filtered by. */
+    private final Set<String> built = new HashSet<>();
+    private String wanted = "";
+
+    /** What there is to set in this section. Null if there's no point in the whole section. */
+    private List<Param> shown(Fields.Section section, boolean advanced, String wanted) {
         // Like in the browser: without a picture in the prompt there's nothing to set about it
-        if (section.group != null && section.group.id.equals("imageprompting") && swarm.choice.promptImages.isEmpty() && wanted.isEmpty() && !swarm.choice.on(section.group)) return false;
+        if (section.group != null && section.group.id.equals("imageprompting") && swarm.choice.promptImages.isEmpty() && wanted.isEmpty() && !swarm.choice.on(section.group)) return null;
         List<Param> shown = new ArrayList<>();
         for (Param param : section.params) if (!ELSEWHERE.contains(param.id) && swarm.choice.shown(swarm.fields, param, swarm.features, advanced, wanted)) shown.add(param);
+        return shown;
+    }
+
+    private void names(List<Fields.Section> sections, Set<String> to) {
+        for (Fields.Section section : sections) {
+            List<Param> shown = shown(section, swarm.store.is(Store.ADVANCED, false), wanted);
+            if (shown == null) continue;
+            for (Param param : shown) to.add(param.id);
+            names(section.inside, to);
+        }
+    }
+
+    private boolean section(LinearLayout to, Fields.Section section, boolean advanced, String wanted) {
+        List<Param> shown = shown(section, advanced, wanted);
+        if (shown == null) return false;
+        for (Param param : shown) built.add(param.id);
         LinearLayout inside = Ui.column(activity);
         inside.setPadding(dp(16), 0, dp(12), dp(10));
         boolean open = section.group == null || !wanted.isEmpty() || !section.group.canShrink || open(section.group.id, section.group.open);
@@ -846,6 +875,16 @@ final class CreatePage extends Page implements FieldViews.Changes {
             if (section.group != null && counts.containsKey(section.group.id)) count(section, counts.get(section.group.id));
             recount(section.inside);
         }
+    }
+
+    /** Most numbers change nothing around them. Then everything stays where it is, so that + can be tapped again and again. */
+    @Override
+    public void settled(Param param) {
+        if (swarm.fields == null) return;
+        Set<String> now = new HashSet<>();
+        names(swarm.fields.sections, now);
+        // How many seconds the frames make is written next to them
+        if (!now.equals(built) || param.id.equals("videofps")) structure();
     }
 
     private boolean restructuring;
