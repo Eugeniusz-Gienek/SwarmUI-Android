@@ -1,7 +1,5 @@
 package io.github.eugeniusz_gienek.swarmui;
 
-import static org.junit.Assert.assertTrue;
-
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
@@ -190,19 +188,24 @@ final class Phone {
         }
     }
 
+    /** What isn't comfortable, collected over all pages. */
+    static final java.util.Set<String> UNCOMFORTABLE = new java.util.LinkedHashSet<>();
+
     /** Everything that can be tapped is big enough for a finger, and no button has its words cut off. */
     static void comfortable(Activity activity, String where) {
         on(() -> {
             try {
                 for (View view : views()) {
                     if (!view.isClickable() || view.getWidth() == 0 || view instanceof EditText || view instanceof android.widget.SeekBar) continue;
+                    // Words to select can be "clicked", too
+                    if (view instanceof TextView && ((TextView) view).isTextSelectable()) continue;
                     int height = view.getHeight();
                     String name = view instanceof TextView ? ((TextView) view).getText().toString() : String.valueOf(view.getContentDescription());
-                    assertTrue(where + ", too small to tap: " + name + " " + height, height >= Ui.dp(activity, 35.5f));
+                    if (height < Ui.dp(activity, 35.5f)) UNCOMFORTABLE.add(where + ", too small to tap: " + name + " " + height / Ui.dp(activity, 1));
                     if (view instanceof TextView && ((TextView) view).getLayout() != null) {
                         TextView text = (TextView) view;
                         int room = view.getHeight() - text.getCompoundPaddingTop() - text.getCompoundPaddingBottom();
-                        assertTrue(where + ", words cut off: " + name, text.getLayout().getHeight() <= room + 2 || text.getMaxLines() < 50);
+                        if (text.getLayout().getHeight() > room + 2 && text.getMaxLines() >= 50) UNCOMFORTABLE.add(where + ", words cut off: " + name);
                     }
                 }
             } catch (Exception e) {

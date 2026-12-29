@@ -75,7 +75,7 @@ final class LogPage extends Page {
     private View row(Line line, View old) {
         TextView view = old instanceof TextView ? (TextView) old : Ui.mono(Ui.text(activity, "", 11.5f, R.color.ink));
         view.setPadding(dp(12), dp(2), dp(12), dp(2));
-        view.setTextIsSelectable(true);
+        Ui.selectable(view);
         view.setText(text(R.string.log_line, line.time.length() > 11 ? line.time.substring(11, Math.min(19, line.time.length())) : line.time, line.text));
         Integer color = colors.get(line.type);
         view.setTextColor(line.type.equals("Error") ? activity.getColor(R.color.bad) : line.type.equals("Warning") ? activity.getColor(R.color.warn_ink) : color != null && type.length() == 0 ? color : activity.getColor(R.color.ink));

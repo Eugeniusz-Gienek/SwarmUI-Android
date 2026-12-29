@@ -41,7 +41,26 @@ public class SwarmTest {
         return Phone.CONTEXT.getString(id);
     }
 
+    private static byte[] ca() {
+        String ca = InstrumentationRegistry.getArguments().getString("ca");
+        assertNotNull(ca);
+        return Base64.decode(ca, Base64.DEFAULT);
+    }
+
     private static void ready() {
+        // If the first test has stumbled, the others still have something to say
+        Phone.on(() -> {
+            if (!swarm().store.servers().isEmpty()) return;
+            Server home = Store.fresh();
+            home.name = "Home";
+            home.base = "https://" + HOME + ":8443";
+            home.lock = Server.BASIC;
+            home.user = "windy";
+            home.password = "demo pass";
+            for (java.security.cert.X509Certificate one : Trust.read(ca())) home.roots.add(one);
+            swarm().store.keep(home);
+            swarm().connect(home);
+        });
         Phone.wait("the server", 40, () -> Phone.get(() -> swarm().state == Swarm.State.READY));
     }
 
@@ -63,9 +82,7 @@ public class SwarmTest {
         Phone.picture("02-unknown-ca");
         Phone.comfortable(activity, "unknown ca");
         // The file picker belongs to Android, so what it would bring comes in here
-        String ca = InstrumentationRegistry.getArguments().getString("ca");
-        assertNotNull(ca);
-        Phone.on(() -> ((ConnectPage) activity.current()).addCa(Trust.read(Base64.decode(ca, Base64.DEFAULT))));
+        Phone.on(() -> ((ConnectPage) activity.current()).addCa(Trust.read(ca())));
         Phone.see(words(R.string.t_password), 30);
         Phone.picture("03-password");
         Phone.type(words(R.string.user), "windy");
@@ -396,5 +413,10 @@ public class SwarmTest {
         TestTurn.turn(false);
         SystemClock.sleep(1500);
         assertNotNull(activity);
+    }
+
+    @Test
+    public void z_isComfortable() {
+        assertTrue(String.join("\n", Phone.UNCOMFORTABLE), Phone.UNCOMFORTABLE.isEmpty());
     }
 }

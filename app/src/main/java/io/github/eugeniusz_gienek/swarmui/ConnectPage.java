@@ -213,7 +213,7 @@ final class ConnectPage extends Page {
         if (value.isEmpty()) return;
         to.addView(Ui.quiet(activity, text(name)), Ui.below(activity, 8));
         TextView view = name == R.string.cert_print ? Ui.mono(Ui.text(activity, value, 12.5f, R.color.ink)) : Ui.body(activity, value);
-        view.setTextIsSelectable(true);
+        Ui.selectable(view);
         to.addView(view);
     }
 

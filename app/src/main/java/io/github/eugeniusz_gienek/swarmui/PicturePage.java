@@ -490,7 +490,7 @@ final class PicturePage extends Page {
         if (value.isEmpty()) return;
         to.addView(Ui.quiet(activity, name), Ui.below(activity, 8));
         TextView view = Ui.body(activity, value);
-        view.setTextIsSelectable(true);
+        Ui.selectable(view);
         to.addView(view);
     }
 }

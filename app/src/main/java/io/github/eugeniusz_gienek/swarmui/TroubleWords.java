@@ -96,7 +96,7 @@ final class TroubleWords {
         String advice = advice(activity, trouble);
         if (!advice.isEmpty()) {
             android.widget.TextView words = Ui.body(activity, advice.length() > 1500 ? advice.substring(0, 1500) + "…" : advice);
-            words.setTextIsSelectable(true);
+            Ui.selectable(words);
             card.addView(words, Ui.below(activity, 6));
         }
         String details = details(trouble);

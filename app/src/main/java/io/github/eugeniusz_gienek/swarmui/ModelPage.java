@@ -90,7 +90,7 @@ final class ModelPage extends Page {
             LinearLayout card = Ui.card(activity);
             card.addView(Ui.heading(activity, text(R.string.trigger)));
             TextView words = Ui.body(activity, trigger);
-            words.setTextIsSelectable(true);
+            Ui.selectable(words);
             card.addView(words, Ui.below(activity, 4));
             TroubleWords.add(card, Ui.button(activity, text(R.string.add_to_prompt), false, () -> add(trigger)));
             inside.addView(card, Ui.below(activity, 12));
@@ -138,7 +138,7 @@ final class ModelPage extends Page {
         if (value.trim().isEmpty()) return;
         to.addView(Ui.quiet(activity, text(title)), Ui.below(activity, to.getChildCount() == 0 ? 0 : 8));
         TextView view = Ui.body(activity, value);
-        view.setTextIsSelectable(true);
+        Ui.selectable(view);
         to.addView(view);
     }
 

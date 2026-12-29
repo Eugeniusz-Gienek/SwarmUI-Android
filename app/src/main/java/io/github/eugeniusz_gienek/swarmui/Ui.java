@@ -192,6 +192,12 @@ final class Ui {
         return view;
     }
 
+    /** Words that can be marked and copied, without Android painting them grey when they get the focus. */
+    static void selectable(TextView view) {
+        view.setTextIsSelectable(true);
+        view.setDefaultFocusHighlightEnabled(false);
+    }
+
     static ImageButton iconButton(Context c, int icon, int says, Runnable tap) {
         ImageButton button = new ImageButton(c);
         button.setImageResource(icon);
