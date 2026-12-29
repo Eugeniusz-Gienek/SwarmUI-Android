@@ -716,6 +716,9 @@ public class SwarmTest {
     /** What a phone writes into its photos and videos stays on the phone. */
     @Test
     public void ga_photosTellNothing() throws Exception {
+        // Without a window the app counts as closed, and then it clears away what was picked
+        Phone.open();
+        ready();
         android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(64, 48, android.graphics.Bitmap.Config.ARGB_8888);
         for (int x = 0; x < 64; x++) for (int y = 0; y < 48; y++) bitmap.setPixel(x, y, x < 32 ? 0xffff0000 : 0xff0000ff);
         // Which way it lies, its size when it's upright, and if the top left corner is red then
