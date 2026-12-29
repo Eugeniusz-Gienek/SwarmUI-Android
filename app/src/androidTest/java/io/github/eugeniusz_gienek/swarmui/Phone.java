@@ -63,7 +63,7 @@ final class Phone {
         long end = SystemClock.elapsedRealtime() + seconds * 1000L;
         while (!until.there()) {
             if (SystemClock.elapsedRealtime() > end) {
-                String all = words();
+                String all = words() + "\nLast said: " + Ui.said;
                 Log.e("SwarmTest", "Waited for: " + what + "\n" + all);
                 picture("missing-" + what.replaceAll("[^A-Za-z0-9]+", "-").toLowerCase(java.util.Locale.ROOT), 0.4f);
                 throw new AssertionError(what + " isn't there, but:\n" + all);

@@ -56,6 +56,10 @@ abstract class Page implements Swarm.Watcher {
         return false;
     }
 
+    /** The bars at the edges have changed, or the keyboard has come or gone. */
+    void edged() {
+    }
+
     /** The phone has been turned, or the window has another size. */
     void resized() {
     }

@@ -90,6 +90,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
             edges = Sheet.edges(insets);
             boolean typing = Build.VERSION.SDK_INT >= 30 ? insets.isVisible(WindowInsets.Type.ime()) : edges[3] > Ui.dp(this, 120);
             pad(typing);
+            if (current != null) current.edged();
             return insets;
         });
         if (Build.VERSION.SDK_INT >= 30) root.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);

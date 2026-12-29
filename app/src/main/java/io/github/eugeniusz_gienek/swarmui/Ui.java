@@ -415,11 +415,16 @@ final class Ui {
 
     // ---- The rest ----
 
+    /** The last thing that was said, for the tests. */
+    static CharSequence said;
+
     static void say(Context c, int text) {
+        said = c.getText(text);
         Toast.makeText(c, text, Toast.LENGTH_SHORT).show();
     }
 
     static void say(Context c, CharSequence text) {
+        said = text;
         Toast.makeText(c, text, Toast.LENGTH_LONG).show();
     }
 

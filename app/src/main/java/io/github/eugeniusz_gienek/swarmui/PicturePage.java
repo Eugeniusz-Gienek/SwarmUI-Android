@@ -156,6 +156,11 @@ final class PicturePage extends Page {
 
     @Override
     void shown() {
+        edged();
+    }
+
+    @Override
+    void edged() {
         int[] edges = activity.edges();
         top.setPadding(edges[0], edges[1], edges[2], 0);
         bottom.setPadding(edges[0], 0, edges[2], edges[3]);

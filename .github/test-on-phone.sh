@@ -89,6 +89,25 @@ done
 [ "$found" = yes ] || { adb exec-out screencap -p > pictures/release.png; failed "The prompt is lost when Android closes the app in the background"; }
 echo "The prompt is still there after Android has closed the app, and it isn't in the storage"
 
+# A root CA that's installed in Android itself is trusted as well, without choosing its file in the app
+hash=$(openssl x509 -subject_hash_old -noout -in ~/server/ca.pem)
+added=/data/misc/user/0/cacerts-added
+adb push ~/server/ca.pem /data/local/tmp/ca.pem > /dev/null
+adb shell "mkdir -p $added && cp /data/local/tmp/ca.pem $added/$hash.0 && chmod 755 $added && chmod 644 $added/$hash.0 && chown -R system:system $added && restorecon -R $added"
+adb shell pm clear $app > /dev/null
+[ "$api" -lt 33 ] || adb shell pm grant $app android.permission.POST_NOTIFICATIONS
+adb shell am start -W -n $app/.MainActivity | grep Status
+for try in $(seq 1 20); do sleep 1; [ -n "$(place 'Where is your SwarmUI')" ] && break; done
+adb shell input text "10.0.2.2:8443"
+adb shell input keyevent 66
+found=""
+for try in $(seq 1 30); do
+    sleep 1
+    [ -n "$(place 'The server asks for a password')" ] && found=yes && break
+done
+[ "$found" = yes ] || { adb exec-out screencap -p > pictures/release.png; echo "PICTURE $api-release.png $(base64 -w0 pictures/release.png)"; failed "A root CA from Android's settings isn't trusted"; }
+echo "A root CA from Android's settings is trusted"
+
 adb shell monkey -p $app -s 7 --throttle 120 --pct-syskeys 0 --pct-anyevent 0 --pct-appswitch 0 600 | tail -n 3
 if adb logcat -d -v time AndroidRuntime:E '*:S' | grep -q "Process: $app"; then failed "The release build crashes"; fi
 exit 0
