@@ -302,6 +302,8 @@ public class SwarmTest {
         MainActivity activity = Phone.open();
         ready();
         Phone.see("Core Parameters");
+        Phone.on(() -> Ui.keyboard(activity.getWindow().getDecorView(), false));
+        SystemClock.sleep(800);
         Slider[] steps = new Slider[1];
         Phone.wait("the slider", 10, () -> Phone.get(() -> {
             steps[0] = slider(activity.getWindow().getDecorView(), "Steps");
@@ -309,6 +311,7 @@ public class SwarmTest {
         }));
         Phone.on(() -> steps[0].requestRectangleOnScreen(new android.graphics.Rect(0, -300, steps[0].getWidth(), steps[0].getHeight() + 300), true));
         SystemClock.sleep(600);
+        Phone.picture("12g-sliders");
         String before = Phone.get(() -> swarm().choice.get(swarm().fields, "steps"));
         int[] at = place(steps[0]);
         // The line, far away from the knob

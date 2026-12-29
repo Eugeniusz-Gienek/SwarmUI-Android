@@ -75,6 +75,8 @@ final class Sheet {
         air.addView(frame, params);
         air.setOnClickListener(v -> dialog.dismiss());
         frame.setClickable(true);
+        // Before Android 11 the window keeps away from the bars and the keyboard itself, and nobody hears about them
+        air.setPadding(0, Ui.dp(c, context.getResources().getConfiguration().screenHeightDp < 480 ? 12 : 80), 0, Ui.dp(c, 8));
         air.setOnApplyWindowInsetsListener((view, insets) -> {
             int[] edges = edges(insets);
             // However much there is to show, above it there's always something of the page left to tap on. The keyboard needs that room
