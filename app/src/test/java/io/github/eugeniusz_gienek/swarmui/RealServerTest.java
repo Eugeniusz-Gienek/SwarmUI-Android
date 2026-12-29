@@ -89,7 +89,8 @@ public class RealServerTest {
         java.nio.file.Path log = Paths.get(folder, "nginx", "heard.log");
         String all = new String(Files.readAllBytes(log), java.nio.charset.StandardCharsets.UTF_8);
         Files.write(log, new byte[0]);
-        return all;
+        // When somebody tries https there, nginx writes down a request without anything in it
+        return all.replace("- - [-] [-]\n", "");
     }
 
     /** Without encryption a password only goes where somebody has said so. */
