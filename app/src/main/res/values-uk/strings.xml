@@ -267,6 +267,9 @@
     <string name="not_saved">Не вдалося зберегти: %1$s</string>
     <string name="share_bare">Лише зображення</string>
     <string name="share_bare_words">Без промпту й налаштувань усередині</string>
+    <string name="share_bare_other">Без промпту</string>
+    <string name="cant_strip">Із такого файлу неможливо прибрати промпт</string>
+    <string name="cant_strip_words">Тому нічого не збережено й нікому не надіслано. Можна лише з промптом і налаштуваннями всередині.</string>
     <string name="share_full">З усім, що всередині</string>
     <string name="share_full_words">Хто його отримає, побачить промпт і зможе взяти налаштування</string>
     <string name="only_pictures">Це працює лише із зображеннями</string>
@@ -357,6 +360,8 @@
     <string name="log_words">Що робить SwarmUI, наживо</string>
     <string name="open_web">Відкрити в браузері</string>
     <string name="open_web_words">Для всього, чого немає в застосунку</string>
+    <string name="little_permission">Твій обліковий запис SwarmUI не має дозволу бачити тут усе, наприклад пам’ять, бекенди чи журнал. Це може змінити той, хто відповідає за сервер.</string>
+    <string name="no_gpu">SwarmUI нічого не каже про відеокарту. Він уміє читати лише карти NVIDIA.</string>
     <string name="user_is">користувач %1$s</string>
     <string name="over_https">зашифровано</string>
     <string name="over_http">не зашифровано</string>

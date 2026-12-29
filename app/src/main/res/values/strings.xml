@@ -269,6 +269,9 @@
     <string name="not_saved">Couldn’t save it: %1$s</string>
     <string name="share_bare">Only the picture</string>
     <string name="share_bare_words">Without the prompt and the settings inside</string>
+    <string name="share_bare_other">Without the prompt</string>
+    <string name="cant_strip">The prompt can’t be taken out of this kind of file</string>
+    <string name="cant_strip_words">So nothing was saved or shared. It only works with the prompt and the settings inside.</string>
     <string name="share_full">With everything inside</string>
     <string name="share_full_words">Whoever gets it can see the prompt and use the settings</string>
     <string name="only_pictures">That works with pictures only</string>
@@ -360,6 +363,8 @@
     <string name="log_line" translatable="false">%1$s  %2$s</string>
     <string name="open_web">Open in the browser</string>
     <string name="open_web_words">For everything that isn’t in the app</string>
+    <string name="little_permission">Your SwarmUI account isn’t allowed to see everything here, like the memory, the backends or the log. Whoever runs the server can change that.</string>
+    <string name="no_gpu">SwarmUI says nothing about the graphics card. It can only read NVIDIA ones.</string>
     <string name="user_is">user %1$s</string>
     <string name="over_https">encrypted</string>
     <string name="over_http">not encrypted</string>

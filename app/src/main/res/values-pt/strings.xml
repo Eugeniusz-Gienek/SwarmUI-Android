@@ -267,6 +267,9 @@
     <string name="not_saved">Não foi possível guardar: %1$s</string>
     <string name="share_bare">Só a imagem</string>
     <string name="share_bare_words">Sem o prompt nem as definições lá dentro</string>
+    <string name="share_bare_other">Sem o prompt</string>
+    <string name="cant_strip">Não é possível tirar o prompt deste tipo de ficheiro</string>
+    <string name="cant_strip_words">Por isso nada foi guardado nem partilhado. Só funciona com o prompt e as definições lá dentro.</string>
     <string name="share_full">Com tudo o que tem dentro</string>
     <string name="share_full_words">Quem a receber pode ver o prompt e usar as definições</string>
     <string name="only_pictures">Isso só funciona com imagens</string>
@@ -357,6 +360,8 @@
     <string name="log_words">O que o SwarmUI está a fazer, em direto</string>
     <string name="open_web">Abrir no navegador</string>
     <string name="open_web_words">Para tudo o que não está na app</string>
+    <string name="little_permission">A tua conta do SwarmUI não pode ver tudo aqui, como a memória, os backends ou o registo. Quem gere o servidor pode mudar isso.</string>
+    <string name="no_gpu">O SwarmUI não diz nada sobre a placa gráfica. Só consegue ler as da NVIDIA.</string>
     <string name="user_is">utilizador %1$s</string>
     <string name="over_https">cifrado</string>
     <string name="over_http">não cifrado</string>

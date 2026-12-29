@@ -267,6 +267,9 @@
     <string name="not_saved">Speichern hat nicht geklappt: %1$s</string>
     <string name="share_bare">Nur das Bild</string>
     <string name="share_bare_words">Ohne den Prompt und die Einstellungen darin</string>
+    <string name="share_bare_other">Ohne den Prompt</string>
+    <string name="cant_strip">Aus dieser Art von Datei lässt sich der Prompt nicht entfernen</string>
+    <string name="cant_strip_words">Deshalb wurde nichts gespeichert oder geteilt. Es geht nur mit dem Prompt und den Einstellungen darin.</string>
     <string name="share_full">Mit allem, was drin ist</string>
     <string name="share_full_words">Wer es bekommt, kann den Prompt sehen und die Einstellungen verwenden</string>
     <string name="only_pictures">Das geht nur mit Bildern</string>
@@ -357,6 +360,8 @@
     <string name="log_words">Was SwarmUI gerade macht, live</string>
     <string name="open_web">Im Browser öffnen</string>
     <string name="open_web_words">Für alles, was es in der App nicht gibt</string>
+    <string name="little_permission">Dein SwarmUI-Konto darf hier nicht alles sehen, zum Beispiel den Speicher, die Backends oder das Log. Wer den Server betreibt, kann das ändern.</string>
+    <string name="no_gpu">SwarmUI sagt nichts über die Grafikkarte. Es kann nur welche von NVIDIA auslesen.</string>
     <string name="user_is">Benutzer %1$s</string>
     <string name="over_https">verschlüsselt</string>
     <string name="over_http">nicht verschlüsselt</string>

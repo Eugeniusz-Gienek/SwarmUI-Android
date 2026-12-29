@@ -68,6 +68,9 @@ final class ServerPage extends Page {
         if (swarm.may("view_logs")) card.addView(Ui.item(activity, R.drawable.ic_log, text(R.string.log), text(R.string.log_words), () -> activity.open(new LogPage(activity))));
         card.addView(Ui.item(activity, R.drawable.ic_open, text(R.string.open_web), text(R.string.open_web_words), () -> Ui.browse(activity, swarm.api.site.base)));
         inside.addView(card, Ui.below(activity, 12));
+        if (!swarm.may("read_server_info_panels") || !swarm.may("view_backends_list") || !swarm.may("view_logs")) {
+            inside.addView(Ui.quiet(activity, text(R.string.little_permission)), Ui.below(activity, 14));
+        }
         String about = "SwarmUI " + swarm.api.version;
         if (!swarm.api.user.isEmpty()) about += " · " + text(R.string.user_is, swarm.api.user);
         about += " · " + text(new Site(swarm.api.site.base, null, null, null).secure() ? R.string.over_https : R.string.over_http);
@@ -113,7 +116,7 @@ final class ServerPage extends Page {
         if (info == null) return;
         LinearLayout card = Ui.card(activity);
         JSONObject gpus = info.optJSONObject("gpus");
-        if (gpus != null) for (Iterator<String> keys = gpus.keys(); keys.hasNext(); ) {
+        if (gpus != null && gpus.length() > 0) for (Iterator<String> keys = gpus.keys(); keys.hasNext(); ) {
             JSONObject gpu = gpus.optJSONObject(keys.next());
             if (gpu == null) continue;
             card.addView(Ui.bold(activity, Json.text(gpu, "name", "GPU"), 15.5f), Ui.below(activity, card.getChildCount() == 0 ? 0 : 12));
@@ -122,6 +125,7 @@ final class ServerPage extends Page {
             double busy = Json.number(gpu, "utilization_gpu", 0);
             gauge(card, text(R.string.busy), busy / 100, (int) busy + " %  ·  " + (int) Json.number(gpu, "temperature", 0) + " °C");
         }
+        else card.addView(Ui.quiet(activity, text(R.string.no_gpu)));
         JSONObject ram = info.optJSONObject("system_ram"), cpu = info.optJSONObject("cpu");
         if (ram != null && Json.number(ram, "total", 0) > 0) {
             double used = Json.number(ram, "used", 0), total = Json.number(ram, "total", 1);

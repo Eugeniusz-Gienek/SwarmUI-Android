@@ -219,6 +219,7 @@ final class Pictures {
                 Saved.save(context, fetch(api, address(api, item.src), null, null), Saved.name(item.src), swarm.store.is(Store.SAVE_BARE, false));
             } catch (IOException e) {
                 android.util.Log.w("SwarmUI", "Couldn't save by itself", e);
+                Work.MAIN.post(() -> Ui.say(context, context.getString(R.string.not_saved, e.getMessage())));
             }
         });
     }

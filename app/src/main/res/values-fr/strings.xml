@@ -267,6 +267,9 @@
     <string name="not_saved">Impossible d’enregistrer : %1$s</string>
     <string name="share_bare">Seulement l’image</string>
     <string name="share_bare_words">Sans le prompt ni les réglages dedans</string>
+    <string name="share_bare_other">Sans le prompt</string>
+    <string name="cant_strip">Impossible de retirer le prompt de ce type de fichier</string>
+    <string name="cant_strip_words">Rien n’a donc été enregistré ni partagé. Cela ne marche qu’avec le prompt et les réglages dedans.</string>
     <string name="share_full">Avec tout ce qu’elle contient</string>
     <string name="share_full_words">Qui la reçoit peut voir le prompt et utiliser les réglages</string>
     <string name="only_pictures">Cela ne marche qu’avec des images</string>
@@ -357,6 +360,8 @@
     <string name="log_words">Ce que fait SwarmUI, en direct</string>
     <string name="open_web">Ouvrir dans le navigateur</string>
     <string name="open_web_words">Pour tout ce qui n’est pas dans l’appli</string>
+    <string name="little_permission">Ton compte SwarmUI n’a pas le droit de tout voir ici, comme la mémoire, les backends ou le journal. La personne qui gère le serveur peut changer cela.</string>
+    <string name="no_gpu">SwarmUI ne dit rien de la carte graphique. Il ne sait lire que celles de NVIDIA.</string>
     <string name="user_is">utilisateur %1$s</string>
     <string name="over_https">chiffré</string>
     <string name="over_http">non chiffré</string>

@@ -13,7 +13,9 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 
+import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Strip;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -31,6 +33,8 @@ import java.util.UUID;
 /** Puts pictures into the phone's own gallery, and gets them ready for other apps. */
 final class Saved {
     static final String FOLDER = "SwarmUI";
+    /** The id of the trouble when the prompt can't be taken out. */
+    static final String STAYS = "stays";
 
     private Saved() {
     }
@@ -86,8 +90,8 @@ final class Saved {
      * @param bare without the prompt, neither inside nor in the name
      */
     static Uri save(Context context, File file, String name, boolean bare) throws IOException {
-        if (!bare || !Api.sort(name).equals("image")) return save(context, file, name);
-        File copy = bare(file, name, context.getCacheDir());
+        if (!bare) return save(context, file, name);
+        File copy = bare(context, file, name, context.getCacheDir());
         try {
             return save(context, copy, new SimpleDateFormat("yyyy-MM-dd HH-mm-ss-SSS", Locale.ROOT).format(new Date()) + copy.getName().substring(copy.getName().lastIndexOf('.')));
         } finally {
@@ -95,16 +99,57 @@ final class Saved {
         }
     }
 
-    /** The picture and nothing but the picture: written anew, with a name that says nothing. */
-    private static File bare(File file, String name, File folder) throws IOException {
-        Bitmap bitmap = BitmapFactory.decodeFile(file.getPath());
+    /** The picture and nothing but the picture, with a name that says nothing. */
+    private static File bare(Context context, File file, String name, File folder) throws IOException {
+        String sort = Api.sort(name), called = sort + "-" + UUID.randomUUID().toString().substring(0, 8);
+        if (Strip.knows(file)) {
+            File to = new File(folder, called + name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT));
+            try {
+                Strip.clean(file, to);
+                return to;
+            } catch (IOException | RuntimeException e) {
+                throw stays(context);
+            }
+        }
+        if (!sort.equals("image")) throw stays(context);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inMutable = true;
+        Bitmap bitmap = BitmapFactory.decodeFile(file.getPath(), options);
         if (bitmap == null) throw new IOException("Not a picture");
         boolean png = bitmap.hasAlpha() || name.toLowerCase(Locale.ROOT).endsWith(".png");
-        File to = new File(folder, "picture-" + UUID.randomUUID().toString().substring(0, 8) + (png ? ".png" : ".jpg"));
+        if (png) flat(bitmap);
+        File to = new File(folder, called + (png ? ".png" : ".jpg"));
         try (OutputStream out = new FileOutputStream(to)) {
             bitmap.compress(png ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 95, out);
         }
         return to;
+    }
+
+    private static Trouble stays(Context context) {
+        Trouble trouble = new Trouble(Trouble.Kind.SWARM, context.getString(R.string.cant_strip));
+        trouble.id = STAYS;
+        return trouble;
+    }
+
+    /**
+     * SwarmUI can also hide the settings in the pixels: "stealth metadata", in the last bit of the colors or of the transparency. So the last
+     * bit gets the same as the one before, which nobody can see.
+     */
+    private static void flat(Bitmap bitmap) {
+        int width = bitmap.getWidth(), height = bitmap.getHeight();
+        int[] row = new int[width];
+        int least = 255;
+        if (bitmap.hasAlpha()) for (int y = 0; y < height; y++) {
+            bitmap.getPixels(row, 0, width, 0, y, width, 1);
+            for (int one : row) least = Math.min(least, one >>> 24);
+        }
+        int full = least >= 254 ? 0xff000000 : 0;
+        for (int y = 0; y < height; y++) {
+            bitmap.getPixels(row, 0, width, 0, y, width, 1);
+            for (int x = 0; x < width; x++) row[x] = row[x] & 0xfefefefe | row[x] >>> 1 & 0x01010101 | full;
+            bitmap.setPixels(row, 0, width, 0, y, width, 1);
+        }
+        if (full != 0) bitmap.setHasAlpha(false);
     }
 
     private static Uri save(Context context, File file, String name) throws IOException {
@@ -158,7 +203,7 @@ final class Saved {
         // Whoever got one yesterday has read it by now
         if (old != null) for (File one : old) if (System.currentTimeMillis() - one.lastModified() > 86_400_000L) Files.deleteIfExists(one.toPath());
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Can't make " + folder);
-        if (bare && Api.sort(name).equals("image")) return Shared.uri(context, bare(file, name, folder));
+        if (bare) return Shared.uri(context, bare(context, file, name, folder));
         File to = new File(folder, name);
         Files.copy(file.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING);
         return Shared.uri(context, to);

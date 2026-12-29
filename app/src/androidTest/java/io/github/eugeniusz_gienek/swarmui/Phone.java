@@ -237,6 +237,8 @@ final class Phone {
     }
 
     static void picture(String name, float scale) {
+        // Without this Android marks what a key would press, because the tests press keys
+        TEST.setInTouchMode(true);
         SystemClock.sleep(450);
         Bitmap whole = TEST.getUiAutomation().takeScreenshot();
         if (whole == null) return;

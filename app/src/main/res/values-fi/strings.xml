@@ -267,6 +267,9 @@
     <string name="not_saved">Tallennus ei onnistunut: %1$s</string>
     <string name="share_bare">Vain kuva</string>
     <string name="share_bare_words">Ilman promptia ja asetuksia sisällä</string>
+    <string name="share_bare_other">Ilman promptia</string>
+    <string name="cant_strip">Promptia ei saa pois tällaisesta tiedostosta</string>
+    <string name="cant_strip_words">Siksi mitään ei tallennettu eikä jaettu. Se onnistuu vain promptin ja asetusten kanssa.</string>
     <string name="share_full">Kaikkine sisältöineen</string>
     <string name="share_full_words">Sen saaja näkee promptin ja voi käyttää asetuksia</string>
     <string name="only_pictures">Se toimii vain kuvilla</string>
@@ -357,6 +360,8 @@
     <string name="log_words">Mitä SwarmUI tekee, reaaliajassa</string>
     <string name="open_web">Avaa selaimessa</string>
     <string name="open_web_words">Kaikkeen siihen, mitä sovelluksessa ei ole</string>
+    <string name="little_permission">SwarmUI-tilisi ei saa nähdä täällä kaikkea, kuten muistia, backendejä tai lokia. Palvelimen ylläpitäjä voi muuttaa sen.</string>
+    <string name="no_gpu">SwarmUI ei kerro näytönohjaimesta mitään. Se osaa lukea vain NVIDIAn kortteja.</string>
     <string name="user_is">käyttäjä %1$s</string>
     <string name="over_https">salattu</string>
     <string name="over_http">ei salattu</string>

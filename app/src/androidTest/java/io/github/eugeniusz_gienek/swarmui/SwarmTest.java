@@ -422,6 +422,7 @@ public class SwarmTest {
         // What this account may not do says so, or isn't there at all
         Phone.on(() -> activity.go(MainActivity.SERVER));
         SystemClock.sleep(2500);
+        Phone.see(words(R.string.little_permission));
         Phone.picture("26c-little-permission");
         assertNull(Phone.get(() -> swarm().problem));
         Phone.on(() -> swarm().forget(swarm().server));
@@ -469,6 +470,95 @@ public class SwarmTest {
             Phone.on(() -> swarm().store.set(Store.LOCK, false));
             Phone.shell("locksettings clear --old 1234");
         }
+    }
+
+    /** The prompt is in SwarmUI's files. Without it means without it, also in the name, and the picture is still the same. */
+    @Test
+    public void ha_savesAndShares() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        if (Build.VERSION.SDK_INT < 29) Phone.shell("pm grant " + Phone.CONTEXT.getPackageName() + " android.permission.WRITE_EXTERNAL_STORAGE");
+        for (boolean bare : new boolean[]{false, true}) {
+            Phone.on(() -> swarm().store.set(Store.SAVE_BARE, bare));
+            Phone.tap(words(R.string.finished_picture));
+            Phone.tap(words(R.string.save));
+            String[] saved = new String[2];
+            Phone.wait("the saved picture", 20, () -> {
+                try (android.database.Cursor found = Phone.CONTEXT.getContentResolver().query(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, new String[]{"_id", "_display_name", "_size"}, null, null, "_id DESC")) {
+                    if (found == null || !found.moveToFirst() || found.getLong(2) < 1000) return false;
+                    saved[0] = found.getString(0);
+                    saved[1] = found.getString(1);
+                    return found.getCount() == (bare ? 2 : 1);
+                }
+            });
+            byte[] file = read(android.net.Uri.withAppendedPath(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, saved[0]));
+            assertEquals(!bare, new String(file, StandardCharsets.ISO_8859_1).contains("quiet valley"));
+            assertEquals(saved[1], !bare, saved[1].contains("quiet valley"));
+            assertNotNull(android.graphics.BitmapFactory.decodeByteArray(file, 0, file.length));
+            Phone.back();
+        }
+        Phone.on(() -> swarm().store.set(Store.SAVE_BARE, false));
+        String src = Phone.get(() -> swarm().items.get(0).src);
+        File file = new File(Phone.CONTEXT.getCacheDir(), "for-the-test.png");
+        Files.write(file.toPath(), io.github.eugeniusz_gienek.swarmui.net.Http.get(swarm().api.site, swarm().api.address(src), null).body);
+        byte[] whole = read(Saved.forOthers(activity, file, Saved.name(src), false));
+        android.net.Uri bare = Saved.forOthers(activity, file, Saved.name(src), true);
+        assertTrue(new String(whole, StandardCharsets.ISO_8859_1).contains("quiet valley"));
+        assertFalse(new String(read(bare), StandardCharsets.ISO_8859_1).contains("quiet valley"));
+        assertFalse(bare.toString(), android.net.Uri.decode(bare.toString()).contains("valley"));
+        // Nor is anything hidden in the last bit of the pixels
+        byte[] painted = read(bare);
+        android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(painted, 0, painted.length);
+        assertEquals(1152, bitmap.getWidth());
+        for (int x = 0; x < bitmap.getWidth(); x += 7) {
+            int pixel = bitmap.getPixel(x, x % bitmap.getHeight());
+            assertEquals(0, (pixel ^ pixel >>> 1) & 0x010101);
+        }
+        assertTrue(file.delete());
+    }
+
+    private static byte[] read(android.net.Uri uri) throws Exception {
+        try (java.io.InputStream in = Phone.CONTEXT.getContentResolver().openInputStream(uri)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+            return out.toByteArray();
+        }
+    }
+
+    /** Goes on when the app isn't on the screen, and says so, without giving away what it's about. */
+    @Test
+    public void hb_inTheBackground() {
+        Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        int before = Phone.get(() -> swarm().items.size());
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "images", "2");
+            swarm().choice.set(swarm().fields, "steps", "40");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a beginning", 40, () -> Phone.get(() -> swarm().items.stream().anyMatch(item -> item.busy() && item.preview != null)));
+        Phone.shell("input keyevent 3");
+        SystemClock.sleep(2500);
+        String notes = Phone.shell("dumpsys notification --noredact");
+        assertTrue("The progress is shown", notes.contains(Phone.CONTEXT.getPackageName()));
+        assertFalse("The prompt is in a notification", notes.contains("quiet valley"));
+        Phone.shell("cmd statusbar expand-notifications");
+        Phone.picture("34-notification");
+        Phone.wait("both pictures", 60, () -> Phone.get(() -> !swarm().generating()));
+        assertEquals(before + 2, (int) Phone.get(() -> swarm().items.size()));
+        String done = Phone.CONTEXT.getResources().getQuantityString(R.plurals.finished, 2, 2);
+        Phone.wait("the note that it's done", 10, () -> Phone.shell("dumpsys notification --noredact").contains(done));
+        assertFalse("The prompt is in a notification", Phone.shell("dumpsys notification --noredact").contains("quiet valley"));
+        Phone.picture("35-done");
+        Phone.shell("cmd statusbar collapse");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "images", "1");
+            swarm().choice.set(swarm().fields, "steps", "8");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
     }
 
     /** Longer words need more room, so every language gets looked at. */
@@ -526,11 +616,11 @@ public class SwarmTest {
             Ui.keyboard(activity.getWindow().getDecorView(), false);
         });
         Phone.tapBegins(words(R.string.generate));
-        Phone.wait("the third one", 60, () -> Phone.get(() -> swarm().items.size() >= 3 && swarm().items.get(0).preview != null && swarm().items.get(0).overall > 0.45));
+        Phone.wait("the third one", 60, () -> Phone.get(() -> swarm().items.size() >= 3 && swarm().items.get(0).preview != null && swarm().items.get(0).overall > 0.72));
         Phone.store("1");
         Phone.wait("all four", 60, () -> Phone.get(() -> !swarm().generating() && swarm().items.size() == 4));
         SystemClock.sleep(1000);
-        Phone.scroll(activity, 0.62f);
+        Phone.scroll(activity, 0.36f);
         Phone.store("2");
         Phone.scroll(activity, 0);
         Phone.on(() -> activity.go(MainActivity.GALLERY));

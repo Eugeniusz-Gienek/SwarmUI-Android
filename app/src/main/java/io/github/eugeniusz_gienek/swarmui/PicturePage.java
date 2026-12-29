@@ -341,25 +341,37 @@ final class PicturePage extends Page {
             });
             return;
         }
-        file(file -> Work.run(() -> Saved.save(activity, file, Saved.name(now.src), swarm.store.is(Store.SAVE_BARE, false)), uri -> Ui.say(activity, R.string.saved), e -> Ui.say(activity, text(R.string.not_saved, e.getMessage()))));
+        save(now, swarm.store.is(Store.SAVE_BARE, false));
+    }
+
+    private void save(Shot now, boolean bare) {
+        file(file -> Work.run(() -> Saved.save(activity, file, Saved.name(now.src), bare), uri -> Ui.say(activity, R.string.saved), e -> failed(e, () -> save(now, false))));
+    }
+
+    private void failed(Trouble e, Runnable whole) {
+        if (!Saved.STAYS.equals(e.id)) {
+            Ui.say(activity, text(R.string.not_saved, e.getMessage()));
+            return;
+        }
+        new Sheet(activity).title(text(R.string.cant_strip)).words(text(R.string.cant_strip_words)).buttons(text(R.string.cancel), text(R.string.share_full), whole).show();
     }
 
     private void share() {
         Shot now = shot();
-        boolean telling = now.sort().equals("image") && !now.meta().empty();
+        boolean telling = !now.sort().equals("html") && !now.meta().empty();
         if (!telling) {
             send(false);
             return;
         }
         // Not everybody knows that the prompt travels with the picture
         new Sheet(activity).title(text(R.string.share))
-                .item(R.drawable.ic_image, text(R.string.share_bare), text(R.string.share_bare_words), () -> send(true))
+                .item(R.drawable.ic_image, text(now.sort().equals("image") ? R.string.share_bare : R.string.share_bare_other), text(R.string.share_bare_words), () -> send(true))
                 .item(R.drawable.ic_reuse, text(R.string.share_full), text(R.string.share_full_words), () -> send(false)).show();
     }
 
     private void send(boolean bare) {
         Shot now = shot();
-        file(file -> Work.run(() -> Saved.forOthers(activity, file, Saved.name(now.src), bare), uri -> hand(uri), e -> Ui.say(activity, text(R.string.not_saved, e.getMessage()))));
+        file(file -> Work.run(() -> Saved.forOthers(activity, file, Saved.name(now.src), bare), uri -> hand(uri), e -> failed(e, () -> send(false))));
     }
 
     private void hand(Uri uri) {

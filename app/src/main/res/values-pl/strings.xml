@@ -267,6 +267,9 @@
     <string name="not_saved">Nie udało się zapisać: %1$s</string>
     <string name="share_bare">Tylko obraz</string>
     <string name="share_bare_words">Bez promptu i ustawień w środku</string>
+    <string name="share_bare_other">Bez promptu</string>
+    <string name="cant_strip">Z tego rodzaju pliku nie da się usunąć promptu</string>
+    <string name="cant_strip_words">Dlatego nic nie zostało zapisane ani udostępnione. Da się to zrobić tylko z promptem i ustawieniami w środku.</string>
     <string name="share_full">Ze wszystkim w środku</string>
     <string name="share_full_words">Kto go dostanie, zobaczy prompt i będzie mógł użyć ustawień</string>
     <string name="only_pictures">To działa tylko z obrazami</string>
@@ -357,6 +360,8 @@
     <string name="log_words">Co robi SwarmUI, na żywo</string>
     <string name="open_web">Otwórz w przeglądarce</string>
     <string name="open_web_words">Do wszystkiego, czego nie ma w aplikacji</string>
+    <string name="little_permission">Twoje konto SwarmUI nie może zobaczyć tu wszystkiego, na przykład pamięci, backendów albo logu. Może to zmienić osoba, która prowadzi serwer.</string>
+    <string name="no_gpu">SwarmUI nic nie mówi o karcie graficznej. Potrafi odczytać tylko karty NVIDIA.</string>
     <string name="user_is">użytkownik %1$s</string>
     <string name="over_https">szyfrowane</string>
     <string name="over_http">nieszyfrowane</string>
