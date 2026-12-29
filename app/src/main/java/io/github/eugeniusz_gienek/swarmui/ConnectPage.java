@@ -64,11 +64,7 @@ final class ConnectPage extends Page {
         address = Ui.input(activity, "https://swarm.home", draft.base, Ui.ADDRESS);
         address.setContentDescription(text(R.string.address));
         address.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        address.setOnEditorActionListener((view, action, event) -> {
-            if (action != EditorInfo.IME_ACTION_GO) return false;
-            go();
-            return true;
-        });
+        Ui.entered(address, this::go);
         Ui.typed(address, text -> {
             if (connectRow != null) Ui.show(connectRow, true);
         });
@@ -331,11 +327,7 @@ final class ConnectPage extends Page {
 
     private void onGo(EditText input) {
         input.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        input.setOnEditorActionListener((view, action, event) -> {
-            if (action != EditorInfo.IME_ACTION_GO) return false;
-            go();
-            return true;
-        });
+        Ui.entered(input, this::go);
     }
 
     private void exactly(LinearLayout card, X509Certificate shown) {

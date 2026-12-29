@@ -27,6 +27,12 @@ failed() {
     echo "::error::$1"
     exit 1
 }
+# A tidy clock and battery for the pictures
+adb shell settings put global sysui_demo_allowed 1
+demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+demo enter; demo clock -e hhmm 2130; demo notifications -e visible false; demo battery -e level 100 -e plugged false
+demo network -e wifi show -e level 4 -e fully true; demo network -e mobile hide
+
 ca=$(base64 -w0 ~/server/ca.pem)
 adb logcat -c
 adb shell am instrument -w -r -e ca "$ca" $runner | tee result.txt | grep -vE '^INSTRUMENTATION_STATUS(_CODE)?:'
@@ -54,6 +60,7 @@ for try in $(seq 1 40); do
     adb shell cat /sdcard/window.xml | grep -q "Core Parameters" && found=yes && break
 done
 adb exec-out screencap -p > pictures/release.png
+echo "PICTURE $api-release.png $(base64 -w0 pictures/release.png)"
 [ "$found" = yes ] || failed "The release build doesn't get to SwarmUI's fields"
 echo "The release build has SwarmUI's fields"
 

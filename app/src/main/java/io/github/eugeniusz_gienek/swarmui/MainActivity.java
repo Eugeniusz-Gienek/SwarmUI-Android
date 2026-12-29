@@ -64,11 +64,16 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         if (!theme.isEmpty()) {
             change.uiMode = theme.equals("light") ? Configuration.UI_MODE_NIGHT_NO : Configuration.UI_MODE_NIGHT_YES;
         }
-        // Newer Androids have this in their own settings
-        String language = store.text(Store.LANGUAGE, "");
-        if (Build.VERSION.SDK_INT < 33 && !language.isEmpty()) change.setLocales(new LocaleList(Locale.forLanguageTag(language)));
+        LocaleList language = language(base);
+        if (language != null) change.setLocales(language);
         super.attachBaseContext(base);
         applyOverrideConfiguration(change);
+    }
+
+    /** The language that's chosen in the app, where Android itself can't do that yet. Null leaves it to the phone. */
+    static LocaleList language(Context context) {
+        String tag = Build.VERSION.SDK_INT < 33 ? Store.get(context).text(Store.LANGUAGE, "") : "";
+        return tag.isEmpty() ? null : new LocaleList(Locale.forLanguageTag(tag));
     }
 
     @Override

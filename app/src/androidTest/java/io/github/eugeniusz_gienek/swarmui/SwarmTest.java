@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import io.github.eugeniusz_gienek.swarmui.net.Trust;
+import io.github.eugeniusz_gienek.swarmui.swarm.Choice;
 import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
 
@@ -443,6 +444,98 @@ public class SwarmTest {
             Phone.on(() -> swarm().store.set(Store.LOCK, false));
             Phone.shell("locksettings clear --old 1234");
         }
+    }
+
+    /** Longer words need more room, so every language gets looked at. */
+    @Test
+    public void o_languages() {
+        try {
+            for (String tag : SettingsPage.LANGUAGES) {
+                if (tag.isEmpty()) continue;
+                MainActivity before = Phone.open();
+                Phone.on(() -> before.language(tag));
+                SystemClock.sleep(1200);
+                MainActivity activity = Phone.open();
+                ready();
+                Phone.see(activity.getString(R.string.generate), 20);
+                assertEquals(tag, activity.getResources().getConfiguration().getLocales().get(0).getLanguage());
+                Phone.picture("30-" + tag + "-create", 0.25f);
+                Phone.comfortable(activity, tag + " create");
+                Phone.tap(activity.getString(R.string.finished_picture));
+                SystemClock.sleep(500);
+                Phone.picture("31-" + tag + "-picture", 0.25f);
+                Phone.on(() -> activity.go(MainActivity.SERVER));
+                Phone.on(() -> activity.open(new SettingsPage(activity)));
+                Phone.see(activity.getString(R.string.privacy));
+                Phone.picture("32-" + tag + "-settings", 0.25f);
+                Phone.comfortable(activity, tag + " settings");
+            }
+        } finally {
+            MainActivity last = Phone.open();
+            Phone.on(() -> last.language(""));
+            SystemClock.sleep(1200);
+        }
+    }
+
+    /** Not a test, but the pictures for the readme and for F-Droid. */
+    @Test
+    public void p_picturesForTheReadme() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        Phone.on(() -> {
+            swarm().store.set(Store.THEME, "light");
+            swarm().server.name = "Home";
+            swarm().items.clear();
+            swarm().shown = null;
+        });
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.type(words(R.string.prompt), "misty hills at sunrise, (soft light:1.2), oil painting");
+        Phone.on(() -> {
+            Choice choice = swarm().choice;
+            choice.set(swarm().fields, "steps", "30");
+            choice.set(swarm().fields, "images", "4");
+            choice.set(swarm().fields, "seed", "20");
+            choice.set(swarm().fields, "aspectratio", "4:3");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+            Ui.keyboard(activity.getWindow().getDecorView(), false);
+        });
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("the third one", 60, () -> Phone.get(() -> swarm().items.size() >= 3 && swarm().items.get(0).preview != null && swarm().items.get(0).overall > 0.45));
+        Phone.store("1");
+        Phone.wait("all four", 60, () -> Phone.get(() -> !swarm().generating() && swarm().items.size() == 4));
+        SystemClock.sleep(1000);
+        Phone.scroll(activity, 0.62f);
+        Phone.store("2");
+        Phone.scroll(activity, 0);
+        Phone.on(() -> activity.go(MainActivity.GALLERY));
+        SystemClock.sleep(3000);
+        Phone.store("3");
+        Phone.on(() -> activity.go(MainActivity.CREATE));
+        Phone.tap(words(R.string.finished_picture));
+        SystemClock.sleep(1500);
+        Phone.tap(words(R.string.share));
+        SystemClock.sleep(500);
+        Phone.store("4");
+        Phone.back();
+        Phone.back();
+        Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
+        Phone.type(words(R.string.address), HOME + ":8443");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_unknown_ca), 30);
+        Phone.type(words(R.string.address), "https://swarm.home");
+        Phone.on(() -> Ui.keyboard(activity.getWindow().getDecorView(), false));
+        SystemClock.sleep(800);
+        Phone.store("5");
+        Phone.on(() -> swarm().store.set(Store.THEME, "dark"));
+        MainActivity dark = Phone.open();
+        ready();
+        Phone.on(() -> dark.go(MainActivity.SERVER));
+        Phone.on(() -> dark.open(new SettingsPage(dark)));
+        Phone.see(words(R.string.privacy));
+        Phone.scroll(dark, 0.42f);
+        Phone.store("6");
+        Phone.on(() -> swarm().store.set(Store.THEME, ""));
     }
 
     @Test

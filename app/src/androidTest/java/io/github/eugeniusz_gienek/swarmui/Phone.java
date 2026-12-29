@@ -214,6 +214,24 @@ final class Phone {
         });
     }
 
+    /** Moves the longest scrolling part to this place, 0 is the top and 1 the end. */
+    static void scroll(Activity activity, float to) {
+        on(() -> {
+            List<View> all = new ArrayList<>();
+            collect(activity.getWindow().getDecorView(), all);
+            for (View view : all) {
+                if (!(view instanceof android.widget.ScrollView)) continue;
+                View inside = ((ViewGroup) view).getChildAt(0);
+                view.scrollTo(0, Math.round((inside.getHeight() - view.getHeight()) * to));
+            }
+        });
+        SystemClock.sleep(1200);
+    }
+
+    static void store(String name) {
+        picture("store-" + name, 0.6f);
+    }
+
     static void picture(String name) {
         picture(name, 0.36f);
     }

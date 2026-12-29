@@ -14,6 +14,7 @@ import android.text.TextWatcher;
 import android.text.format.DateFormat;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -374,6 +375,16 @@ final class Ui {
     static final int SECRET = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
     static final int NAME = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
     static final int LINES = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+
+    /** Enter, on the keyboard on the screen or on a real one. */
+    static void entered(EditText input, Runnable then) {
+        input.setOnEditorActionListener((view, action, event) -> {
+            boolean key = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (action != EditorInfo.IME_ACTION_GO && !key) return false;
+            then.run();
+            return true;
+        });
+    }
 
     static void typed(EditText input, Consumer<String> then) {
         input.addTextChangedListener(new TextWatcher() {
