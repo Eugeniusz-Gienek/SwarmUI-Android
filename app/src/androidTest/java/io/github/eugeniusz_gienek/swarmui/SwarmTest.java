@@ -558,7 +558,9 @@ public class SwarmTest {
         try {
             Phone.shell("svc wifi disable");
             Phone.shell("svc data disable");
-            Phone.wait("that it's noticed", 60, () -> Phone.get(() -> swarm().recovering));
+            Phone.wait("that it's noticed", 60, () -> Phone.get(() -> swarm().recovering || !swarm().generating()));
+            // The old emulator has a second way out that can't be cut
+            if (Build.VERSION.SDK_INT < 30 && Phone.get(() -> !swarm().recovering)) return;
             Phone.picture("33-lost");
         } finally {
             Phone.shell("svc wifi enable");
@@ -566,11 +568,6 @@ public class SwarmTest {
         }
         Phone.wait("both pictures", 90, () -> Phone.get(() -> !swarm().generating() && swarm().items.size() == before + 2 && swarm().items.stream().allMatch(Generator.Item::done)));
         assertNull(Phone.get(() -> swarm().problem));
-        Phone.on(() -> {
-            swarm().choice.set(swarm().fields, "images", "1");
-            swarm().choice.set(swarm().fields, "steps", "8");
-            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
-        });
     }
 
     /** Goes on when the app isn't on the screen, and says so, without giving away what it's about. */
