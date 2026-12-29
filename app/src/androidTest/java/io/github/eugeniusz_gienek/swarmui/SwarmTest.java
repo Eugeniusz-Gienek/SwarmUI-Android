@@ -26,6 +26,7 @@ import org.junit.runners.MethodSorters;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Locale;
 
 /** From the first start to the finished picture, with the SwarmUI that runs next to the emulator. Each test goes on where the one before has stopped. */
 @RunWith(AndroidJUnit4.class)
@@ -695,6 +696,14 @@ public class SwarmTest {
         Phone.scroll(dark, 0.42f);
         Phone.store("6");
         Phone.on(() -> swarm().store.set(Store.THEME, ""));
+    }
+
+    /** After everything above. The tests' own lines don't count. */
+    @Test
+    public void y_logsNothing() {
+        for (String line : Phone.shell("logcat -d -v brief SwarmTest:S TestRunner:S").split("\n")) {
+            if (line.contains("(" + String.format(Locale.ROOT, "%5d", android.os.Process.myPid()) + ")")) assertFalse(line, line.contains("quiet valley"));
+        }
     }
 
     @Test

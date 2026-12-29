@@ -127,7 +127,7 @@ final class Pictures {
         File file = place(api, address);
         if (file.isFile() && file.length() > 0) {
             // Still wanted, so it isn't the oldest
-            if (!file.setLastModified(System.currentTimeMillis())) android.util.Log.d("SwarmUI", "Can't touch " + file);
+            if (!file.setLastModified(System.currentTimeMillis())) android.util.Log.d("SwarmUI", "Can't touch a file");
             return file;
         }
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No room for pictures");
@@ -179,7 +179,7 @@ final class Pictures {
             try {
                 bitmap = decode(fetch(api, address, null, null), size);
             } catch (IOException e) {
-                android.util.Log.d("SwarmUI", "No picture: " + e);
+                android.util.Log.d("SwarmUI", "No picture: " + e.getClass().getSimpleName());
             }
             Bitmap result = bitmap;
             if (result != null) memory.put(key, result);
@@ -218,7 +218,8 @@ final class Pictures {
             try {
                 Saved.save(context, fetch(api, address(api, item.src), null, null), Saved.name(item.src), swarm.store.is(Store.SAVE_BARE, false));
             } catch (IOException e) {
-                android.util.Log.w("SwarmUI", "Couldn't save by itself", e);
+                // Names of files have a piece of the prompt in them, and Android's log isn't the place for that
+                android.util.Log.w("SwarmUI", "Couldn't save by itself: " + e.getClass().getSimpleName());
                 Work.MAIN.post(() -> Ui.say(context, context.getString(R.string.not_saved, e.getMessage())));
             }
         });
