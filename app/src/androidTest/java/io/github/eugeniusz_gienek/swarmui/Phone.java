@@ -111,6 +111,23 @@ final class Phone {
         return words().contains(words);
     }
 
+    /** Also what only has a name for TalkBack, like a button with an icon. */
+    static boolean has(String name) {
+        return where(name) != null;
+    }
+
+    static void scrollTo(String name) {
+        get(() -> {
+            for (View view : views()) {
+                if (!matches(view, name)) continue;
+                view.requestRectangleOnScreen(new android.graphics.Rect(0, -view.getHeight() * 4, view.getWidth(), view.getHeight() * 6), true);
+                return true;
+            }
+            return false;
+        });
+        SystemClock.sleep(400);
+    }
+
     static void see(String words) {
         see(words, 15);
     }

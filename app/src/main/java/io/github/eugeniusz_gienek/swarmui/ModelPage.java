@@ -98,6 +98,7 @@ final class ModelPage extends Page {
         LinearLayout facts = Ui.card(activity);
         fact(facts, R.string.m_kind, Json.text(model, "class", ""));
         fact(facts, R.string.m_size, model.optInt("standard_width") > 0 ? model.optInt("standard_width") + "×" + model.optInt("standard_height") : "");
+        fact(facts, R.string.m_weight, type.equals("LoRA") ? Json.text(model, "lora_default_weight", "") : "");
         fact(facts, R.string.m_hint, Json.text(model, "usage_hint", ""));
         fact(facts, R.string.m_author, Json.text(model, "author", ""));
         fact(facts, R.string.m_date, Json.text(model, "date", ""));
@@ -107,6 +108,11 @@ final class ModelPage extends Page {
         long changed = (long) Json.number(model, "time_modified", 0);
         fact(facts, R.string.m_changed, changed > 0 ? Ui.when(activity, changed) : "");
         if (facts.getChildCount() > 0) inside.addView(facts, Ui.below(activity, 12));
+        if (swarm.may("edit_model_metadata") && Json.flag(model, "local", true)) {
+            inside.addView(Ui.button(activity, text(R.string.edit_details), false, () -> activity.open(new ModelEditPage(activity, type, model, this::load))), Ui.below(activity, 12));
+        } else {
+            inside.addView(Ui.quiet(activity, text(swarm.may("edit_model_metadata") ? R.string.not_local : R.string.no_edit_right)), Ui.below(activity, 12));
+        }
         String description = Json.text(model, "description", "");
         if (!description.isEmpty()) {
             LinearLayout card = Ui.card(activity);
@@ -116,11 +122,6 @@ final class ModelPage extends Page {
             words.setLinkTextColor(activity.getColor(R.color.accent_ink));
             card.addView(words, Ui.below(activity, 4));
             inside.addView(card, Ui.below(activity, 12));
-        }
-        if (swarm.may("edit_model_metadata") && Json.flag(model, "local", true)) {
-            inside.addView(Ui.button(activity, text(R.string.edit_details), false, () -> activity.open(new ModelEditPage(activity, type, model, this::load))), Ui.below(activity, 12));
-        } else {
-            inside.addView(Ui.quiet(activity, text(swarm.may("edit_model_metadata") ? R.string.not_local : R.string.no_edit_right)), Ui.below(activity, 12));
         }
         Set<String> stars = swarm.starred.get(type);
         boolean on = stars != null && stars.contains(name);

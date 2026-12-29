@@ -41,8 +41,8 @@ public class SwarmTest {
         return Swarm.get(Phone.CONTEXT);
     }
 
-    private static String words(int id) {
-        return Phone.CONTEXT.getString(id);
+    private static String words(int id, Object... with) {
+        return Phone.CONTEXT.getString(id, with);
     }
 
     private static byte[] ca() {
@@ -267,7 +267,7 @@ public class SwarmTest {
         Phone.see("Core Parameters");
         Phone.tap(words(R.string.negative_prompt));
         Phone.type(words(R.string.negative_prompt), "blurry");
-        assertFalse(Phone.sees(words(R.string.negative_off)));
+        assertFalse(Phone.sees(words(R.string.negative_off, "CFG Scale")));
         Phone.on(() -> {
             swarm().choice.set(swarm().fields, "cfgscale", "1");
             Ui.keyboard(activity.getWindow().getDecorView(), false);
@@ -275,16 +275,16 @@ public class SwarmTest {
             if (typed != null) typed.clearFocus();
             swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
         });
-        Phone.see(words(R.string.negative_off));
+        Phone.see(words(R.string.negative_off, "CFG Scale"));
         SystemClock.sleep(500);
         Phone.picture("12d-negative-off");
         Phone.comfortable(activity, "negative off");
         // Folded up as well, it still finds the way
         Phone.tap(words(R.string.model_and_fields) + ", " + words(R.string.opened));
-        Phone.tap(words(R.string.negative_off));
+        Phone.tap(words(R.string.negative_off, "CFG Scale"));
         Phone.see(words(R.string.negative_off_title));
         Phone.picture("12e-negative-why");
-        Phone.tap(words(R.string.show_cfg));
+        Phone.tap(words(R.string.show_cfg, "CFG Scale"));
         SystemClock.sleep(1200);
         int[] cfg = Phone.where("CFG Scale");
         int height = activity.getResources().getDisplayMetrics().heightPixels;
@@ -295,7 +295,7 @@ public class SwarmTest {
             swarm().choice.set(swarm().fields, "negativeprompt", "");
             swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
         });
-        Phone.wait("no note", 10, () -> !Phone.sees(words(R.string.negative_off)));
+        Phone.wait("no note", 10, () -> !Phone.sees(words(R.string.negative_off, "CFG Scale")));
     }
 
     /** Scrolling over a slider or touching its line isn't meant to change it. */
@@ -689,12 +689,12 @@ public class SwarmTest {
         Phone.comfortable(activity, "open explained");
         Phone.tap(words(R.string.open_fine));
         SystemClock.sleep(500);
-        assertFalse(Phone.sees(words(R.string.not_encrypted)));
+        assertFalse(Phone.has(words(R.string.not_encrypted)));
         Phone.tap(words(R.string.tab_server));
         Phone.tap(words(R.string.open_title));
         Phone.tap(words(R.string.open_show));
         Phone.tap(words(R.string.tab_create));
-        Phone.see(words(R.string.not_encrypted));
+        Phone.wait("the open lock", 10, () -> Phone.has(words(R.string.not_encrypted)));
         Phone.on(() -> swarm().forget(swarm().server));
         // An account of SwarmUI, which has to be asked at the address that wants it
         Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
@@ -736,7 +736,6 @@ public class SwarmTest {
     private static void openPicture(MainActivity activity) {
         ready();
         Phone.see("Core Parameters");
-        Phone.wait("a finished picture", 30, () -> Phone.sees(words(R.string.finished_picture)));
         Phone.tap(words(R.string.finished_picture));
         Phone.see(words(R.string.more_short));
         SystemClock.sleep(1500);
@@ -841,7 +840,8 @@ public class SwarmTest {
         Phone.see("Not too much");
         Phone.picture("17c-edited-model");
         // What wasn't touched is still there
-        Phone.see("Flux.1 Dev LoRA");
+        Phone.see("Flux.1 LoRA");
+        Phone.see("0.65");
     }
 
     /** It only says that the server keeps pictures if that's true. */
@@ -857,8 +857,7 @@ public class SwarmTest {
             save(false);
             Phone.on(() -> activity.open(new SettingsPage(activity)));
             Phone.see(Phone.CONTEXT.getString(R.string.never_on_server_words, name), 20);
-            int[] at = Phone.where(words(R.string.not_on_server));
-            Phone.swipe(300, at[1], 300, 500);
+            Phone.scrollTo(words(R.string.not_on_server));
             Phone.picture("22b-server-keeps-nothing");
             Phone.comfortable(activity, "server keeps nothing");
         } finally {
