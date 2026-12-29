@@ -256,7 +256,7 @@
     <string name="reset_words">El modelo y el prompt se quedan</string>
     <string name="reset_done">Todos los campos tienen otra vez su valor predeterminado</string>
     <string name="refresh_lists">Buscar modelos nuevos</string>
-    <string name="refresh_lists_words">Para cuando acabas de copiar algo al servidor</string>
+    <string name="refresh_lists_words">También ocurre por sí solo cuando abres los modelos</string>
     <string name="refreshing">El servidor está buscando…</string>
     <string name="clear_session">Vaciar esta sesión</string>
     <string name="clear_session_words">Solo aquí. Las imágenes se quedan en la galería</string>
@@ -419,31 +419,6 @@
     <string name="report">Informar de un problema</string>
     <string name="swarm_project">El proyecto SwarmUI</string>
     <string name="license">Licencia</string>
-    <plurals name="altered">
-        <item quantity="one">%1$d cambiado</item>
-        <item quantity="many">%1$d cambiados</item>
-        <item quantity="other">%1$d cambiados</item>
-    </plurals>
-    <plurals name="delete_many">
-        <item quantity="one">¿Eliminar %1$d imagen?</item>
-        <item quantity="many">¿Eliminar %1$d imágenes?</item>
-        <item quantity="other">¿Eliminar %1$d imágenes?</item>
-    </plurals>
-    <plurals name="finished">
-        <item quantity="one">%1$d imagen lista</item>
-        <item quantity="many">%1$d imágenes listas</item>
-        <item quantity="other">%1$d imágenes listas</item>
-    </plurals>
-    <plurals name="some_failed">
-        <item quantity="one">%1$d no ha funcionado:</item>
-        <item quantity="many">%1$d no han funcionado:</item>
-        <item quantity="other">%1$d no han funcionado:</item>
-    </plurals>
-    <plurals name="still_to_come">
-        <item quantity="one">falta %1$d</item>
-        <item quantity="many">faltan %1$d</item>
-        <item quantity="other">faltan %1$d</item>
-    </plurals>
     <string name="open_secret">El camino hasta %1$s no está cifrado. Cualquiera que esté en medio podría leer la contraseña, así que aún no se ha enviado.</string>
     <string name="open_send">Enviar sin cifrado</string>
     <string name="open_other">También responde %1$s, pero sin cifrado.</string>
@@ -513,6 +488,43 @@
     <string name="discard">Salir</string>
     <string name="no_edit_right">Tu cuenta en este servidor no puede editar modelos. Quien lo administra puede permitirlo en SwarmUI, en Server → Users.</string>
     <string name="not_local">Este modelo está en otro ordenador, así que sus datos solo se pueden editar allí.</string>
+    <string name="gone_choose">SwarmUI ya no lo encuentra. Toca para elegir otro</string>
+    <string name="gone_lora">SwarmUI ya no lo encuentra</string>
+    <string name="gone_title">SwarmUI ya no encuentra esto</string>
+    <string name="gone_words">Quizá se ha borrado, movido o cambiado de nombre. Si ha vuelto, haz que el servidor busque otra vez.</string>
+    <string name="look_again">Buscar otra vez</string>
+    <string name="go_without">Generar sin esto</string>
+    <string name="choose_another">Elegir otro modelo</string>
+    <string name="new_ones">Nuevo: %1$s</string>
+    <string name="gone_ones">Ya no está: %1$s</string>
+    <string name="nothing_new">Nada nuevo</string>
+    <string name="no_refresh_right">Tu cuenta en este servidor no puede hacer que busque modelos nuevos. Quien lo administra puede hacerlo en SwarmUI o permitirlo en Server → Users.</string>
+    <string name="is_new">nuevo</string>
+    <plurals name="altered">
+        <item quantity="one">%1$d cambiado</item>
+        <item quantity="many">%1$d cambiados</item>
+        <item quantity="other">%1$d cambiados</item>
+    </plurals>
+    <plurals name="delete_many">
+        <item quantity="one">¿Eliminar %1$d imagen?</item>
+        <item quantity="many">¿Eliminar %1$d imágenes?</item>
+        <item quantity="other">¿Eliminar %1$d imágenes?</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">%1$d imagen lista</item>
+        <item quantity="many">%1$d imágenes listas</item>
+        <item quantity="other">%1$d imágenes listas</item>
+    </plurals>
+    <plurals name="some_failed">
+        <item quantity="one">%1$d no ha funcionado:</item>
+        <item quantity="many">%1$d no han funcionado:</item>
+        <item quantity="other">%1$d no han funcionado:</item>
+    </plurals>
+    <plurals name="still_to_come">
+        <item quantity="one">falta %1$d</item>
+        <item quantity="many">faltan %1$d</item>
+        <item quantity="other">faltan %1$d</item>
+    </plurals>
     <plurals name="dream_there">
         <item quantity="one">Ya hay %1$d imagen</item>
         <item quantity="many">Ya hay %1$d imágenes</item>

@@ -256,7 +256,7 @@
     <string name="reset_words">Model i prompt zostają</string>
     <string name="reset_done">Wszystkie pola mają wartości domyślne</string>
     <string name="refresh_lists">Poszukaj nowych modeli</string>
-    <string name="refresh_lists_words">Gdy właśnie coś skopiowano na serwer</string>
+    <string name="refresh_lists_words">Dzieje się to też samo, gdy otwierasz modele</string>
     <string name="refreshing">Serwer szuka…</string>
     <string name="clear_session">Wyczyść tę sesję</string>
     <string name="clear_session_words">Tylko tutaj. Obrazy zostają w galerii</string>
@@ -419,36 +419,6 @@
     <string name="report">Zgłoś problem</string>
     <string name="swarm_project">Projekt SwarmUI</string>
     <string name="license">Licencja</string>
-    <plurals name="altered">
-        <item quantity="one">%1$d zmienione</item>
-        <item quantity="few">%1$d zmienione</item>
-        <item quantity="many">%1$d zmienionych</item>
-        <item quantity="other">%1$d zmienionych</item>
-    </plurals>
-    <plurals name="delete_many">
-        <item quantity="one">Usunąć %1$d obraz?</item>
-        <item quantity="few">Usunąć %1$d obrazy?</item>
-        <item quantity="many">Usunąć %1$d obrazów?</item>
-        <item quantity="other">Usunąć %1$d obrazu?</item>
-    </plurals>
-    <plurals name="finished">
-        <item quantity="one">%1$d obraz gotowy</item>
-        <item quantity="few">%1$d obrazy gotowe</item>
-        <item quantity="many">%1$d obrazów gotowych</item>
-        <item quantity="other">%1$d obrazu gotowe</item>
-    </plurals>
-    <plurals name="some_failed">
-        <item quantity="one">%1$d się nie udało:</item>
-        <item quantity="few">%1$d się nie udały:</item>
-        <item quantity="many">%1$d się nie udało:</item>
-        <item quantity="other">%1$d się nie udało:</item>
-    </plurals>
-    <plurals name="still_to_come">
-        <item quantity="one">jeszcze %1$d</item>
-        <item quantity="few">jeszcze %1$d</item>
-        <item quantity="many">jeszcze %1$d</item>
-        <item quantity="other">jeszcze %1$d</item>
-    </plurals>
     <string name="open_secret">Droga do %1$s nie jest szyfrowana. Każdy po drodze mógłby odczytać hasło, więc nie zostało jeszcze wysłane.</string>
     <string name="open_send">Wyślij bez szyfrowania</string>
     <string name="open_other">Odpowiada też %1$s, ale bez szyfrowania.</string>
@@ -518,6 +488,48 @@
     <string name="discard">Wyjdź</string>
     <string name="no_edit_right">Twoje konto na tym serwerze nie może edytować modeli. Kto prowadzi serwer, może na to pozwolić w SwarmUI w Server → Users.</string>
     <string name="not_local">Ten model jest na innym komputerze, więc jego szczegóły można edytować tylko tam.</string>
+    <string name="gone_choose">SwarmUI już go nie znajduje. Stuknij, żeby wybrać inny</string>
+    <string name="gone_lora">SwarmUI już jej nie znajduje</string>
+    <string name="gone_title">SwarmUI już tego nie znajduje</string>
+    <string name="gone_words">Może ktoś to usunął, przeniósł albo nazwał inaczej. Jeśli wróciło, niech serwer poszuka jeszcze raz.</string>
+    <string name="look_again">Poszukaj ponownie</string>
+    <string name="go_without">Generuj bez tego</string>
+    <string name="choose_another">Wybierz inny model</string>
+    <string name="new_ones">Nowe: %1$s</string>
+    <string name="gone_ones">Zniknęło: %1$s</string>
+    <string name="nothing_new">Nic nowego</string>
+    <string name="no_refresh_right">Twoje konto na tym serwerze nie może kazać mu szukać nowych modeli. Kto prowadzi serwer, może to zrobić w SwarmUI albo pozwolić na to w Server → Users.</string>
+    <string name="is_new">nowe</string>
+    <plurals name="altered">
+        <item quantity="one">%1$d zmienione</item>
+        <item quantity="few">%1$d zmienione</item>
+        <item quantity="many">%1$d zmienionych</item>
+        <item quantity="other">%1$d zmienionych</item>
+    </plurals>
+    <plurals name="delete_many">
+        <item quantity="one">Usunąć %1$d obraz?</item>
+        <item quantity="few">Usunąć %1$d obrazy?</item>
+        <item quantity="many">Usunąć %1$d obrazów?</item>
+        <item quantity="other">Usunąć %1$d obrazu?</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">%1$d obraz gotowy</item>
+        <item quantity="few">%1$d obrazy gotowe</item>
+        <item quantity="many">%1$d obrazów gotowych</item>
+        <item quantity="other">%1$d obrazu gotowe</item>
+    </plurals>
+    <plurals name="some_failed">
+        <item quantity="one">%1$d się nie udało:</item>
+        <item quantity="few">%1$d się nie udały:</item>
+        <item quantity="many">%1$d się nie udało:</item>
+        <item quantity="other">%1$d się nie udało:</item>
+    </plurals>
+    <plurals name="still_to_come">
+        <item quantity="one">jeszcze %1$d</item>
+        <item quantity="few">jeszcze %1$d</item>
+        <item quantity="many">jeszcze %1$d</item>
+        <item quantity="other">jeszcze %1$d</item>
+    </plurals>
     <plurals name="dream_there">
         <item quantity="one">%1$d obraz już tam jest</item>
         <item quantity="few">%1$d obrazy już tam są</item>

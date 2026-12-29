@@ -71,7 +71,11 @@ public final class Fields {
     public final List<Section> sections = new ArrayList<>();
     private final Map<String, Param> byId = new HashMap<>();
 
+    /** The same for the same answer, to see quickly if anything is different now. */
+    public final int mark;
+
     public Fields(JSONObject o) {
+        mark = o.toString().hashCode();
         JSONObject edits = o.optJSONObject("param_edits");
         JSONObject groupEdits = edits == null ? null : edits.optJSONObject("groups");
         JSONObject paramEdits = edits == null ? null : edits.optJSONObject("params");
@@ -180,6 +184,12 @@ public final class Fields {
     public Collection<String> modelsOf(String type) {
         Map<String, String> names = models.get(type);
         return names == null ? new ArrayList<>() : names.keySet();
+    }
+
+    /** Whether the server has this one. If it doesn't say what it has, nothing can be missing. */
+    public boolean has(String type, String model) {
+        Map<String, String> names = models.get(type);
+        return names == null || names.containsKey(clean(model));
     }
 
     /** What a model is, or null if the server doesn't know either. */

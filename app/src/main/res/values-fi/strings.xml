@@ -256,7 +256,7 @@
     <string name="reset_words">Malli ja prompti säilyvät</string>
     <string name="reset_done">Kaikissa kentissä on taas oletusarvot</string>
     <string name="refresh_lists">Etsi uusia malleja</string>
-    <string name="refresh_lists_words">Kun olet juuri kopioinut jotain palvelimelle</string>
+    <string name="refresh_lists_words">Se tapahtuu myös itsestään, kun avaat mallit</string>
     <string name="refreshing">Palvelin etsii…</string>
     <string name="clear_session">Tyhjennä tämä istunto</string>
     <string name="clear_session_words">Vain täällä. Kuvat säilyvät galleriassa</string>
@@ -419,26 +419,6 @@
     <string name="report">Ilmoita ongelmasta</string>
     <string name="swarm_project">SwarmUI-projekti</string>
     <string name="license">Lisenssi</string>
-    <plurals name="altered">
-        <item quantity="one">%1$d muutettu</item>
-        <item quantity="other">%1$d muutettu</item>
-    </plurals>
-    <plurals name="delete_many">
-        <item quantity="one">Poistetaanko %1$d kuva?</item>
-        <item quantity="other">Poistetaanko %1$d kuvaa?</item>
-    </plurals>
-    <plurals name="finished">
-        <item quantity="one">%1$d kuva on valmis</item>
-        <item quantity="other">%1$d kuvaa on valmiina</item>
-    </plurals>
-    <plurals name="some_failed">
-        <item quantity="one">%1$d ei onnistunut:</item>
-        <item quantity="other">%1$d ei onnistunut:</item>
-    </plurals>
-    <plurals name="still_to_come">
-        <item quantity="one">vielä %1$d</item>
-        <item quantity="other">vielä %1$d</item>
-    </plurals>
     <string name="open_secret">Yhteys osoitteeseen %1$s ei ole salattu. Kuka tahansa matkan varrella voisi lukea salasanan, joten sitä ei ole vielä lähetetty.</string>
     <string name="open_send">Lähetä ilman salausta</string>
     <string name="open_other">Myös %1$s vastaa, mutta ilman salausta.</string>
@@ -508,6 +488,38 @@
     <string name="discard">Poistu</string>
     <string name="no_edit_right">Tililläsi ei ole tällä palvelimella oikeutta muokata malleja. Palvelimen ylläpitäjä voi sallia sen SwarmUI:ssa kohdassa Server → Users.</string>
     <string name="not_local">Tämä malli on toisella tietokoneella, joten sen tietoja voi muokata vain siellä.</string>
+    <string name="gone_choose">SwarmUI ei löydä sitä enää. Napauta ja valitse toinen</string>
+    <string name="gone_lora">SwarmUI ei löydä sitä enää</string>
+    <string name="gone_title">SwarmUI ei löydä tätä enää</string>
+    <string name="gone_words">Ehkä se on poistettu, siirretty tai nimetty uudelleen. Jos se on palannut, anna palvelimen etsiä uudelleen.</string>
+    <string name="look_again">Etsi uudelleen</string>
+    <string name="go_without">Luo ilman sitä</string>
+    <string name="choose_another">Valitse toinen malli</string>
+    <string name="new_ones">Uutta: %1$s</string>
+    <string name="gone_ones">Poissa: %1$s</string>
+    <string name="nothing_new">Ei mitään uutta</string>
+    <string name="no_refresh_right">Tililläsi ei ole oikeutta käskeä tätä palvelinta etsimään uusia malleja. Palvelimen ylläpitäjä voi tehdä sen SwarmUI:ssa tai sallia sen kohdassa Server → Users.</string>
+    <string name="is_new">uusi</string>
+    <plurals name="altered">
+        <item quantity="one">%1$d muutettu</item>
+        <item quantity="other">%1$d muutettu</item>
+    </plurals>
+    <plurals name="delete_many">
+        <item quantity="one">Poistetaanko %1$d kuva?</item>
+        <item quantity="other">Poistetaanko %1$d kuvaa?</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">%1$d kuva on valmis</item>
+        <item quantity="other">%1$d kuvaa on valmiina</item>
+    </plurals>
+    <plurals name="some_failed">
+        <item quantity="one">%1$d ei onnistunut:</item>
+        <item quantity="other">%1$d ei onnistunut:</item>
+    </plurals>
+    <plurals name="still_to_come">
+        <item quantity="one">vielä %1$d</item>
+        <item quantity="other">vielä %1$d</item>
+    </plurals>
     <plurals name="dream_there">
         <item quantity="one">Siellä on jo %1$d kuva</item>
         <item quantity="other">Siellä on jo %1$d kuvaa</item>

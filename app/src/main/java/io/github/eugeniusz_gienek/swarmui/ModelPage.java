@@ -44,6 +44,16 @@ final class ModelPage extends Page {
             fill();
         }, e -> {
             inside.removeAllViews();
+            if (e.kind == Trouble.Kind.SWARM && (swarm.fields == null || !swarm.fields.has(type, name) || String.valueOf(e.getMessage()).contains("not found"))) {
+                inside.addView(Ui.bold(activity, text(R.string.gone_title), 18));
+                inside.addView(Ui.quiet(activity, name));
+                inside.addView(Ui.body(activity, text(R.string.gone_words)), Ui.below(activity, 8));
+                inside.addView(Ui.button(activity, text(R.string.look_again), false, () -> {
+                    Ui.say(activity, R.string.refreshing);
+                    swarm.refresh(true, changes -> load());
+                }), Ui.below(activity, 12));
+                return;
+            }
             inside.addView(TroubleWords.helpful(activity, e, this::load));
         });
     }
@@ -134,7 +144,7 @@ final class ModelPage extends Page {
                 Api api = swarm.api;
                 Work.run(() -> api.call("DeleteModel", "modelName", name, "subtype", type), o -> {
                     activity.close(this);
-                    swarm.refresh(true, () -> { });
+                    swarm.refresh(false, changes -> { });
                 }, this::say);
             })), Ui.below(activity, 8));
         }

@@ -34,6 +34,8 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
 - **Gallery** of everything on the server, with search, folders and stars. Take over the settings of any picture, with one tap, also from a file
 - **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, downloading new ones to the server,
   and editing what's written about them: title, trigger words, usual weight, preview picture and so on
+- **What's new on the server** is there when you open the models: the app asks SwarmUI to look into its folders. If something that you've chosen was deleted or
+  renamed, it says so before generating
 - **A picture you like** can become the phone's wallpaper, or its screensaver together with others
 - **Presets**, the same ones as in the browser
 - **The server**: memory, graphics cards, backends, the log live

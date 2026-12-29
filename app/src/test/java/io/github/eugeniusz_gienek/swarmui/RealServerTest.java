@@ -292,6 +292,36 @@ public class RealServerTest {
         assertEquals("Ink lines", lora(api).getString("title"));
     }
 
+    private static Fields until(Api api, String lora, boolean there) throws Exception {
+        // SwarmUI doesn't look again within ten seconds, that's why the app waits, too
+        for (int i = 0; ; i++) {
+            Fields now = new Fields(api.call("TriggerRefresh", Json.of("strong", true), 60_000, null));
+            if (now.has("LoRA", lora) == there || i == 15) return now;
+            Thread.sleep(1000);
+        }
+    }
+
+    /** Somebody copies a file into the server's folder, and later it's deleted there. */
+    @Test
+    public void findsNewFiles() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        assertTrue(api.may("control_model_refresh"));
+        java.nio.file.Path loras = Paths.get(folder, "SwarmUI", "Models", "Lora"), copy = loras.resolve("just-copied.safetensors");
+        Fields before = new Fields(api.call("ListT2IParams"));
+        assertEquals(before.mark, new Fields(api.call("ListT2IParams")).mark);
+        Files.copy(loras.resolve("watercolor.safetensors"), copy);
+        try {
+            // Without being asked to look, it doesn't know
+            assertFalse(new Fields(api.call("TriggerRefresh", "strong", false)).has("LoRA", "just-copied"));
+            Fields after = until(api, "just-copied", true);
+            assertEquals("{LoRA=[just-copied]}", new io.github.eugeniusz_gienek.swarmui.swarm.Changes(before, after).added.toString());
+        } finally {
+            Files.delete(copy);
+        }
+        Fields last = until(api, "just-copied", false);
+        assertFalse(new io.github.eugeniusz_gienek.swarmui.swarm.Changes(before, last).any());
+    }
+
     /** The server has a word in it, too, whether pictures are kept. */
     @Test
     public void knowsIfPicturesAreKept() throws Exception {

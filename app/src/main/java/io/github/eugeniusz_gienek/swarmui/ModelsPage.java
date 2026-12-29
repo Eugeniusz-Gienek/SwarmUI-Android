@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Changes;
 import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
 
@@ -25,7 +26,9 @@ import java.util.function.Consumer;
 
 /** The server's models, LoRAs and so on. Either to look around, or to choose one for something. */
 final class ModelsPage extends Page {
-    static final String WILDCARDS = "Wildcards";
+    static final String WILDCARDS = Changes.WILDCARDS;
+    /** While somebody looks at the models, the server looks for new ones at most this often. */
+    private static final long OFTEN = 30_000;
     /** The usual order. Whatever else the server has comes behind these. */
     private static final List<String> ORDER = Arrays.asList("Stable-Diffusion", "LoRA", "Embedding", "VAE", "ControlNet", "Clip", "ClipVision");
 
@@ -43,7 +46,7 @@ final class ModelsPage extends Page {
     private boolean searching, loading, fitting = true;
     private Api loaded;
     private Trouble trouble;
-    private int turn;
+    private int turn, seen;
     private Download download;
 
     /** With a type and choose it's for picking one of them. */
@@ -115,14 +118,33 @@ final class ModelsPage extends Page {
     private void menu() {
         Sheet sheet = new Sheet(activity);
         sheet.item(R.drawable.ic_refresh, text(R.string.refresh_lists), text(R.string.refresh_lists_words), () -> {
-            Ui.say(activity, R.string.refreshing);
-            swarm.refresh(true, this::load);
+            lookFor(activity);
         });
         if (swarm.may("download_models") && !type.equals(WILDCARDS)) sheet.item(R.drawable.ic_save, text(R.string.download_model), text(R.string.download_model_words), this::askDownload);
         if (type.equals(WILDCARDS) && swarm.may("edit_wildcards")) sheet.item(R.drawable.ic_add, R.string.new_wildcard, () -> Sheet.type(activity, text(R.string.new_wildcard), text(R.string.name), "", Ui.NAME, text(R.string.next), name -> {
             if (!name.isEmpty()) activity.open(new WildcardPage(activity, name, ""));
         }));
         sheet.show();
+    }
+
+    /** Somebody wants the server to look for new models right now, so there's an answer in any case. */
+    static void lookFor(MainActivity activity) {
+        Swarm swarm = Swarm.get(activity);
+        Ui.say(activity, R.string.refreshing);
+        swarm.refresh(true, changes -> {
+            if (changes == null || say(activity, changes)) return;
+            if (swarm.may("control_model_refresh")) Ui.say(activity, R.string.nothing_new);
+            else new Sheet(activity).title(activity.getText(R.string.nothing_new)).words(activity.getText(R.string.no_refresh_right)).show();
+        });
+    }
+
+    /** One is called by its name, more are counted. */
+    private static boolean say(MainActivity activity, Changes changes) {
+        List<String> says = new ArrayList<>(), added = Changes.names(changes.added), gone = Changes.names(changes.gone);
+        if (!added.isEmpty()) says.add(activity.getString(R.string.new_ones, added.size() == 1 ? Fields.last(added.get(0)) : String.valueOf(added.size())));
+        if (!gone.isEmpty()) says.add(activity.getString(R.string.gone_ones, gone.size() == 1 ? Fields.last(gone.get(0)) : String.valueOf(gone.size())));
+        if (!says.isEmpty()) Ui.say(activity, String.join(" · ", says));
+        return !says.isEmpty();
     }
 
     private String nameOf(String type) {
@@ -182,8 +204,14 @@ final class ModelsPage extends Page {
     }
 
     private void load() {
+        load(false);
+    }
+
+    /** Quietly means that the old list stays until the new one is there, at the place where it is. */
+    private void load(boolean quietly) {
         Api api = swarm.api;
         loaded = api;
+        seen = swarm.lists;
         if (api == null) {
             fillNotes();
             return;
@@ -191,20 +219,36 @@ final class ModelsPage extends Page {
         loading = true;
         trouble = null;
         int mine = ++turn;
-        all.clear();
-        filter();
+        if (!quietly) {
+            all.clear();
+            filter();
+        }
         Work.run(() -> api.call("ListModels", "path", folder, "depth", 20, "subtype", type, "sortBy", sort), o -> {
             if (mine != turn) return;
             loading = false;
             inside = Json.texts(o, "folders");
+            all.clear();
             all.addAll(Json.objects(o.optJSONArray("files")));
+            if (quietly && !folder.isEmpty() && all.isEmpty() && inside.isEmpty()) {
+                // The whole folder is gone
+                go("");
+                return;
+            }
             fillFolders();
             filter();
+            look();
         }, e -> {
             if (mine != turn) return;
             loading = false;
             trouble = e;
             fillNotes();
+        });
+    }
+
+    /** What's new tells the page itself through {@link #news}. */
+    private void look() {
+        swarm.look(OFTEN, changes -> {
+            if (changes != null && activity.current() == this) say(activity, changes);
         });
     }
 
@@ -238,7 +282,7 @@ final class ModelsPage extends Page {
         } else if (swarm.api == null) {
             if (swarm.trouble != null) notes.addView(TroubleWords.helpful(activity, swarm.trouble, () -> swarm.connect(swarm.server)), Ui.below(activity, 4));
             else notes.addView(Ui.quiet(activity, text(R.string.connecting)), Ui.below(activity, 8));
-        } else if (loading) {
+        } else if (loading && all.isEmpty()) {
             notes.addView(Ui.quiet(activity, text(R.string.loading)), Ui.below(activity, 8));
         } else if (found.isEmpty()) {
             boolean hidden = !all.isEmpty() && wanted.isEmpty();
@@ -249,6 +293,8 @@ final class ModelsPage extends Page {
                     fillFolders();
                     filter();
                 }), Ui.below(activity, 8));
+            } else if (wanted.isEmpty() || all.isEmpty()) {
+                notes.addView(Ui.button(activity, text(R.string.refresh_lists), false, () -> lookFor(activity)), Ui.below(activity, 8));
             }
         }
     }
@@ -259,8 +305,11 @@ final class ModelsPage extends Page {
             fillTypes();
             folder = "";
             load();
+        } else if (seen != swarm.lists) {
+            load(true);
         } else {
             filter();
+            look();
         }
     }
 
@@ -269,6 +318,7 @@ final class ModelsPage extends Page {
         if ((what & (Swarm.STATE | Swarm.FIELDS)) != 0) {
             fillTypes();
             if (loaded != swarm.api) load();
+            else if (seen != swarm.lists) load(true);
         }
         if ((what & Swarm.USER) != 0) filter();
     }
@@ -304,6 +354,7 @@ final class ModelsPage extends Page {
         LinearLayout.LayoutParams params = Ui.rest();
         params.setMargins(dp(12), 0, dp(8), 0);
         row.addView(words, params);
+        if (swarm.fresh.contains(type + "/" + Fields.clean(name))) row.addView(Ui.text(activity, text(R.string.is_new), 12, R.color.accent_ink));
         if (one.optBoolean("loaded")) {
             TextView loadedSign = Ui.text(activity, text(R.string.loaded), 12, R.color.good);
             row.addView(loadedSign);
@@ -387,7 +438,8 @@ final class ModelsPage extends Page {
             }, good -> {
                 download = null;
                 Ui.say(activity, good ? R.string.download_done : R.string.t_broken);
-                swarm.refresh(true, ModelsPage.this::load);
+                fillNotes();
+                swarm.refresh(true, changes -> { });
             }, e -> {
                 download = null;
                 fillNotes();

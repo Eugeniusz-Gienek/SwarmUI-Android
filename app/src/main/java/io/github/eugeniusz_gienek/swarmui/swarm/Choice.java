@@ -94,6 +94,30 @@ public final class Choice {
         return true;
     }
 
+    // ---- What isn't on the server any more ----
+
+    private static boolean gone(Fields fields, Param param, String value) {
+        return param.type == Param.Type.MODEL && !value.isEmpty() && !value.equals(param.def) && (param.values == null || !param.values.contains(value)) && !fields.has(param.subtype, value);
+    }
+
+    /** The model, LoRAs, and models in other fields that are chosen, but that the server doesn't have (any more). */
+    public List<String> gone(Fields fields, Collection<String> features) {
+        List<String> gone = new ArrayList<>();
+        String model = get(fields, "model");
+        if (!model.isEmpty() && !fields.has("Stable-Diffusion", model)) gone.add(model);
+        for (Lora lora : loras) if (!fields.has("LoRA", lora.name)) gone.add(lora.name);
+        for (Param param : fields.all) {
+            if (!param.id.equals("model") && enabled(param, features) && gone(fields, param, get(param))) gone.add(get(param));
+        }
+        return gone;
+    }
+
+    /** Leaves out all of those, except for the main model. Without that one nothing works. */
+    public void leaveOutGone(Fields fields) {
+        loras.removeIf(lora -> !fields.has("LoRA", lora.name));
+        for (Param param : fields.all) if (!param.id.equals("model") && gone(fields, param, get(param))) set(param, param.def);
+    }
+
     // ---- What's shown and what's sent ----
 
     public static boolean supported(Param param, Collection<String> features) {

@@ -281,10 +281,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
                 undo(before, R.string.reset_done);
             });
             sheet.item(R.drawable.ic_preset, text(R.string.save_preset), null, () -> PresetsPage.save(activity));
-            sheet.item(R.drawable.ic_refresh, text(R.string.refresh_lists), text(R.string.refresh_lists_words), () -> {
-                Ui.say(activity, R.string.refreshing);
-                swarm.refresh(true, () -> { });
-            });
+            sheet.item(R.drawable.ic_refresh, text(R.string.refresh_lists), text(R.string.refresh_lists_words), () -> ModelsPage.lookFor(activity));
         }
         if (!swarm.items.isEmpty()) {
             sheet.item(R.drawable.ic_close, text(R.string.clear_session), text(R.string.clear_session_words), () -> {
@@ -546,6 +543,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         if (swarm.fields == null) return;
         String name = swarm.choice.get(swarm.fields, "model");
         Fields.Kind kind = swarm.fields.kindOf("Stable-Diffusion", name);
+        boolean gone = !name.isEmpty() && !swarm.fields.has("Stable-Diffusion", name);
         LinearLayout row = Ui.row(activity);
         row.setBackground(Ui.tappable(activity, R.color.card, 18));
         row.setPadding(dp(10), dp(10), dp(14), dp(10));
@@ -553,22 +551,27 @@ final class CreatePage extends Page implements FieldViews.Changes {
         picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
         picture.setBackground(Ui.shape(activity, R.color.raised, 12));
         Ui.rounded(picture, 12);
-        if (!name.isEmpty() && swarm.api != null) Pictures.get(activity).show(picture, swarm.api, swarm.api.address("ViewSpecial/Stable-Diffusion/" + name), dp(64), null);
+        if (!name.isEmpty() && swarm.api != null) Pictures.get(activity).show(picture, swarm.api, swarm.api.address("ViewSpecial/Stable-Diffusion/" + name) + (swarm.edits > 0 ? "?edited=" + swarm.edits : ""), dp(64), null);
         row.addView(picture, Ui.square(activity, 52));
         LinearLayout words = Ui.column(activity);
         words.addView(Ui.oneLine(Ui.bold(activity, name.isEmpty() ? text(R.string.choose_model) : Fields.last(name), 16)));
-        words.addView(Ui.oneLine(Ui.quiet(activity, name.isEmpty() ? text(R.string.choose_model_words) : kind == null ? text(R.string.unknown_kind) : kind.name)));
+        if (gone) words.addView(Ui.text(activity, text(R.string.gone_choose), 13, R.color.warn_ink));
+        else words.addView(Ui.oneLine(Ui.quiet(activity, name.isEmpty() ? text(R.string.choose_model_words) : kind == null ? text(R.string.unknown_kind) : kind.name)));
         LinearLayout.LayoutParams params = Ui.rest();
         params.setMarginStart(dp(12));
         row.addView(words, params);
         row.addView(Ui.icon(activity, R.drawable.ic_next, R.color.quiet), Ui.square(activity, 24));
-        row.setOnClickListener(v -> activity.open(new ModelsPage(activity, "Stable-Diffusion", model -> {
-            swarm.chooseModel(model);
-            activity.back();
-        })));
-        row.setContentDescription(text(R.string.model) + ": " + name);
+        row.setOnClickListener(v -> chooseModel());
+        row.setContentDescription(text(R.string.model) + ": " + name + (gone ? ". " + text(R.string.gone_choose) : ""));
         Ui.role(row);
         modelCard.addView(row, Ui.wide());
+    }
+
+    private void chooseModel() {
+        activity.open(new ModelsPage(activity, "Stable-Diffusion", model -> {
+            swarm.chooseModel(model);
+            activity.back();
+        }));
     }
 
     private void fillLoras() {
@@ -607,6 +610,17 @@ final class CreatePage extends Page implements FieldViews.Changes {
         name.setGravity(Gravity.CENTER_VERTICAL);
         name.setOnClickListener(v -> activity.open(new ModelPage(activity, "LoRA", lora.name)));
         row.addView(name, Ui.rest());
+        if (swarm.fields != null && !swarm.fields.has("LoRA", lora.name)) {
+            // No weight for something that isn't there, just the way out
+            row.addView(Ui.iconButton(activity, R.drawable.ic_delete, R.string.remove, () -> {
+                swarm.choice.loras.remove(lora);
+                swarm.changed();
+                fillLoras();
+            }));
+            box.addView(row);
+            box.addView(Ui.text(activity, text(R.string.gone_lora), 13, R.color.warn_ink));
+            return box;
+        }
         TextView weight = Ui.bold(activity, weight(lora.weight), 15);
         weight.setGravity(Gravity.CENTER);
         weight.setMinWidth(dp(56));
@@ -1129,13 +1143,32 @@ final class CreatePage extends Page implements FieldViews.Changes {
         }
         if (swarm.choice.get(swarm.fields, "model").isEmpty()) {
             Ui.say(activity, R.string.choose_model_first);
-            modelCard.getChildAt(0).performClick();
+            chooseModel();
+            return;
+        }
+        List<String> gone = swarm.choice.gone(swarm.fields, swarm.features);
+        if (!gone.isEmpty()) {
+            gone(gone);
             return;
         }
         Ui.tick(go);
         Ui.keyboard(prompt, false);
         activity.askForNotifications();
         swarm.generate();
+    }
+
+    /** SwarmUI would only say that something is invalid. */
+    private void gone(List<String> names) {
+        Sheet sheet = new Sheet(activity).title(text(R.string.gone_title)).words(String.join("\n", names) + "\n\n" + text(R.string.gone_words));
+        sheet.item(R.drawable.ic_refresh, R.string.look_again, () -> ModelsPage.lookFor(activity));
+        if (names.contains(swarm.choice.get(swarm.fields, "model"))) sheet.item(R.drawable.ic_models, R.string.choose_another, this::chooseModel);
+        else sheet.item(R.drawable.ic_create, R.string.go_without, () -> {
+            swarm.choice.leaveOutGone(swarm.fields);
+            swarm.changed();
+            refill();
+            generate();
+        });
+        sheet.show();
     }
 
     // ---- What other pages and apps bring ----

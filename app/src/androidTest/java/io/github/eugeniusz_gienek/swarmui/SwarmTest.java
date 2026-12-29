@@ -862,6 +862,78 @@ public class SwarmTest {
         Phone.see("0.65");
     }
 
+    private static void rename(String from, String to) {
+        try {
+            swarm().api.call("RenameModel", Json.of("oldName", from, "newName", to + ".safetensors", "subtype", "LoRA"), 60_000, null);
+        } catch (io.github.eugeniusz_gienek.swarmui.net.Trouble e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** On the server somebody renames a LoRA, so one is gone and there's a new one. The app has to find that out itself. */
+    @Test
+    public void hb_modelsComeAndGo() {
+        MainActivity activity = Phone.open();
+        ready();
+        String old = "styles/ink-lines", now = "styles/pencil-" + Build.VERSION.SDK_INT;
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "model", "demo/meadow-xl");
+            swarm().choice.loras.clear();
+            swarm().choice.loras.add(new io.github.eugeniusz_gienek.swarmui.swarm.Lora(old, 0.5, 0));
+            swarm().tell(Swarm.CHOICE | Swarm.FIELDS);
+        });
+        Phone.see("ink-lines");
+        assertFalse(Phone.sees(words(R.string.gone_lora)));
+        Phone.tap(words(R.string.tab_models));
+        Phone.tap("LoRA");
+        Phone.see("ink-lines", 20);
+        Phone.tap(words(R.string.tab_create));
+        rename(old, now);
+        try {
+            // The server was asked a moment ago, and it isn't asked all the time
+            SystemClock.sleep(31_000);
+            Phone.tap(words(R.string.tab_models));
+            Phone.see("pencil-", 40);
+            Phone.wait("the old one is gone", 15, () -> !Phone.sees("ink-lines"));
+            Phone.see(words(R.string.is_new));
+            Phone.wait("a word about it", 10, () -> String.valueOf(Ui.said).equals(words(R.string.new_ones, "pencil-" + Build.VERSION.SDK_INT) + " · " + words(R.string.gone_ones, "ink-lines")));
+            Phone.picture("17d-new-model");
+            Phone.comfortable(activity, "new model");
+            // Nothing else happens in the meantime, and it says so
+            Phone.tap(words(R.string.more_actions));
+            Phone.tap(words(R.string.refresh_lists));
+            Phone.wait("nothing new", 40, () -> String.valueOf(Ui.said).equals(words(R.string.nothing_new)));
+            Phone.tap(words(R.string.tab_create));
+            Phone.see(words(R.string.gone_lora));
+            Phone.scrollTo(words(R.string.gone_lora));
+            Phone.picture("17e-gone-lora");
+            Phone.comfortable(activity, "gone lora");
+            Phone.on(() -> activity.open(new ModelPage(activity, "LoRA", old)));
+            Phone.see(words(R.string.gone_title), 20);
+            Phone.back();
+            // The model as well, which it can't do without
+            Phone.on(() -> {
+                swarm().choice.set(swarm().fields, "model", "demo/was-here");
+                swarm().tell(Swarm.CHOICE | Swarm.FIELDS);
+            });
+            Phone.see(words(R.string.gone_choose));
+            Phone.tapBegins(words(R.string.generate));
+            Phone.see(words(R.string.gone_title));
+            Phone.picture("17f-gone-model");
+            Phone.tap(words(R.string.choose_another));
+            Phone.tap("meadow-xl");
+            Phone.wait("the model", 10, () -> !Phone.sees(words(R.string.gone_choose)));
+            int before = Phone.get(() -> swarm().items.size());
+            Phone.tapBegins(words(R.string.generate));
+            Phone.tap(words(R.string.go_without));
+            Phone.wait("a picture without it", 60, () -> Phone.get(() -> swarm().items.size() > before && swarm().items.stream().allMatch(Generator.Item::done) && !swarm().generating()));
+            assertTrue(Phone.get(() -> swarm().choice.loras.isEmpty()));
+            assertNull(Phone.get(() -> swarm().problem));
+        } finally {
+            rename(now, old);
+        }
+    }
+
     /** It only says that the server keeps pictures if that's true. */
     @Test
     public void ib_whoKeepsPictures() {

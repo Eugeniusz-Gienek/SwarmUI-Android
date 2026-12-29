@@ -2,10 +2,12 @@ package io.github.eugeniusz_gienek.swarmui;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.SystemClock;
 
 import io.github.eugeniusz_gienek.swarmui.net.Http;
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Changes;
 import io.github.eugeniusz_gienek.swarmui.swarm.Choice;
 import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
 import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
@@ -114,6 +116,7 @@ final class Swarm implements Generator.Listener {
             connect(server);
         } else if (state == State.READY) {
             poll();
+            look(5 * 60_000, changes -> { });
         }
     }
 
@@ -177,6 +180,7 @@ final class Swarm implements Generator.Listener {
             leave();
             items.clear();
             shown = null;
+            fields = null;
             choice = Choice.read(kept(to.id));
         }
         server = to;
@@ -192,6 +196,7 @@ final class Swarm implements Generator.Listener {
             generator = null;
         }
         api = made;
+        came(list);
         fields = list;
         list.say(words);
         state = State.READY;
@@ -206,11 +211,14 @@ final class Swarm implements Generator.Listener {
             }
         }
         String model = choice.get(fields, "model");
-        if (model.isEmpty() || !fields.modelsOf("Stable-Diffusion").contains(model)) firstModel();
-        else sizeOf(model);
+        // One that's gone stays chosen, and the page says so. Taking another one silently would only surprise
+        if (model.isEmpty()) firstModel();
+        else if (fields.has("Stable-Diffusion", model)) sizeOf(model);
         features();
+        lists++;
         tell(STATE | FIELDS | CHOICE | USER | STATUS);
         poll();
+        look(5 * 60_000, changes -> { });
     }
 
     /** What the fields are called from now on. */
@@ -256,6 +264,9 @@ final class Swarm implements Generator.Listener {
         api = null;
         waiting = live = loading = 0;
         problem = null;
+        looked = 0;
+        looking = false;
+        fresh.clear();
         turn++;
     }
 
@@ -294,21 +305,81 @@ final class Swarm implements Generator.Listener {
         }, this::note);
     }
 
-    /** Asks the server to look for new models and so on, and takes over what it finds. */
-    void refresh(boolean strong, Runnable done) {
+    // ---- What the server has ----
+
+    /** Goes up whenever lists of models may look different now, so that a page knows if its own is old. */
+    int lists;
+    /** Goes up when somebody has given a model another picture, because the address of it stays the same. */
+    int edits;
+    /** What has come since the app is open, like "LoRA/watercolor". */
+    final Set<String> fresh = new HashSet<>();
+    /** When the server has last looked into its folders for us, and if it's doing that right now. */
+    private long looked;
+    private boolean looking;
+
+    /**
+     * SwarmUI only looks into its folders when somebody asks it to. So whoever has just copied a LoRA there wouldn't see it. This asks, unless that
+     * was done a moment ago. Not while something is being generated: then ComfyUI answers slowly, and the server's lists wait for it.
+     *
+     * @param every not more often than that, in milliseconds
+     */
+    void look(long every, Consumer<Changes> done) {
+        if (state != State.READY || looking || generating() || !may("control_model_refresh")) return;
+        if (looked != 0 && SystemClock.elapsedRealtime() - looked < every) return;
+        ask(true, true, done);
+    }
+
+    /**
+     * Takes over the server's lists and fields as they are now.
+     *
+     * @param strong the server should look for new files first. Not needed for what it has done itself
+     * @param done gets what's different, or null if that didn't work
+     */
+    void refresh(boolean strong, Consumer<Changes> done) {
+        // SwarmUI doesn't look twice within ten seconds and just gives the old answer. Whoever is that quick gets the right one a bit later
+        long wait = strong && looked != 0 ? looked + 10_500 - SystemClock.elapsedRealtime() : 0;
+        if (wait <= 0) {
+            ask(strong, false, done);
+            return;
+        }
+        Api now = api;
+        Work.MAIN.postDelayed(() -> {
+            if (now == api) ask(true, false, done);
+        }, wait);
+    }
+
+    private Changes came(Fields list) {
+        Changes changes = new Changes(fields, list);
+        for (Map.Entry<String, List<String>> one : changes.added.entrySet()) for (String name : one.getValue()) fresh.add(one.getKey() + "/" + name);
+        return changes;
+    }
+
+    private void ask(boolean strong, boolean quiet, Consumer<Changes> done) {
         Api now = api;
         if (now == null) return;
+        looking |= strong;
         Work.run(() -> new Fields(now.call("TriggerRefresh", Json.of("strong", strong), 300_000, null)), list -> {
-            if (now == api) {
+            if (now != api) return;
+            if (strong) {
+                looking = false;
+                looked = SystemClock.elapsedRealtime();
+            }
+            Changes changes = came(list);
+            // Nobody has asked for it, so nothing moves on the screen if everything is as it was
+            if (!quiet || fields == null || fields.mark != list.mark) {
                 fields = list;
                 list.say(words);
                 features();
+                lists++;
                 tell(FIELDS | CHOICE);
             }
-            done.run();
+            done.accept(changes);
         }, e -> {
-            note(e);
-            done.run();
+            if (now != api) return;
+            if (strong) looking = false;
+            if (!quiet || e.passing()) note(e);
+            else android.util.Log.d("SwarmUI", "Can't look for new models: " + e.kind);
+            done.accept(null);
         });
     }
 
@@ -358,7 +429,7 @@ final class Swarm implements Generator.Listener {
             boolean wasLoading = backend != null && backend.optBoolean("any_loading");
             status(o);
             // Backends know some models and samplers only when they have started
-            if (wasLoading && !backend.optBoolean("any_loading")) refresh(false, () -> { });
+            if (wasLoading && !backend.optBoolean("any_loading")) refresh(false, changes -> { });
             tell(STATUS);
             boolean restless = generating() || backend != null && !Json.text(backend, "class", "").isEmpty();
             Work.MAIN.removeCallbacks(polls);

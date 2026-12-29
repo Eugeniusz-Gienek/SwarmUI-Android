@@ -259,7 +259,8 @@ final class ModelEditPage extends Page {
             Ui.say(activity, R.string.saved_server);
             activity.close(this);
             saved.run();
-            swarm.refresh(false, () -> { });
+            swarm.edits++;
+            swarm.refresh(false, changes -> { });
         }, e -> {
             busy = false;
             save.setText(R.string.save);

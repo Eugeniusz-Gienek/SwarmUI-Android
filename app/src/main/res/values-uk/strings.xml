@@ -256,7 +256,7 @@
     <string name="reset_words">Модель і промпт залишаться</string>
     <string name="reset_done">Усі поля знову мають типові значення</string>
     <string name="refresh_lists">Пошукати нові моделі</string>
-    <string name="refresh_lists_words">Коли на сервер щойно щось скопійовано</string>
+    <string name="refresh_lists_words">Це відбувається й саме, коли ти відкриваєш моделі</string>
     <string name="refreshing">Сервер шукає…</string>
     <string name="clear_session">Очистити цей сеанс</string>
     <string name="clear_session_words">Лише тут. Зображення залишаться в галереї</string>
@@ -419,36 +419,6 @@
     <string name="report">Повідомити про проблему</string>
     <string name="swarm_project">Проєкт SwarmUI</string>
     <string name="license">Ліцензія</string>
-    <plurals name="altered">
-        <item quantity="one">%1$d змінено</item>
-        <item quantity="few">%1$d змінено</item>
-        <item quantity="many">%1$d змінено</item>
-        <item quantity="other">%1$d змінено</item>
-    </plurals>
-    <plurals name="delete_many">
-        <item quantity="one">Видалити %1$d зображення?</item>
-        <item quantity="few">Видалити %1$d зображення?</item>
-        <item quantity="many">Видалити %1$d зображень?</item>
-        <item quantity="other">Видалити %1$d зображення?</item>
-    </plurals>
-    <plurals name="finished">
-        <item quantity="one">%1$d зображення готове</item>
-        <item quantity="few">%1$d зображення готові</item>
-        <item quantity="many">%1$d зображень готові</item>
-        <item quantity="other">%1$d зображення готові</item>
-    </plurals>
-    <plurals name="some_failed">
-        <item quantity="one">%1$d не вдалося:</item>
-        <item quantity="few">%1$d не вдалося:</item>
-        <item quantity="many">%1$d не вдалося:</item>
-        <item quantity="other">%1$d не вдалося:</item>
-    </plurals>
-    <plurals name="still_to_come">
-        <item quantity="one">ще %1$d</item>
-        <item quantity="few">ще %1$d</item>
-        <item quantity="many">ще %1$d</item>
-        <item quantity="other">ще %1$d</item>
-    </plurals>
     <string name="open_secret">Шлях до %1$s не шифрується. Кожен на цьому шляху міг би прочитати пароль, тож його ще не надіслано.</string>
     <string name="open_send">Надіслати без шифрування</string>
     <string name="open_other">Відповідає також %1$s, але без шифрування.</string>
@@ -518,6 +488,48 @@
     <string name="discard">Вийти</string>
     <string name="no_edit_right">Твій обліковий запис на цьому сервері не може редагувати моделі. Хто керує сервером, може дозволити це в SwarmUI у Server → Users.</string>
     <string name="not_local">Ця модель на іншому комп’ютері, тож її відомості можна редагувати лише там.</string>
+    <string name="gone_choose">SwarmUI її більше не знаходить. Торкнися, щоб вибрати іншу</string>
+    <string name="gone_lora">SwarmUI її більше не знаходить</string>
+    <string name="gone_title">SwarmUI цього більше не знаходить</string>
+    <string name="gone_words">Можливо, це видалили, перемістили або перейменували. Якщо воно повернулося, нехай сервер пошукає ще раз.</string>
+    <string name="look_again">Пошукати ще раз</string>
+    <string name="go_without">Згенерувати без цього</string>
+    <string name="choose_another">Вибрати іншу модель</string>
+    <string name="new_ones">Нове: %1$s</string>
+    <string name="gone_ones">Зникло: %1$s</string>
+    <string name="nothing_new">Нічого нового</string>
+    <string name="no_refresh_right">Твій обліковий запис на цьому сервері не може наказати йому шукати нові моделі. Хто керує сервером, може зробити це в SwarmUI або дозволити в Server → Users.</string>
+    <string name="is_new">нове</string>
+    <plurals name="altered">
+        <item quantity="one">%1$d змінено</item>
+        <item quantity="few">%1$d змінено</item>
+        <item quantity="many">%1$d змінено</item>
+        <item quantity="other">%1$d змінено</item>
+    </plurals>
+    <plurals name="delete_many">
+        <item quantity="one">Видалити %1$d зображення?</item>
+        <item quantity="few">Видалити %1$d зображення?</item>
+        <item quantity="many">Видалити %1$d зображень?</item>
+        <item quantity="other">Видалити %1$d зображення?</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">%1$d зображення готове</item>
+        <item quantity="few">%1$d зображення готові</item>
+        <item quantity="many">%1$d зображень готові</item>
+        <item quantity="other">%1$d зображення готові</item>
+    </plurals>
+    <plurals name="some_failed">
+        <item quantity="one">%1$d не вдалося:</item>
+        <item quantity="few">%1$d не вдалося:</item>
+        <item quantity="many">%1$d не вдалося:</item>
+        <item quantity="other">%1$d не вдалося:</item>
+    </plurals>
+    <plurals name="still_to_come">
+        <item quantity="one">ще %1$d</item>
+        <item quantity="few">ще %1$d</item>
+        <item quantity="many">ще %1$d</item>
+        <item quantity="other">ще %1$d</item>
+    </plurals>
     <plurals name="dream_there">
         <item quantity="one">%1$d зображення вже там</item>
         <item quantity="few">%1$d зображення вже там</item>

@@ -258,7 +258,7 @@
     <string name="reset_words">The model and the prompt stay</string>
     <string name="reset_done">All fields are back to their defaults</string>
     <string name="refresh_lists">Look for new models</string>
-    <string name="refresh_lists_words">For when you’ve just copied something to the server</string>
+    <string name="refresh_lists_words">It also happens by itself when you open the models</string>
     <string name="refreshing">The server is looking…</string>
     <string name="clear_session">Clear this session</string>
     <string name="clear_session_words">Only here. The pictures stay in the gallery</string>
@@ -422,26 +422,6 @@
     <string name="report">Report a problem</string>
     <string name="swarm_project">The SwarmUI project</string>
     <string name="license">License</string>
-    <plurals name="altered">
-        <item quantity="one">%1$d changed</item>
-        <item quantity="other">%1$d changed</item>
-    </plurals>
-    <plurals name="delete_many">
-        <item quantity="one">Delete %1$d picture?</item>
-        <item quantity="other">Delete %1$d pictures?</item>
-    </plurals>
-    <plurals name="finished">
-        <item quantity="one">%1$d picture is done</item>
-        <item quantity="other">%1$d pictures are done</item>
-    </plurals>
-    <plurals name="some_failed">
-        <item quantity="one">%1$d didn’t work:</item>
-        <item quantity="other">%1$d didn’t work:</item>
-    </plurals>
-    <plurals name="still_to_come">
-        <item quantity="one">%1$d to go</item>
-        <item quantity="other">%1$d to go</item>
-    </plurals>
     <string name="open_secret">There’s no encryption on the way to %1$s. Everybody in between could read the password, so it hasn’t been sent yet.</string>
     <string name="open_send">Send it without encryption</string>
     <string name="open_other">There’s also an answer from %1$s, but without encryption.</string>
@@ -511,6 +491,38 @@
     <string name="discard">Leave</string>
     <string name="no_edit_right">Your account on this server isn’t allowed to edit models. Whoever runs the server can allow it in SwarmUI under Server → Users.</string>
     <string name="not_local">This model is on another computer, so its details can only be edited there.</string>
+    <string name="gone_choose">SwarmUI can’t find it any more. Tap to choose another one</string>
+    <string name="gone_lora">SwarmUI can’t find it any more</string>
+    <string name="gone_title">SwarmUI can’t find this any more</string>
+    <string name="gone_words">Maybe it was deleted, moved or renamed. If it’s back, let the server look again.</string>
+    <string name="look_again">Look again</string>
+    <string name="go_without">Generate without it</string>
+    <string name="choose_another">Choose another model</string>
+    <string name="new_ones">New: %1$s</string>
+    <string name="gone_ones">Gone: %1$s</string>
+    <string name="nothing_new">Nothing new</string>
+    <string name="no_refresh_right">Your account on this server isn’t allowed to make it look for new models. Whoever runs the server can do that in SwarmUI, or allow it under Server → Users.</string>
+    <string name="is_new">new</string>
+    <plurals name="altered">
+        <item quantity="one">%1$d changed</item>
+        <item quantity="other">%1$d changed</item>
+    </plurals>
+    <plurals name="delete_many">
+        <item quantity="one">Delete %1$d picture?</item>
+        <item quantity="other">Delete %1$d pictures?</item>
+    </plurals>
+    <plurals name="finished">
+        <item quantity="one">%1$d picture is done</item>
+        <item quantity="other">%1$d pictures are done</item>
+    </plurals>
+    <plurals name="some_failed">
+        <item quantity="one">%1$d didn’t work:</item>
+        <item quantity="other">%1$d didn’t work:</item>
+    </plurals>
+    <plurals name="still_to_come">
+        <item quantity="one">%1$d to go</item>
+        <item quantity="other">%1$d to go</item>
+    </plurals>
     <plurals name="dream_there">
         <item quantity="one">%1$d picture is there already</item>
         <item quantity="other">%1$d pictures are there already</item>

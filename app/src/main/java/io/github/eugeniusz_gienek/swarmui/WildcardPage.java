@@ -68,6 +68,6 @@ final class WildcardPage extends Page {
     private void done() {
         Ui.say(activity, R.string.saved_server);
         activity.close(this);
-        swarm.refresh(true, () -> { });
+        swarm.refresh(false, changes -> { });
     }
 }
