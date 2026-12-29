@@ -28,7 +28,7 @@ final class ZoomView extends ImageView {
     private final RectF fit = new RectF();
     private final OverScroller scroller;
     private float zoom = 1, x, y;
-    private boolean pinched;
+    private boolean pinched, fills;
     private Moves moves;
     private final ScaleGestureDetector pinch;
     private final GestureDetector gestures;
@@ -60,14 +60,14 @@ final class ZoomView extends ImageView {
 
             @Override
             public boolean onDoubleTap(MotionEvent e) {
-                float from = zoom, to = zoom > 1.05f ? 1 : Math.max(2.5f, real());
+                float from = zoom, to = zoom > 1.05f ? 1 : fills ? 2 : Math.max(2.5f, real());
                 animate(from, to, e.getX(), e.getY());
                 return true;
             }
 
             @Override
             public boolean onScroll(MotionEvent first, MotionEvent now, float dx, float dy) {
-                if (zoom <= 1.01f) return false;
+                if (zoom <= 1.01f && !fills) return false;
                 x -= dx;
                 y -= dy;
                 put();
@@ -77,7 +77,7 @@ final class ZoomView extends ImageView {
             @Override
             public boolean onFling(MotionEvent first, MotionEvent now, float vx, float vy) {
                 if (pinched) return false;
-                if (zoom > 1.01f) {
+                if (zoom > 1.01f || fills) {
                     int wide = Math.max(0, Math.round(fit.width() * zoom - getWidth()) / 2 + 1), high = Math.max(0, Math.round(fit.height() * zoom - getHeight()) / 2 + 1);
                     scroller.fling(Math.round(x), Math.round(y), Math.round(vx), Math.round(vy), -wide, wide, -high, high);
                     postInvalidateOnAnimation();
@@ -89,6 +89,11 @@ final class ZoomView extends ImageView {
                 return true;
             }
         });
+    }
+
+    /** There's no black next to the picture, it always covers everything. */
+    void fill() {
+        fills = true;
     }
 
     void moves(Moves moves) {
@@ -147,7 +152,7 @@ final class ZoomView extends ImageView {
     private void measureFit() {
         Drawable picture = getDrawable();
         if (picture == null || getWidth() == 0 || picture.getIntrinsicWidth() <= 0) return;
-        float scale = Math.min((float) getWidth() / picture.getIntrinsicWidth(), (float) getHeight() / picture.getIntrinsicHeight());
+        float wide = (float) getWidth() / picture.getIntrinsicWidth(), high = (float) getHeight() / picture.getIntrinsicHeight(), scale = fills ? Math.max(wide, high) : Math.min(wide, high);
         fit.set(0, 0, picture.getIntrinsicWidth() * scale, picture.getIntrinsicHeight() * scale);
         put();
     }

@@ -12,7 +12,13 @@ public final class Param {
 
     public enum View { NORMAL, PROMPT, SMALL, BIG, SLIDER, POT_SLIDER, SEED, VIDEO_FRAMES }
 
-    public final String id, name, description, def, subtype, dependsOn;
+    public final String id, description, def, subtype, dependsOn;
+    /** What the server calls it, and what it's called here. */
+    public final String english;
+    public String name;
+    /** What it does, in the language of the app. Null if there's only the server's description. */
+    public String about;
+    private Words words = Words.NONE;
     public final Type type;
     public final View view;
     public final double min, max, viewMin, viewMax, step, priority;
@@ -28,7 +34,7 @@ public final class Param {
 
     Param(JSONObject o, String homeId) {
         id = Json.text(o, "id", "");
-        name = Json.text(o, "name", id);
+        english = name = Json.text(o, "name", id);
         description = Json.text(o, "description", "");
         def = Json.text(o, "default", "");
         subtype = Json.text(o, "subtype", "Stable-Diffusion");
@@ -94,9 +100,15 @@ public final class Param {
     public String nameOf(String value) {
         if (values != null && valueNames != null) {
             int at = values.indexOf(value);
-            if (at >= 0 && at < valueNames.size() && !valueNames.get(at).isEmpty()) return valueNames.get(at);
+            if (at >= 0 && at < valueNames.size() && !valueNames.get(at).isEmpty()) return words.value(valueNames.get(at));
         }
         return value;
+    }
+
+    void say(Words words) {
+        this.words = words;
+        name = words.name(english);
+        about = words.about(id);
     }
 
     /** The nearest value that the server takes, written the way it likes it. Null if it isn't a number at all. */

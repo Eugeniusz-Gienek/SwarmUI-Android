@@ -167,6 +167,12 @@ public final class Api {
         return permissions.isEmpty() || permissions.contains("*") || permissions.contains(permission);
     }
 
+    /** What "Save Files" is set to in this user's settings: whether the server keeps new pictures at all. Null if it doesn't say. */
+    public Boolean saves() throws Trouble {
+        JSONObject all = call("GetUserSettings").optJSONObject("settings"), one = all == null ? null : all.optJSONObject("SaveFiles");
+        return one == null || one.isNull("value") ? null : (Boolean) Json.flag(one, "value", true);
+    }
+
     public JSONObject call(String route, Object... input) throws Trouble {
         return call(route, Json.of(input), Http.READ, null);
     }

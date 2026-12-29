@@ -1,0 +1,5 @@
+- Set a picture as wallpaper or screensaver
+- SwarmUI's fields in your language, with the English name one tap away
+- Edit the details of models and LoRAs: title, trigger words, weight, preview picture
+- A small open lock if the connection isn't encrypted
+- Settings say truthfully whether the server keeps new pictures

@@ -32,12 +32,15 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
   LoRAs, embeddings, wildcards, regions and segments from a menu instead of from memory
 - **Init images and masks**: from the phone, the gallery or another app, and you paint the mask with your finger
 - **Gallery** of everything on the server, with search, folders and stars. Take over the settings of any picture, with one tap, also from a file
-- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, downloading new ones to the server
+- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, downloading new ones to the server,
+  and editing what's written about them: title, trigger words, usual weight, preview picture and so on
+- **A picture you like** can become the phone's wallpaper, or its screensaver together with others
 - **Presets**, the same ones as in the browser
 - **The server**: memory, graphics cards, backends, the log live
 - Generating goes on when you leave the app, and it tells you when it's done. If the phone loses the connection in the middle, the app
   gets the pictures afterwards
-- Several servers, light, dark and black, in English, German, Spanish, Finnish, French, Polish, Portuguese and Ukrainian
+- Several servers, light, dark and black, in English, German, Spanish, Finnish, French, Polish, Portuguese and Ukrainian. SwarmUI's fields are
+  translated too, as far as the app knows them. The English name is always one tap away, the search finds both, and a switch brings the English ones back
 
 ## Behind a proxy
 
@@ -69,6 +72,39 @@ location / {
 }
 ```
 
+## https
+
+Over plain http, everybody on the way can read along: prompts, pictures, and the password if there is one. At home, in your own network, that can be
+fine, and a VPN like WireGuard or Tailscale encrypts everything anyway. For everything else https is worth the half hour. That's why the app shows a small open lock
+next to the server's name if there's none. Tap on it, and you can hide it if that's fine for you.
+
+With a domain that's reachable from outside, [Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy) gets the certificate by itself. For a server at home,
+your own CA does it. These commands make one, and a certificate for the server (put in your own name and address):
+
+```sh
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650 -keyout ca.key -out ca.pem \
+  -subj "/CN=Home CA" -addext "keyUsage=critical,keyCertSign,cRLSign"
+openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout swarm.key -out swarm.csr -subj "/CN=swarm.home"
+printf "subjectAltName=DNS:swarm.home,IP:192.168.0.5\nextendedKeyUsage=serverAuth\n" > swarm.ext
+openssl x509 -req -in swarm.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 825 -extfile swarm.ext -out swarm.pem
+```
+
+Then in nginx, together with the `location` from above:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name swarm.home;
+    ssl_certificate     /etc/nginx/ssl/swarm.pem;
+    ssl_certificate_key /etc/nginx/ssl/swarm.key;
+
+    # location / { ... }
+}
+```
+
+`ca.pem` goes to the phone, and the app asks for it when it connects. `ca.key` stays with you and goes nowhere: whoever has it can make certificates that
+your phone believes.
+
 ## Your prompts are yours
 
 - The app talks to your servers and to **nobody else**. No tracking, no crash reports, no ads, no library of anybody's in it. The whole network
@@ -86,10 +122,10 @@ location / {
 - App lock with the phone's fingerprint or PIN, if you want one. It also hides the app in the app switcher
 - Nothing goes into Android's cloud backup
 
-**What the app can't do anything about:** SwarmUI itself saves every picture on the server, with the prompt inside, and often a part of it in the file's name.
-Whoever can get at that folder can read it. If you don't want that, there's a switch in Settings → Privacy ("Don't keep new pictures on
-the server"). Then only what you save yourself stays. And if you connect over plain http, everybody on the way can read along. The app shows
-if it's encrypted or not.
+**What's up to the server:** SwarmUI saves every picture there, with the prompt inside, and often a part of it in the file's name, unless "Save Files" is off
+in its user settings. Whoever can get at that folder can read it. The app looks how it's set and tells you in Settings → Privacy. If it's on, there's a
+switch to leave out the pictures from this app. Then only what you save yourself stays. It can't switch saving on if it's off on the server. And without
+[https](#https) others may be able to read along.
 
 More in [PRIVACY.md](PRIVACY.md).
 
@@ -124,6 +160,7 @@ It gets a new version a few minutes after the release is out.
 - **Running in the background** while something is being generated, only then
 - **Fingerprint or PIN**, only if you switch the app lock on. The app only hears yes or no from Android
 - **Storage**, only up to Android 9, and only when you save a picture
+- **Wallpaper**, only when you tap "Set as wallpaper"
 
 ## Checking the APK
 

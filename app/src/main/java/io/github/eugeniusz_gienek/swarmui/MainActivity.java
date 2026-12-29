@@ -30,6 +30,7 @@ import android.window.OnBackInvokedDispatcher;
 
 import io.github.eugeniusz_gienek.swarmui.swarm.Media;
 import io.github.eugeniusz_gienek.swarmui.swarm.Meta;
+import io.github.eugeniusz_gienek.swarmui.swarm.Words;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,6 +77,28 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         return tag.isEmpty() ? null : new LocaleList(Locale.forLanguageTag(tag));
     }
 
+    /** For everything that isn't the main window but shows words, too. */
+    static Context speaking(Context base) {
+        LocaleList language = language(base);
+        if (language == null) return base;
+        Configuration change = new Configuration(base.getResources().getConfiguration());
+        change.setLocales(language);
+        return base.createConfigurationContext(change);
+    }
+
+    /** SwarmUI's fields in the language of the app. For English that's nothing, as SwarmUI speaks that itself. */
+    static Words fields(Context context) {
+        try (java.io.InputStream in = context.getResources().openRawResource(R.raw.fields)) {
+            return Words.read(in);
+        } catch (java.io.IOException e) {
+            return Words.NONE;
+        }
+    }
+
+    void speak() {
+        swarm.speak(swarm.store.is(Store.ENGLISH_FIELDS, false) ? Words.NONE : fields(this));
+    }
+
     /** How many of these there are. Android sometimes ends the old one only when the new one is there already. */
     static volatile int alive;
 
@@ -85,6 +108,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         super.onCreate(saved);
         alive++;
         swarm = Swarm.get(this);
+        speak();
         edgeToEdge();
         root = new LinearLayout(this);
         frame = new FrameLayout(this);

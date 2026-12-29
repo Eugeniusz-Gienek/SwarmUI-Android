@@ -117,6 +117,11 @@ final class ModelPage extends Page {
             card.addView(words, Ui.below(activity, 4));
             inside.addView(card, Ui.below(activity, 12));
         }
+        if (swarm.may("edit_model_metadata") && Json.flag(model, "local", true)) {
+            inside.addView(Ui.button(activity, text(R.string.edit_details), false, () -> activity.open(new ModelEditPage(activity, type, model, this::load))), Ui.below(activity, 12));
+        } else {
+            inside.addView(Ui.quiet(activity, text(swarm.may("edit_model_metadata") ? R.string.not_local : R.string.no_edit_right)), Ui.below(activity, 12));
+        }
         Set<String> stars = swarm.starred.get(type);
         boolean on = stars != null && stars.contains(name);
         inside.addView(Ui.withIcon(Ui.button(activity, text(on ? R.string.unstar : R.string.star), false, () -> {

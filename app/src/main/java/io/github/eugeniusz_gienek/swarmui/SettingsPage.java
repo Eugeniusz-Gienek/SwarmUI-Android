@@ -6,7 +6,9 @@ import android.os.LocaleList;
 import android.view.View;
 import android.widget.LinearLayout;
 
+import io.github.eugeniusz_gienek.swarmui.swarm.Api;
 import io.github.eugeniusz_gienek.swarmui.swarm.Param;
+import io.github.eugeniusz_gienek.swarmui.swarm.Words;
 
 import java.util.Arrays;
 import java.util.List;
@@ -40,8 +42,16 @@ final class SettingsPage extends Page {
             store.set(Store.THEME, now);
             activity.recreate();
         })));
-        String language = language();
-        card.addView(pick(R.string.language, languageName(language), () -> Sheet.choose(activity, text(R.string.language), LANGUAGES, this::languageName, null, language, now -> activity.language(now))));
+        card.addView(pick(R.string.language, languageName(activity, language(activity)), () -> chooseLanguage(activity)));
+        if (MainActivity.fields(activity) != Words.NONE) {
+            card.addView(Ui.switchRow(activity, text(R.string.translate_fields), text(R.string.translate_fields_words), !store.is(Store.ENGLISH_FIELDS, false), now -> {
+                store.set(Store.ENGLISH_FIELDS, !now);
+                activity.speak();
+                swarm.tell(Swarm.FIELDS | Swarm.CHOICE);
+            }));
+        }
+        int dreams = Dreams.all(activity).size();
+        card.addView(pick(R.string.screensaver, dreams == 0 ? text(R.string.dream_none) : activity.getResources().getQuantityString(R.plurals.pictures, dreams, dreams), this::screensaver));
         inside.addView(card);
 
         card = Ui.card(activity);
@@ -109,10 +119,13 @@ final class SettingsPage extends Page {
         card.addView(Ui.switchRow(activity, text(R.string.save_bare), text(R.string.save_bare_words), store.is(Store.SAVE_BARE, false), now -> store.set(Store.SAVE_BARE, now)));
         Param silent = swarm.param("donotsave");
         if (silent != null) {
-            card.addView(Ui.switchRow(activity, text(R.string.not_on_server), text(R.string.not_on_server_words), swarm.choice.get(silent).equals("true"), now -> {
-                swarm.choice.set(silent, String.valueOf(now));
-                swarm.changed();
-            }));
+            LinearLayout server = Ui.column(activity);
+            card.addView(server, Ui.wide());
+            fillSaving(server, silent, null);
+            Api api = swarm.api;
+            if (api != null && api.may("read_user_settings")) Work.run(api::saves, saves -> {
+                if (api == swarm.api && saves != null) fillSaving(server, silent, saves);
+            }, e -> { });
         }
         LinearLayout stored = Ui.column(activity);
         card.addView(stored);
@@ -127,6 +140,25 @@ final class SettingsPage extends Page {
             }, e -> { })));
         }, e -> { });
         return card;
+    }
+
+    /**
+     * SwarmUI keeps a picture only if both want that: its own setting, and what comes with the picture. So this can switch it off, but not on.
+     *
+     * @param saves what the server does by itself, or null if that isn't known
+     */
+    private void fillSaving(LinearLayout to, Param silent, Boolean saves) {
+        String name = swarm.server == null ? "SwarmUI" : swarm.server.title();
+        boolean never = saves != null && !saves;
+        LinearLayout row = Ui.switchRow(activity, text(R.string.not_on_server), never ? text(R.string.never_on_server_words, name) : saves == null ? text(R.string.maybe_on_server_words) : text(R.string.not_on_server_words, name),
+                never || swarm.choice.get(silent).equals("true"), now -> {
+                    swarm.choice.set(silent, String.valueOf(now));
+                    swarm.changed();
+                });
+        // Nothing to switch, but it's worth knowing
+        if (never) Ui.off(row);
+        to.removeAllViews();
+        to.addView(row);
     }
 
     private View pick(int name, String now, Runnable tap) {
@@ -146,8 +178,8 @@ final class SettingsPage extends Page {
     }
 
     /** The one that's set for this app, or "" if it follows the phone. */
-    private String language() {
-        String tag = swarm.store.text(Store.LANGUAGE, "");
+    private static String language(MainActivity activity) {
+        String tag = Store.get(activity).text(Store.LANGUAGE, "");
         if (Build.VERSION.SDK_INT >= 33) {
             LocaleList set = activity.getSystemService(android.app.LocaleManager.class).getApplicationLocales();
             tag = set.isEmpty() ? "" : set.get(0).getLanguage();
@@ -155,8 +187,26 @@ final class SettingsPage extends Page {
         return tag;
     }
 
-    private String languageName(String tag) {
-        if (tag.isEmpty()) return text(R.string.like_phone);
+    private void screensaver() {
+        boolean none = Dreams.all(activity).isEmpty();
+        Sheet sheet = new Sheet(activity).title(text(R.string.screensaver)).words(text(none ? R.string.dream_none_words : R.string.dream_words));
+        sheet.item(R.drawable.ic_settings, R.string.dream_settings, () -> Dreams.settings(activity));
+        if (!none) sheet.item(R.drawable.ic_delete, R.string.dream_clear, () -> Work.run(() -> {
+            Dreams.clear(activity);
+            return true;
+        }, o -> {
+            Ui.say(activity, R.string.cleared);
+            fill();
+        }, e -> { }));
+        sheet.show();
+    }
+
+    static void chooseLanguage(MainActivity activity) {
+        Sheet.choose(activity, activity.getString(R.string.language), LANGUAGES, tag -> languageName(activity, tag), null, language(activity), activity::language);
+    }
+
+    private static String languageName(MainActivity activity, String tag) {
+        if (tag.isEmpty()) return activity.getString(R.string.like_phone);
         Locale locale = Locale.forLanguageTag(tag);
         String name = locale.getDisplayLanguage(locale);
         return name.substring(0, 1).toUpperCase(locale) + name.substring(1);

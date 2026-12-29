@@ -67,4 +67,10 @@ public class SiteTest {
     public void basic() {
         assertEquals("Basic d2luZHk6cMOkIHNzOjE=", Site.basic("windy", "pä ss:1"));
     }
+
+    @Test
+    public void whereSomebodyCouldReadAlong() {
+        for (String base : new String[]{"http://192.168.0.5:7801", "http://swarm.home", "http://100.63.0.1", "http://100.128.0.1:7801", "http://8.8.8.8", "http://127.example.org"}) assertTrue(base, new Site(base, null, null, null).exposed());
+        for (String base : new String[]{"https://swarm.home", "http://localhost:7801", "http://127.0.0.1:7801", "http://100.64.1.2:7801", "http://100.127.9.9", "http://swarm.tail1234.ts.net:7801"}) assertFalse(base, new Site(base, null, null, null).exposed());
+    }
 }

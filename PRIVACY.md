@@ -20,6 +20,8 @@ In the app's own storage, where other apps can't look:
 - **Finished pictures in the phone's gallery**: only when you tap Save, or switch on "Save to the phone". There, other apps with access to your
   photos can see them, and some upload them to their cloud. "Save without the prompt" leaves out the prompt and the settings, which SwarmUI writes into the
   files
+- **Pictures in the screensaver**: only the ones you've chosen for it. They're copies in the app's own storage, without the prompt, until you remove them in Settings.
+  Whoever sees the charging phone sees them, also while it's locked
 
 If Android closes the app in the background to make room, it hands the app back what was written, from the phone's memory. It isn't put into the storage.
 
@@ -31,6 +33,8 @@ None of it goes into Android's cloud backup or to a new phone. Uninstalling the 
 - **Notifications** say how far it is and when it's done, without the prompt. The picture is in there only with "With the picture"
 - When you **share** a picture, the chosen app gets this one picture. "Only the picture" leaves out the prompt
 - What you **copy** is in Android's clipboard, like everything you copy. Prompts are marked as sensitive there, so Android doesn't show them in its little preview
+- A picture that you set as **wallpaper** belongs to Android then, without the prompt. Other apps may be able to see the wallpaper
+- An explanation of a field goes to a **translator app** only if you tap on "Translate with another app". There's nothing of yours in it
 - "Open in the browser" gives the browser the address of your server, not the password
 
 ## What goes to the server
@@ -41,7 +45,9 @@ None of it goes into Android's cloud backup or to a new phone. Uninstalling the 
 
 ## What happens on the server
 
-That's not up to the app. SwarmUI saves pictures with their prompts in its output folder, writes a log, and whoever runs the server can see both.
-"Don't keep new pictures on the server" in Settings → Privacy asks SwarmUI not to save new ones.
+That's not up to the app. SwarmUI saves pictures with their prompts in its output folder, unless "Save Files" is off in its user settings, writes a log, and whoever
+runs the server can see both. Settings → Privacy says how it's set. "Don't keep new pictures on the server" asks SwarmUI not to save the ones from this app.
+
+What you edit about a model is written into its file on the server or next to it, so everybody who uses the server sees it.
 
 A model that you download with the app is fetched by the server, from the address that you've entered.

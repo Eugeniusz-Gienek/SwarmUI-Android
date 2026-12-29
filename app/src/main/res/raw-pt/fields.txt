@@ -1,0 +1,366 @@
+# How SwarmUI's fields are called and what they do. The first letter says what it is: a name, a value in a list, or an explanation (= is a group).
+N Image Prompting|Imagens no prompt
+N Starred|Favoritos
+N Core Parameters|Básicos
+N Text To Video|Texto para vídeo
+N Text To Audio|Texto para áudio
+N Variation Seed|Semente de variação
+N Resolution|Resolução
+N User Group One|O meu grupo 1
+N User Group Two|O meu grupo 2
+N User Group Three|O meu grupo 3
+N Sampling|Amostragem
+N Init Image|Imagem inicial
+N Refine / Upscale|Refinar / ampliar
+N Image To Video|Imagem para vídeo
+N Swarm Internal|Definições internas do Swarm
+N Advanced Video|Vídeo: avançado
+N Video Extend|Prolongar vídeo
+N Advanced Model Addons|Complementos do modelo
+N Regional Prompting|Prompts por zonas
+N Segment Refining|Refinar segmentos
+N ComfyUI Advanced|ComfyUI: avançado
+N Advanced Sampling|Amostragem: avançado
+N Video Context Window|Janela de contexto do vídeo
+N Refiner Param Overrides|Valores próprios do refinador
+N Video Obscure Options|Vídeo: pouco habitual
+N Segment Param Overrides|Valores próprios dos segmentos
+N Alternate Guidance|Outros métodos de orientação
+N Other Fixes|Outras correções
+N Prompt|Prompt
+N Negative Prompt|Prompt negativo
+N Model|Modelo
+N Images|Número de imagens
+N Seed|Semente (seed)
+N Steps|Passos
+N CFG Scale|Escala CFG
+N LoRA Weights|Pesos de LoRA
+N Prompt Images|Imagens no prompt
+N Prompt Audios|Áudios no prompt
+N Prompt Videos|Vídeos no prompt
+N Aspect Ratio|Proporção
+N Width|Largura
+N Height|Altura
+N Side Length|Comprimento do lado
+N Variation Seed Strength|Força da variação
+N Sampler|Amostrador (sampler)
+N Scheduler|Agendador (scheduler)
+N Cascade Latent Compression|Compressão latente do Cascade
+N SD3 TextEncs|Codificadores de texto do SD3
+N Flux Guidance Scale|Escala de orientação do Flux
+N Flux Disable Guidance|Desativar a orientação do Flux
+N Zero Negative|Anular o prompt negativo vazio
+N Seamless Tileable|Repetível sem costuras
+N Init Image Creativity|Criatividade sobre a imagem inicial
+N Init Image Reset To Norm|Aproximar a imagem inicial da norma
+N Init Image Noise|Ruído na imagem inicial
+N Mask Image|Máscara
+N Mask Shrink Grow|Só a zona da máscara, margem
+N Mask Blur|Desfoque da máscara
+N Mask Grow|Alargar a máscara
+N Init Image Recomposite Mask|Inserir o resultado no original
+N Use Inpainting Encode|Codificação para modelos de inpainting
+N Unsampler Prompt|Prompt do unsampler
+N Mask Behavior|Comportamento da máscara
+N Color Correction Behavior|Correção de cor
+N Refiner Control Percentage|Parte do refinador
+N Refiner Method|Método do refinador
+N Refiner Upscale|Ampliação
+N Refiner Upscale Method|Método de ampliação
+N Refiner Do Tiling|Refinador por mosaicos
+N Refiner Model|Modelo do refinador
+N Refiner VAE|VAE do refinador
+N Refiner Steps|Passos do refinador
+N Refiner CFG Scale|Escala CFG do refinador
+N Refiner Sampler|Amostrador do refinador
+N Refiner Scheduler|Agendador do refinador
+N SeedVR Model|Modelo SeedVR
+N SeedVR Pre-Downscale|SeedVR: reduzir antes
+N SeedVR Upscale|SeedVR: ampliação
+N SeedVR Upscale Method|SeedVR: método de ampliação
+N SeedVR Color Correction Behavior|SeedVR: correção de cor
+N SeedVR Split Latent|SeedVR: dividir em partes
+N SeedVR Temporal Video Overlap|SeedVR: sobreposição de fotogramas
+N Video Model|Modelo de vídeo
+N Video Swap Model|Segundo modelo de vídeo
+N Video Swap Percent|Parte do segundo modelo de vídeo
+N Video Frames|Número de fotogramas
+N Text2Video Frames|Número de fotogramas
+N Video Steps|Passos do vídeo
+N Video CFG|CFG do vídeo
+N Video Resolution|Resolução do vídeo
+N Video2Video Creativity|Criatividade sobre o vídeo
+N Video End Image|Imagem final do vídeo
+N Video FPS|Fotogramas por segundo
+N Video Boomerang|Ida e volta
+N Video Format|Formato de vídeo
+N Video Audio Input|Áudio para o vídeo
+N Video Preview Type|Tipo de pré-visualização do vídeo
+N Video Frame Interpolation Multiplier|Fotogramas intermédios, fator
+N Video Frame Interpolation Method|Fotogramas intermédios, método
+N Video Extend Model|Modelo para prolongar
+N Video Extend Swap Model|Segundo modelo para prolongar
+N Video Extend Swap Percent|Parte do segundo modelo
+N Video Extend Frame Overlap|Fotogramas partilhados
+N Video Extend Format|Formato do vídeo prolongado
+N Video Context Length|Comprimento das secções
+N Video Context Overlap|Sobreposição das secções
+N Trim Video Start Frames|Cortar fotogramas no início
+N Trim Video End Frames|Cortar fotogramas no fim
+N Video Min CFG|CFG mínimo do vídeo
+N Video Motion Bucket|Quantidade de movimento (motion bucket)
+N Video Augmentation Level|Ruído acrescentado à imagem
+N Text2Audio Duration|Duração do áudio
+N Text2Audio Style|Estilo
+N Text2Audio BPM|Tempo (BPM)
+N Text2Audio Time Signature|Compasso
+N Text2Audio Language|Idioma da voz
+N Text2Audio Key Scale|Tonalidade
+N Audio Format|Formato de áudio
+N Audio Silent Prefix Duration|Silêncio no início
+N Audio Silent Suffix Duration|Silêncio no fim
+N ReVision Strength|Força do ReVision
+N ReVision Zero Prompt|ReVision: sem prompt
+N Use Reference Only|Só a imagem como referência
+N Smart Image Prompt Resizing|Ajustar o tamanho das imagens
+N Enable Reference Latents|Imagens como latentes de referência
+N Text Encoded Image|Imagem no codificador de texto
+N Use Style Model|Modelo de estilo
+N Style Model Merge Strength|Modelo de estilo: força da mistura
+N Style Model Multiply Strength|Modelo de estilo: multiplicador
+N Style Model Apply Start|Modelo de estilo: início
+N Use IP-Adapter|IP-Adapter
+N IP-Adapter Weight|IP-Adapter: força
+N IP-Adapter Start|IP-Adapter: início
+N IP-Adapter End|IP-Adapter: fim
+N IP-Adapter Weight Type|IP-Adapter: tipo de peso
+N ControlNet Image Input|ControlNet: imagem
+N ControlNet Preprocessor|ControlNet: preparação da imagem
+N ControlNet Union Type|ControlNet: tipo Union
+N ControlNet Model|ControlNet: modelo
+N ControlNet Strength|ControlNet: força
+N ControlNet Start|ControlNet: início
+N ControlNet End|ControlNet: fim
+N Pixel Decoder Model|Modelo descodificador de píxeis
+N CLIP-L Model|Modelo CLIP-L
+N CLIP-G Model|Modelo CLIP-G
+N CLIP-Vision Model|Modelo CLIP-Vision
+N T5-XXL Model|Modelo T5-XXL
+N LLaVA Model|Modelo LLaVA
+N LLaMA Model|Modelo LLaMA
+N Qwen Model|Modelo Qwen
+N Ling Model|Modelo Ling
+N Mistral Model|Modelo Mistral
+N Gemma Model|Modelo Gemma
+N GPT-OSS Model|Modelo GPT-OSS
+N Model Attention Backend|Implementação da atenção
+N Use Sparse Attention|Atenção esparsa (sparse)
+N Override Prediction Type|Outro tipo de predição
+N Set CLIP Device|Dispositivo para o CLIP
+N Negative Model|Modelo para o prompt negativo
+N Negative Model Include LoRAs|LoRA também nesse modelo
+N Sampler Sigma Min|Sampler: sigma mínima
+N Sampler Sigma Max|Sampler: sigma máxima
+N Sampler Rho|Sampler: rho
+N Sigma Shift|Deslocamento de sigma (shift)
+N CLIP Stop At Layer|Última camada do CLIP (CLIP Skip)
+N VAE Tile Size|VAE: tamanho do mosaico
+N VAE Tile Overlap|VAE: sobreposição dos mosaicos
+N VAE Temporal Tile Size|VAE: fotogramas por mosaico
+N VAE Temporal Tile Overlap|VAE: sobreposição de fotogramas
+N Remove Background|Remover o fundo
+N Conditioning Multiplier|Multiplicador do prompt
+N Negative Conditioning Multiplier|Multiplicador do prompt negativo
+N Preferred DType|Tipo de dados preferido
+N EasyCache Mode|EasyCache: quando
+N EasyCache Threshold|EasyCache: limiar
+N EasyCache Start|EasyCache: início
+N EasyCache End|EasyCache: fim
+N TeaCache Mode|TeaCache: quando
+N TeaCache Threshold|TeaCache: limiar
+N TeaCache Start|TeaCache: início
+N Nunchaku Cache Threshold|Nunchaku: limiar da cache
+N Global Region Factor|Influência do prompt geral
+N Regional Object Cleanup Factor|Retoque dos objetos
+N Regional Object Inpainting Model|Modelo para objetos
+N Mask Composite Unthresholded|Inserir com máscara suave
+N GLIGEN Model|Modelo GLIGEN
+N Segment Model|Modelo dos segmentos
+N Segment Steps|Passos dos segmentos
+N Segment CFG Scale|Escala CFG dos segmentos
+N Save Segment Mask|Guardar a máscara do segmento
+N Segment Mask Blur|Desfoque da máscara do segmento
+N Segment Mask Grow|Alargar a máscara do segmento
+N Segment Mask Oversize|Contexto à volta do segmento
+N Segment Threshold Max|Limiar máximo da máscara
+N Segment Sort Order|Ordem dos segmentos
+N Segment Apply After|Aplicar os segmentos depois de
+N Segment Target Resolution|Resolução do segmento
+N Batch Size|Imagens de cada vez (batch)
+N Alt Resolution Height Multiplier|Altura como múltiplo da largura
+N Raw Resolution|Resolução como texto
+N Output Intermediate Images|Mostrar imagens intermédias
+N Do Not Save|Não guardar
+N Do Not Save Intermediates|Não guardar as intermédias
+N No Previews|Sem pré-visualização
+N No Load Models|Não carregar modelos
+N Continue After Errors|Continuar apesar dos erros
+N Webhooks|Webhooks
+N [Internal] Backend Type|Tipo de backend
+N Exact Backend ID|Backend específico
+N Wildcard Seed|Semente dos wildcards
+N Wildcard Seed Behavior|Escolha dos wildcards
+N No Seed Increment|A mesma semente para todas
+N Personal Note|Nota pessoal
+N Image Format|Formato de imagem
+N Color Depth|Profundidade de cor
+N Override Outpath Format|Outro caminho de gravação
+N Model Specific Enhancements|Melhorias próprias do modelo
+N ComfyUI Custom Workflow|Workflow próprio do ComfyUI
+N ControlNet Two Image Input|ControlNet 2: imagem
+N ControlNet Three Image Input|ControlNet 3: imagem
+N ControlNet Two Preprocessor|ControlNet 2: preparação da imagem
+N ControlNet Three Preprocessor|ControlNet 3: preparação da imagem
+N ControlNet Two Union Type|ControlNet 2: tipo Union
+N ControlNet Three Union Type|ControlNet 3: tipo Union
+N ControlNet Two Model|ControlNet 2: modelo
+N ControlNet Three Model|ControlNet 3: modelo
+N ControlNet Two Strength|ControlNet 2: força
+N ControlNet Three Strength|ControlNet 3: força
+N ControlNet Two Start|ControlNet 2: início
+N ControlNet Three Start|ControlNet 3: início
+N ControlNet Two End|ControlNet 2: fim
+N ControlNet Three End|ControlNet 3: fim
+N ControlNet Two|ControlNet 2
+N ControlNet Three|ControlNet 3
+V 1:1 (Square)|1:1 (quadrado)
+V 4:3 (Old PC)|4:3 (monitor antigo)
+V 3:2 (Semi-wide)|3:2 (um pouco largo)
+V 16:9 (Standard Widescreen)|16:9 (panorâmico)
+V 21:9 (Ultra-Widescreen)|21:9 (ultrapanorâmico)
+V 2:3 (Semi-tall)|2:3 (um pouco alto)
+V 9:16 (Tall)|9:16 (alto)
+V 9:21 (Ultra-Tall)|9:21 (muito alto)
+V Custom|Personalizado
+V Automatic|Automático
+V auto|automático
+V Automatic (decide by model)|Automático (conforme o modelo)
+V Default (16 bit)|Predefinido (16 bits)
+V None|Nenhum
+V none|nenhuma
+V Disabled|Desativado
+V disabled|desativado
+V all|sempre
+V base gen only (no refiner or video)|só a imagem base (sem refinador nem vídeo)
+V video only|só vídeo
+V (Use Base)|(O mesmo modelo)
+V Any|Qualquer
+V Random|Ao acaso
+V Index|Por número
+V true|sim
+V false|não
+V X-Only|só na horizontal
+V Y-Only|só na vertical
+V CLIP Only|Só CLIP
+V T5 Only|Só T5
+V Post-Apply (Normal)|Depois da imagem pronta (normal)
+V Step-Swap (SDXL Refiner Model Original)|Troca de modelo a meio (como no SDXL)
+V Step-Swap Noisy (Modified Refiner)|Troca de modelo a meio, com ruído
+V Image Aspect, Model Res|Proporção da imagem, tamanho do modelo
+V Model Preferred|A que o modelo prefere
+V Image|Como a imagem
+V 8-bit per channel (24-bit total)|8 bits por canal (24 no total)
+V 16-bit per channel (48-bit total)|16 bits por canal (48 no total)
+V left-right|da esquerda para a direita
+V right-left|da direita para a esquerda
+V top-bottom|de cima para baixo
+V bottom-top|de baixo para cima
+V largest-smallest|do maior para o menor
+V smallest-largest|do menor para o maior
+V animate|animada
+V iterate|fotograma a fotograma
+V one|só o primeiro fotograma
+V Small Image|Imagem pequena
+V Large Image|Imagem grande
+A images|Quantas imagens são criadas com um toque. Cada uma recebe uma semente maior em 1, por isso são todas um pouco diferentes.
+A seed|O número com que começa o acaso. −1 significa: um diferente de cada vez. A mesma semente com as mesmas definições dá a mesma imagem.
+A steps|Em quantos passos o modelo constrói a imagem. Mais passos dão melhor qualidade, mas também mais espera. 20 é um bom começo, 40 dá muito boa qualidade e acima de 70 quase nada muda. Os modelos rápidos, como o Turbo, só precisam de 4 a 8.
+A cfgscale|Até que ponto o modelo segue o prompt. Mais alto dá mais contraste, e demasiado alto a imagem parece queimada. O normal é de 4 a 9, e 7 é um bom começo. Os modelos rápidos, como o Turbo, precisam exatamente de 1. Com 1, o prompt negativo não faz nada.
+A aspectratio|A forma da imagem: larga, quadrada ou alta. O SwarmUI escolhe o tamanho que convém ao modelo. Com “Personalizado” defines tu a largura e a altura.
+A width|Em píxeis, só se a proporção estiver em “Personalizado”. Os primeiros modelos preferiam cerca de 512, os novos cerca de 1024. Longe do que o modelo conhece, as imagens saem muitas vezes estranhas.
+A height|Em píxeis, só se a proporção estiver em “Personalizado”. Os primeiros modelos preferiam cerca de 512, os novos cerca de 1024. Longe do que o modelo conhece, as imagens saem muitas vezes estranhas.
+A sidelength|O tamanho da imagem, dado como o lado de um quadrado. Com outras proporções mantém-se a mesma área. Desativado usa-se o tamanho com que o modelo aprendeu. Os novos costumam aceitar de 512 a 2048.
+A sampler|O método com que o modelo transforma passo a passo o ruído em imagem. O “Euler” serve quase sempre. Para SD1 e SDXL é popular o “DPM++ 2M” com o agendador “Karras”. Alguns modelos pedem um em concreto, e isso costuma estar na descrição deles.
+A refinersampler|O método com que o modelo transforma passo a passo o ruído em imagem. O “Euler” serve quase sempre. Para SD1 e SDXL é popular o “DPM++ 2M” com o agendador “Karras”. Alguns modelos pedem um em concreto, e isso costuma estar na descrição deles.
+A scheduler|Como o ruído se reparte pelos passos. Anda a par com o amostrador. Se tiveres dúvidas, deixa como está.
+A refinerscheduler|Como o ruído se reparte pelos passos. Anda a par com o amostrador. Se tiveres dúvidas, deixa como está.
+A variationseed|Uma segunda semente, misturada com a primeira. Sai quase a mesma imagem, só um pouco diferente. −1 significa: uma diferente de cada vez.
+A variationseedstrength|Quanto muda a segunda semente. 0 nada, 1 substitui por completo a primeira. 0,5 é um bom valor.
+A fluxguidancescale|Só para o Flux Dev e modelos parecidos. Não é o CFG, mas também decide quanto conta o prompt. O normal é 3,5. Perto de 2 o estilo é mais livre, e o Hunyuan Video prefere cerca de 6.
+A zeronegative|Se o prompt negativo estiver vazio, o modelo recebe zeros em vez de um texto vazio. Com o SD3 pode ficar melhor. Se tiver algo escrito, nada muda.
+A seamlesstileable|A imagem pode repetir-se como um azulejo sem se ver a junção, por exemplo como textura. Funciona com modelos como o SDXL, mas não com os mais novos, como o Flux.
+A initimage|A imagem com que o modelo começa, em vez de só com ruído. A nova é feita a partir dela. Quanto se afasta é decidido pela criatividade em baixo.
+A initimagecreativity|Até onde a imagem nova se pode afastar da inicial. 0 não muda nada, 1 faz algo totalmente novo. 0,3 são retoques, 0,6 mudanças claras. Noutros sítios chama-se “denoising strength”.
+A initimagenoise|Acrescenta ruído simples à imagem inicial antes de o modelo começar. Assim surgem mais detalhes, sobretudo em superfícies lisas. 0 desativa.
+A maskimage|Diz que parte da imagem muda: o branco muda, o preto fica, o cinzento muda em parte. Podes pintar a máscara com o dedo sobre a imagem inicial.
+A maskshrinkgrow|Recorta só a zona pintada, cria-a em tamanho completo e volta a pô-la no lugar. As coisas pequenas, como os rostos, ficam muito mais nítidas. O número é a margem à volta da máscara, em píxeis.
+A maskblur|Suaviza a borda da máscara, para que o novo se funda com o antigo. 0 desativa.
+A maskgrow|Aumenta a máscara em tantos píxeis, para cobrir de certeza tudo o que deve mudar. 0 desativa.
+A refinercontrolpercentage|Quanto da imagem pronta é refeito pela segunda etapa. Pouco, por exemplo 0,2, só apura os detalhes. Muito muda a imagem de forma clara, tal como a criatividade na imagem inicial.
+A refinermethod|“Depois da imagem pronta” faz primeiro a imagem toda e depois retoca-a. Com a troca a meio, o segundo modelo continua a partir do meio, como originalmente no SDXL.
+A refinerupscale|Quantas vezes maior fica a imagem na segunda etapa. 1 não amplia, 2 duplica a largura e a altura. Uma imagem maior precisa de muito mais memória gráfica e tempo. Noutros sítios é o “hires fix”.
+A refinerupscalemethod|Como a imagem é ampliada. “Pixel” só recalcula os píxeis, “Latent” amplia os dados do modelo e “Model” usa um modelo próprio para ampliar, o que muitas vezes dá o melhor resultado.
+A seedvrupscalemethod|Como a imagem é ampliada. “Pixel” só recalcula os píxeis, “Latent” amplia os dados do modelo e “Model” usa um modelo próprio para ampliar, o que muitas vezes dá o melhor resultado.
+A refinerdotiling|A segunda etapa trabalha bocado a bocado. Em ampliações grandes tira alguns defeitos, mas demora mais e às vezes veem-se as junções.
+A refinermodel|O modelo para a segunda etapa. “O mesmo modelo” não troca nada. Outro pode, por exemplo, acrescentar detalhes no seu próprio estilo.
+A refinersteps|Um valor próprio só para a segunda etapa. Desativado vale o mesmo que para a imagem toda.
+A refinercfgscale|Um valor próprio só para a segunda etapa. Desativado vale o mesmo que para a imagem toda.
+A videomodel|O modelo que faz um vídeo a partir da imagem. Tem de ser um modelo “image to video”. Os que fazem vídeos só com texto não servem aqui.
+A videoframes|A duração do vídeo em fotogramas. Dividida pelos fotogramas por segundo dá os segundos. Nem todos os modelos aceitam qualquer número, o SwarmUI ajusta-o sozinho.
+A textvideoframes|A duração do vídeo em fotogramas. Dividida pelos fotogramas por segundo dá os segundos. Nem todos os modelos aceitam qualquer número, o SwarmUI ajusta-o sozinho.
+A videosteps|Os passos do modelo de vídeo. 20 chegam para começar, mas alguns modelos precisam de mais para o movimento ser coerente. Os Turbo só precisam de 4 a 8.
+A videocfg|A escala CFG só para o vídeo. Desativado usa-se o valor que melhor convém ao modelo.
+A videofps|Quantos fotogramas são mostrados por segundo. A maioria dos modelos foi feita para um valor, por isso é melhor não mexer.
+A videoformat|Em que formato guardar o vídeo. h264-mp4 funciona em todo o lado. h265-mp4 ocupa menos, mas nem todos os aparelhos o reproduzem. gif e webp comportam-se como imagens.
+A videoextendformat|Em que formato guardar o vídeo. h264-mp4 funciona em todo o lado. h265-mp4 ocupa menos, mas nem todos os aparelhos o reproduzem. gif e webp comportam-se como imagens.
+A videoboomerang|O vídeo vai até ao fim e depois volta para trás. Assim fica em ciclo sem saltos.
+A videoresolution|De onde o vídeo tira o tamanho: a forma da imagem e o tamanho do modelo, exatamente o do modelo, ou exatamente o da imagem.
+A vae|Transforma os dados do modelo na imagem que se vê. Cada modelo traz o seu, por isso muda-o só se as imagens saírem desbotadas ou estragadas.
+A clipstopatlayer|Onde parar de ler o prompt, a contar do fim. Conhecido como “CLIP Skip”. Só para o SD1, onde alguns modelos preferem −2. O SDXL e os mais novos não precisam disto.
+A sigmashift|Para modelos novos como o SD3 ou o Flux. Mais alto dá mais passos à composição, mais baixo aos detalhes. Desativado usa-se o valor do modelo, que costuma ser o melhor.
+A removebackground|Tira o fundo da imagem pronta, que fica transparente.
+A controlnetimageinput|A imagem que guia a nova, por exemplo pela pose, pelos contornos ou pela profundidade. Se faltar, usa-se a imagem inicial.
+A controlnettwoimageinput|A imagem que guia a nova, por exemplo pela pose, pelos contornos ou pela profundidade. Se faltar, usa-se a imagem inicial.
+A controlnetthreeimageinput|A imagem que guia a nova, por exemplo pela pose, pelos contornos ou pela profundidade. Se faltar, usa-se a imagem inicial.
+A controlnetpreprocessor|Tira da imagem o que o ControlNet precisa, por exemplo os contornos. Desativado é escolhido automaticamente, e “Nenhum” usa a imagem tal como está.
+A controlnettwopreprocessor|Tira da imagem o que o ControlNet precisa, por exemplo os contornos. Desativado é escolhido automaticamente, e “Nenhum” usa a imagem tal como está.
+A controlnetthreepreprocessor|Tira da imagem o que o ControlNet precisa, por exemplo os contornos. Desativado é escolhido automaticamente, e “Nenhum” usa a imagem tal como está.
+A controlnetmodel|O modelo de ControlNet que guia a imagem. Tem de ser compatível com o modelo principal.
+A controlnettwomodel|O modelo de ControlNet que guia a imagem. Tem de ser compatível com o modelo principal.
+A controlnetthreemodel|O modelo de ControlNet que guia a imagem. Tem de ser compatível com o modelo principal.
+A controlnetstrength|Quanto conta a imagem guia em relação ao prompt. Mais baixo dá mais liberdade.
+A controlnettwostrength|Quanto conta a imagem guia em relação ao prompt. Mais baixo dá mais liberdade.
+A controlnetthreestrength|Quanto conta a imagem guia em relação ao prompt. Mais baixo dá mais liberdade.
+A controlnetstart|A partir de que parte dos passos atua. 0 é desde o início, 0,5 desde o meio. Se começar mais tarde, influencia menos a composição.
+A controlnettwostart|A partir de que parte dos passos atua. 0 é desde o início, 0,5 desde o meio. Se começar mais tarde, influencia menos a composição.
+A controlnetthreestart|A partir de que parte dos passos atua. 0 é desde o início, 0,5 desde o meio. Se começar mais tarde, influencia menos a composição.
+A controlnetend|Até que parte dos passos atua. 1 é até ao fim. Se acabar mais cedo, o modelo tem mais liberdade nos detalhes.
+A controlnettwoend|Até que parte dos passos atua. 1 é até ao fim. Se acabar mais cedo, o modelo tem mais liberdade nos detalhes.
+A controlnetthreeend|Até que parte dos passos atua. 1 é até ao fim. Se acabar mais cedo, o modelo tem mais liberdade nos detalhes.
+A batchsize|Quantas imagens a placa gráfica faz ao mesmo tempo. Precisa de mais memória e costuma acelerar só um pouco.
+A donotsave|O servidor não guarda esta imagem no disco. Prático para testes rápidos.
+A nopreviews|Não mostra a imagem enquanto é criada. Às vezes assim é um pouco mais rápido.
+A wildcardseed|Uma semente própria para escolher palavras dos wildcards. Desativado usa-se a da imagem. −1 significa: uma diferente de cada vez.
+A personalnote|Um texto qualquer para ti. Fica guardado na imagem com as definições, por isso pode lê-lo quem receber o ficheiro.
+A imageformat|Em que formato o servidor guarda a imagem. PNG não perde nada, JPG e WEBP ocupam muito menos.
+A textaudioduration|A duração do áudio em segundos. Para alguns modelos é o máximo, outros tentam preencher o tempo todo.
+A =coreparameters|O que mais importa. Os melhores passos e a melhor escala CFG dependem do modelo, e costumam estar na descrição dele.
+A =resolution|A forma e o tamanho da imagem. O mais fácil é escolher uma proporção, e o SwarmUI ajusta o resto ao modelo.
+A =variationseed|Faz quase a mesma imagem outra vez, com pequenas diferenças. Bom quando já é quase o que queres.
+A =sampling|Detalhes de como o modelo calcula a imagem. No início não é preciso mudar nada aqui.
+A =initimage|Começa com uma imagem e muda-a toda ou só onde pintaste. Os modelos novos de edição preferem a imagem no prompt.
+A =refineupscale|Uma segunda etapa depois da primeira: a mesma imagem outra vez, maior ou com melhores detalhes. Demora mais, mas costuma ser a forma mais fácil de a melhorar.
+A =controlnet|Guia a imagem nova com outra, por exemplo pela pose, pelos contornos ou pela profundidade. É preciso um modelo de ControlNet à parte.
+A =controlnettwo|Guia a imagem nova com outra, por exemplo pela pose, pelos contornos ou pela profundidade. É preciso um modelo de ControlNet à parte.
+A =controlnetthree|Guia a imagem nova com outra, por exemplo pela pose, pelos contornos ou pela profundidade. É preciso um modelo de ControlNet à parte.
+A =imagetovideo|Faz um vídeo com a imagem, normalmente com ela como primeiro fotograma. Para usar uma tua, põe-na como imagem inicial com criatividade 0.

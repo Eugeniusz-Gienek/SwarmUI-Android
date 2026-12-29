@@ -393,13 +393,48 @@ final class PicturePage extends Page {
         if (image && swarm.fields != null) {
             sheet.item(R.drawable.ic_upscale, text(R.string.upscale), text(R.string.upscale_words), this::upscale);
             if (swarm.fields.get("refinercontrolpercentage") != null && swarm.features.contains("refiners")) {
-                sheet.item(R.drawable.ic_create, text(R.string.refine), text(R.string.refine_words), this::refine);
+                sheet.item(R.drawable.ic_create, text(R.string.refine), text(R.string.refine_words, swarm.fields.groups.containsKey("refineupscale") ? swarm.fields.groups.get("refineupscale").name : "Refine / Upscale"), this::refine);
             }
             sheet.item(R.drawable.ic_attach, text(R.string.use_in_prompt), text(R.string.in_prompt_words), () -> media(activity.create()::attach));
+        }
+        if (image) {
+            sheet.item(R.drawable.ic_wallpaper, text(R.string.set_wallpaper), text(R.string.set_wallpaper_words), this::wallpaper);
+            sheet.item(R.drawable.ic_screensaver, text(R.string.set_screensaver), text(R.string.set_screensaver_words), this::screensaver);
         }
         if (!now.meta().prompt().isEmpty()) sheet.item(R.drawable.ic_copy, R.string.copy_prompt, () -> Ui.copySecret(activity, now.meta().prompt()));
         if (now.path != null && swarm.may("user_delete_image")) sheet.item(R.drawable.ic_delete, R.string.delete_from_server, this::delete);
         sheet.show();
+    }
+
+    private void wallpaper() {
+        android.app.WallpaperManager manager = activity.getSystemService(android.app.WallpaperManager.class);
+        if (manager == null || !manager.isWallpaperSupported() || !manager.isSetWallpaperAllowed()) {
+            new Sheet(activity).title(text(R.string.no_wallpaper)).words(text(R.string.no_wallpaper_words)).buttons(text(R.string.cancel), text(R.string.save), this::save).show();
+            return;
+        }
+        file(file -> activity.open(new WallpaperPage(activity, file)));
+    }
+
+    private void screensaver() {
+        int there = Dreams.all(activity).size();
+        if (there == 0) {
+            dream(true);
+            return;
+        }
+        new Sheet(activity).title(text(R.string.set_screensaver))
+                .item(R.drawable.ic_add, text(R.string.dream_add), activity.getResources().getQuantityString(R.plurals.dream_there, there, there), () -> dream(false))
+                .item(R.drawable.ic_image, R.string.dream_alone, () -> dream(true)).show();
+    }
+
+    private void dream(boolean alone) {
+        Shot now = shot();
+        file(file -> Work.run(() -> {
+            Dreams.add(activity, file, Saved.name(now.src), alone);
+            return Dreams.chosen(activity);
+        }, chosen -> {
+            if (chosen) Ui.say(activity, R.string.dream_set);
+            else new Sheet(activity).title(text(R.string.dream_step)).words(text(R.string.dream_step_words)).buttons(text(R.string.later), text(R.string.open_phone_settings), () -> Dreams.settings(activity)).show();
+        }, e -> Ui.say(activity, text(R.string.not_saved, e.getMessage()))));
     }
 
     /** The same as "Upscale 2x" in SwarmUI. */

@@ -100,7 +100,9 @@ final class ConnectPage extends Page {
             })), Ui.below(activity, 12));
         }
         fill();
-        return scrolling(top(first ? "" : text(fresh ? R.string.new_server : R.string.connection), !first), page);
+        // Whoever can't read this page has no way to the settings yet
+        View[] language = first ? new View[]{Ui.iconButton(activity, R.drawable.ic_language, R.string.language, () -> SettingsPage.chooseLanguage(activity))} : new View[0];
+        return scrolling(top(first ? "" : text(fresh ? R.string.new_server : R.string.connection), !first, language), page);
     }
 
     @Override

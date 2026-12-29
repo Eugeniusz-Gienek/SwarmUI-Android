@@ -1,0 +1,1 @@
+# English is what SwarmUI speaks itself. The other languages are next to this folder, in raw-pl and so on.

@@ -160,7 +160,9 @@ public final class Choice {
         if ((param.id.equals("width") || param.id.equals("height")) && !custom) return false;
         if (param.id.equals("sidelength") && custom) return false;
         if (!filter.isEmpty()) {
-            String text = (param.id + " " + param.name + " " + param.description + " " + (param.group == null ? "" : param.group.name)).toLowerCase(java.util.Locale.ROOT);
+            // Whatever somebody knows it by: guides use the English names
+            String text = (param.id + " " + param.name + " " + param.english + " " + param.about + " " + param.description + " "
+                    + (param.group == null ? "" : param.group.name + " " + param.group.english)).toLowerCase(java.util.Locale.ROOT);
             return text.contains(filter);
         }
         boolean hard = param.advanced || param.group != null && param.group.advanced;

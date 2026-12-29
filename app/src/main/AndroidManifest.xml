@@ -12,10 +12,19 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- The app lock, if it's switched on. What the fingerprint looks like, only Android knows -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Only when somebody chooses a picture for it -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Up to Android 9 saving a picture needs this -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+
+    <queries>
+        <!-- To know if there's an app that can translate SwarmUI's explanations -->
+        <intent>
+            <action android:name="android.intent.action.TRANSLATE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -32,7 +41,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:configChanges="assetsPaths|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize|stateHidden">
@@ -53,6 +62,19 @@
             android:name=".GenerateService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- The screensaver. Android starts it, if somebody has chosen it in Android's settings -->
+        <service
+            android:name=".Dream"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <!-- Only for files that somebody shares from here, each time for the chosen app alone -->
         <provider

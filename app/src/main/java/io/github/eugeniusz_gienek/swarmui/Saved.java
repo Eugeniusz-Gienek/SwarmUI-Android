@@ -100,7 +100,7 @@ final class Saved {
     }
 
     /** The picture and nothing but the picture, with a name that says nothing. */
-    private static File bare(Context context, File file, String name, File folder) throws IOException {
+    static File bare(Context context, File file, String name, File folder) throws IOException {
         String sort = Api.sort(name), called = sort + "-" + UUID.randomUUID().toString().substring(0, 8);
         if (Strip.knows(file)) {
             File to = new File(folder, called + name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT));
@@ -135,7 +135,7 @@ final class Saved {
      * SwarmUI can also hide the settings in the pixels: "stealth metadata", in the last bit of the colors or of the transparency. So the last
      * bit gets the same as the one before, which nobody can see.
      */
-    private static void flat(Bitmap bitmap) {
+    static void flat(Bitmap bitmap) {
         int width = bitmap.getWidth(), height = bitmap.getHeight();
         int[] row = new int[width];
         int least = 255;

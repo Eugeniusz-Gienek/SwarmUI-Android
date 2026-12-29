@@ -439,10 +439,7 @@ final class FieldViews {
 
     void explain(Param param) {
         Sheet sheet = new Sheet(activity).title(param.name);
-        TextView words = Ui.text(activity, html(param.description), 15, R.color.ink);
-        words.setMovementMethod(LinkMovementMethod.getInstance());
-        words.setLinkTextColor(activity.getColor(R.color.accent_ink));
-        sheet.view(words);
+        about(activity, sheet, param.name, param.english, param.about, param.description);
         if (!param.examples.isEmpty() && !param.media()) {
             LinearLayout chips = Ui.row(activity);
             for (String example : param.examples) {
@@ -464,6 +461,46 @@ final class FieldViews {
             });
         }
         sheet.show();
+    }
+
+    /** What a field or a group is for, in the best way there is: the app's own words, SwarmUI's in this language, or the English ones. */
+    static void about(MainActivity activity, Sheet sheet, String name, String english, String own, String original) {
+        TextView words = described(activity, own != null ? own : original);
+        sheet.view(words);
+        if (!english.equals(name)) sheet.view(Ui.quiet(activity, activity.getString(R.string.called_in_swarm, english)));
+        String language = Ui.locale(activity).getLanguage();
+        boolean foreign = !language.equals("en") && SettingsPage.LANGUAGES.contains(language);
+        if (own != null) {
+            if (!original.isEmpty()) sheet.item(R.drawable.ic_info, R.string.original_words, () -> {
+                Sheet more = new Sheet(activity).title(english).view(described(activity, original));
+                translate(activity, more, original);
+                more.show();
+            });
+        } else if (foreign && !original.isEmpty()) {
+            Swarm.get(activity).translated(original, language, text -> words.setText(html(text)));
+            translate(activity, sheet, original);
+        }
+    }
+
+    private static TextView described(MainActivity activity, String text) {
+        TextView words = Ui.text(activity, html(text), 15, R.color.ink);
+        words.setMovementMethod(LinkMovementMethod.getInstance());
+        words.setLinkTextColor(activity.getColor(R.color.accent_ink));
+        return words;
+    }
+
+    /** If there's an app that translates, it gets SwarmUI's text. That's the same for everybody and says nothing about a prompt. */
+    private static void translate(MainActivity activity, Sheet sheet, String text) {
+        if (Ui.locale(activity).getLanguage().equals("en") || android.os.Build.VERSION.SDK_INT < 29) return;
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_TRANSLATE).putExtra(android.content.Intent.EXTRA_TEXT, html(text).toString());
+        if (activity.getPackageManager().queryIntentActivities(intent, 0).isEmpty()) return;
+        sheet.item(R.drawable.ic_language, R.string.translate_with, () -> {
+            try {
+                activity.startActivity(intent);
+            } catch (android.content.ActivityNotFoundException | SecurityException e) {
+                Ui.say(activity, R.string.cant_translate);
+            }
+        });
     }
 
     /** SwarmUI's descriptions are half HTML and half plain text. */

@@ -10,13 +10,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Icon;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
-import android.os.LocaleList;
 import android.os.PowerManager;
 
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
@@ -51,14 +49,7 @@ public class GenerateService extends Service implements Swarm.Watcher {
 
     @Override
     protected void attachBaseContext(Context base) {
-        LocaleList language = MainActivity.language(base);
-        if (language == null) {
-            super.attachBaseContext(base);
-            return;
-        }
-        Configuration change = new Configuration(base.getResources().getConfiguration());
-        change.setLocales(language);
-        super.attachBaseContext(base.createConfigurationContext(change));
+        super.attachBaseContext(MainActivity.speaking(base));
     }
 
     @Override

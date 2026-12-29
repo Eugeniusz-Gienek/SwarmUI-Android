@@ -53,6 +53,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private TextView go;
     private View stop;
     private TextView minus, negativeOff;
+    private View unlocked;
     private boolean filtering, filling;
     /** Null leaves it to whether there's something in it. */
     private Boolean showNegative;
@@ -240,11 +241,20 @@ final class CreatePage extends Page implements FieldViews.Changes {
         LinearLayout row = Ui.row(activity);
         row.setPadding(dp(8), dp(4), dp(4), dp(2));
         LinearLayout left = Ui.row(activity);
-        left.addView(title, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP));
+        left.addView(title, new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP, 1));
+        android.widget.ImageButton open = Ui.iconButton(activity, R.drawable.ic_unlocked, R.string.not_encrypted, () -> Open.explain(activity, this::fillOpen));
+        open.setImageTintList(android.content.res.ColorStateList.valueOf(activity.getColor(R.color.warn)));
+        open.setLayoutParams(Ui.square(activity, 44));
+        unlocked = open;
+        left.addView(open);
         row.addView(left, Ui.rest());
         row.addView(Ui.iconButton(activity, R.drawable.ic_preset, R.string.presets, () -> activity.open(new PresetsPage(activity))));
         row.addView(Ui.iconButton(activity, R.drawable.ic_more, R.string.more_actions, this::menu));
         return row;
+    }
+
+    private void fillOpen() {
+        Ui.show(unlocked, Open.shown(swarm));
     }
 
     private void chooseServer() {
@@ -327,7 +337,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         LinearLayout.LayoutParams params = Ui.wide();
         params.setMargins(dp(4), dp(4), dp(4), dp(4));
         promptCard.addView(negative, params);
-        negativeOff = Ui.quiet(activity, text(R.string.negative_off));
+        negativeOff = Ui.quiet(activity, "");
         negativeOff.setMinHeight(dp(44));
         negativeOff.setGravity(Gravity.CENTER_VERTICAL);
         negativeOff.setPadding(dp(18), 0, dp(12), 0);
@@ -386,12 +396,18 @@ final class CreatePage extends Page implements FieldViews.Changes {
         negative.setEnabled(counts);
         negative.setAlpha(counts ? 1 : 0.45f);
         Ui.show(negative, counts ? open || negative.hasFocus() : written);
+        negativeOff.setText(text(R.string.negative_off, cfg()));
         Ui.show(negativeOff, !counts && written);
     }
 
+    private String cfg() {
+        Param param = swarm.param("cfgscale");
+        return param == null ? "CFG Scale" : param.name;
+    }
+
     private void explainNegative() {
-        new Sheet(activity).title(text(R.string.negative_off_title)).words(text(R.string.negative_off_words))
-                .buttons(text(R.string.got_it), text(R.string.show_cfg), () -> show(swarm.fields.get("cfgscale"))).show();
+        new Sheet(activity).title(text(R.string.negative_off_title)).words(text(R.string.negative_off_words, cfg()))
+                .buttons(text(R.string.got_it), text(R.string.show_cfg, cfg()), () -> show(swarm.fields.get("cfgscale"))).show();
     }
 
     /** Opens everything around a field and scrolls to it. */
@@ -803,12 +819,11 @@ final class CreatePage extends Page implements FieldViews.Changes {
         counts.put(section.group.id, count);
         count(section, count);
         head.addView(words, Ui.rest());
-        if (open && !section.group.description.isEmpty()) {
+        if (open && !(section.group.description.isEmpty() && section.group.about == null)) {
             head.addView(Ui.iconButton(activity, R.drawable.ic_info, R.string.about_group, () -> {
-                TextView about = Ui.text(activity, FieldViews.html(section.group.description), 15, R.color.ink);
-                about.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-                about.setLinkTextColor(activity.getColor(R.color.accent_ink));
-                new Sheet(activity).title(section.group.name).view(about).show();
+                Sheet sheet = new Sheet(activity).title(section.group.name);
+                FieldViews.about(activity, sheet, section.group.name, section.group.english, section.group.about, section.group.description);
+                sheet.show();
             }));
         }
         if (section.group.toggles) {
@@ -937,6 +952,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
 
     private void fillState() {
         server.setText(swarm.server == null ? "SwarmUI" : swarm.server.title());
+        fillOpen();
         int color = R.color.faint;
         if (swarm.state == Swarm.State.READY) {
             String kind = Json.text(swarm.backend, "class", "");
@@ -1002,7 +1018,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
 
     // ---- What comes out ----
 
-    private Generator.Item current() {
+    Generator.Item current() {
         if (swarm.shown != null) return swarm.shown;
         // The one that's furthest is the one to look at, then the newest finished one
         Generator.Item best = null;

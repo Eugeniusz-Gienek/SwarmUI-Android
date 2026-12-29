@@ -1,0 +1,366 @@
+# How SwarmUI's fields are called and what they do. The first letter says what it is: a name, a value in a list, or an explanation (= is a group).
+N Image Prompting|Kuvat promptissa
+N Starred|Suosikit
+N Core Parameters|Perusasetukset
+N Text To Video|Teksti videoksi
+N Text To Audio|Teksti ääneksi
+N Variation Seed|Muunnelman siemen
+N Resolution|Resoluutio
+N User Group One|Oma ryhmä 1
+N User Group Two|Oma ryhmä 2
+N User Group Three|Oma ryhmä 3
+N Sampling|Näytteistys
+N Init Image|Lähtökuva
+N Refine / Upscale|Viimeistely / suurennos
+N Image To Video|Kuva videoksi
+N Swarm Internal|Swarmin sisäiset asetukset
+N Advanced Video|Video: lisäasetukset
+N Video Extend|Videon jatkaminen
+N Advanced Model Addons|Mallin lisäosat
+N Regional Prompting|Alueiden promptit
+N Segment Refining|Osien viimeistely
+N ComfyUI Advanced|ComfyUI: lisäasetukset
+N Advanced Sampling|Näytteistys: lisäasetukset
+N Video Context Window|Videon konteksti-ikkuna
+N Refiner Param Overrides|Viimeistelijän omat arvot
+N Video Obscure Options|Video: harvoin tarpeen
+N Segment Param Overrides|Osien omat arvot
+N Alternate Guidance|Muut ohjaustavat
+N Other Fixes|Muut korjaukset
+N Prompt|Prompti
+N Negative Prompt|Negatiivinen prompti
+N Model|Malli
+N Images|Kuvien määrä
+N Seed|Siemen (seed)
+N Steps|Askeleet
+N CFG Scale|CFG-skaala
+N LoRA Weights|LoRA-painot
+N Prompt Images|Promptin kuvat
+N Prompt Audios|Promptin äänet
+N Prompt Videos|Promptin videot
+N Aspect Ratio|Kuvasuhde
+N Width|Leveys
+N Height|Korkeus
+N Side Length|Sivun pituus
+N Variation Seed Strength|Muunnelman voimakkuus
+N Sampler|Näytteistin (sampler)
+N Scheduler|Ajoitus (scheduler)
+N Cascade Latent Compression|Cascaden latentin pakkaus
+N SD3 TextEncs|SD3:n tekstienkooderit
+N Flux Guidance Scale|Fluxin ohjausskaala
+N Flux Disable Guidance|Poista Fluxin ohjaus käytöstä
+N Zero Negative|Nollaa tyhjä negatiivinen prompti
+N Seamless Tileable|Saumattomasti toistuva
+N Init Image Creativity|Luovuus lähtökuvaan nähden
+N Init Image Reset To Norm|Lähtökuva kohti normia
+N Init Image Noise|Lähtökuvan kohina
+N Mask Image|Maski
+N Mask Shrink Grow|Vain maskin alue, marginaali
+N Mask Blur|Maskin sumennus
+N Mask Grow|Maskin laajennus
+N Init Image Recomposite Mask|Liitä tulos alkuperäiseen
+N Use Inpainting Encode|Koodaus inpainting-malleille
+N Unsampler Prompt|Unsampler-prompti
+N Mask Behavior|Maskin toiminta
+N Color Correction Behavior|Värinkorjaus
+N Refiner Control Percentage|Viimeistelijän osuus
+N Refiner Method|Viimeistelyn tapa
+N Refiner Upscale|Suurennos
+N Refiner Upscale Method|Suurennoksen tapa
+N Refiner Do Tiling|Viimeistely laatoittain
+N Refiner Model|Viimeistelijän malli
+N Refiner VAE|Viimeistelijän VAE
+N Refiner Steps|Viimeistelijän askeleet
+N Refiner CFG Scale|Viimeistelijän CFG-skaala
+N Refiner Sampler|Viimeistelijän näytteistin
+N Refiner Scheduler|Viimeistelijän ajoitus
+N SeedVR Model|SeedVR-malli
+N SeedVR Pre-Downscale|SeedVR: pienennä ensin
+N SeedVR Upscale|SeedVR: suurennos
+N SeedVR Upscale Method|SeedVR: suurennoksen tapa
+N SeedVR Color Correction Behavior|SeedVR: värinkorjaus
+N SeedVR Split Latent|SeedVR: jaa osiin
+N SeedVR Temporal Video Overlap|SeedVR: ruutujen limitys
+N Video Model|Videomalli
+N Video Swap Model|Toinen videomalli
+N Video Swap Percent|Toisen videomallin osuus
+N Video Frames|Ruutujen määrä
+N Text2Video Frames|Ruutujen määrä
+N Video Steps|Videon askeleet
+N Video CFG|Videon CFG
+N Video Resolution|Videon resoluutio
+N Video2Video Creativity|Luovuus lähtövideoon nähden
+N Video End Image|Videon viimeinen kuva
+N Video FPS|Ruutua sekunnissa
+N Video Boomerang|Edestakaisin
+N Video Format|Videon muoto
+N Video Audio Input|Videon ääni
+N Video Preview Type|Videon esikatselu
+N Video Frame Interpolation Multiplier|Väliruudut, kerroin
+N Video Frame Interpolation Method|Väliruudut, tapa
+N Video Extend Model|Jatkamisen malli
+N Video Extend Swap Model|Jatkamisen toinen malli
+N Video Extend Swap Percent|Toisen mallin osuus
+N Video Extend Frame Overlap|Yhteiset ruudut
+N Video Extend Format|Jatketun videon muoto
+N Video Context Length|Jakson pituus
+N Video Context Overlap|Jaksojen limitys
+N Trim Video Start Frames|Leikkaa ruutuja alusta
+N Trim Video End Frames|Leikkaa ruutuja lopusta
+N Video Min CFG|Videon pienin CFG
+N Video Motion Bucket|Liikkeen määrä (motion bucket)
+N Video Augmentation Level|Kuvaan lisättävä kohina
+N Text2Audio Duration|Äänitteen kesto
+N Text2Audio Style|Tyyli
+N Text2Audio BPM|Tempo (BPM)
+N Text2Audio Time Signature|Tahtilaji
+N Text2Audio Language|Laulun kieli
+N Text2Audio Key Scale|Sävellaji
+N Audio Format|Äänen muoto
+N Audio Silent Prefix Duration|Hiljaisuus alussa
+N Audio Silent Suffix Duration|Hiljaisuus lopussa
+N ReVision Strength|ReVisionin voimakkuus
+N ReVision Zero Prompt|ReVision: ilman promptia
+N Use Reference Only|Vain kuva esikuvana
+N Smart Image Prompt Resizing|Sovita kuvien koko
+N Enable Reference Latents|Kuvat viitelatentteina
+N Text Encoded Image|Kuva tekstienkooderissa
+N Use Style Model|Tyylimalli
+N Style Model Merge Strength|Tyylimalli: sekoituksen voimakkuus
+N Style Model Multiply Strength|Tyylimalli: kerroin
+N Style Model Apply Start|Tyylimalli: alku
+N Use IP-Adapter|IP-Adapter
+N IP-Adapter Weight|IP-Adapter: voimakkuus
+N IP-Adapter Start|IP-Adapter: alku
+N IP-Adapter End|IP-Adapter: loppu
+N IP-Adapter Weight Type|IP-Adapter: painotuksen tapa
+N ControlNet Image Input|ControlNet: kuva
+N ControlNet Preprocessor|ControlNet: kuvan esikäsittely
+N ControlNet Union Type|ControlNet: Union-tyyppi
+N ControlNet Model|ControlNet: malli
+N ControlNet Strength|ControlNet: voimakkuus
+N ControlNet Start|ControlNet: alku
+N ControlNet End|ControlNet: loppu
+N Pixel Decoder Model|Pikselidekooderin malli
+N CLIP-L Model|CLIP-L-malli
+N CLIP-G Model|CLIP-G-malli
+N CLIP-Vision Model|CLIP-Vision-malli
+N T5-XXL Model|T5-XXL-malli
+N LLaVA Model|LLaVA-malli
+N LLaMA Model|LLaMA-malli
+N Qwen Model|Qwen-malli
+N Ling Model|Ling-malli
+N Mistral Model|Mistral-malli
+N Gemma Model|Gemma-malli
+N GPT-OSS Model|GPT-OSS-malli
+N Model Attention Backend|Attention-toteutus
+N Use Sparse Attention|Harva attention (sparse)
+N Override Prediction Type|Muu ennustustyyppi
+N Set CLIP Device|CLIPin laite
+N Negative Model|Negatiivisen promptin malli
+N Negative Model Include LoRAs|LoRAt myös tässä mallissa
+N Sampler Sigma Min|Sampler: pienin sigma
+N Sampler Sigma Max|Sampler: suurin sigma
+N Sampler Rho|Sampler: rho
+N Sigma Shift|Sigman siirto (shift)
+N CLIP Stop At Layer|CLIPin viimeinen kerros (CLIP Skip)
+N VAE Tile Size|VAE: laatan koko
+N VAE Tile Overlap|VAE: laattojen limitys
+N VAE Temporal Tile Size|VAE: ruutuja laatassa
+N VAE Temporal Tile Overlap|VAE: ruutujen limitys
+N Remove Background|Poista tausta
+N Conditioning Multiplier|Promptin kerroin
+N Negative Conditioning Multiplier|Negatiivisen promptin kerroin
+N Preferred DType|Ensisijainen tietotyyppi
+N EasyCache Mode|EasyCache: milloin
+N EasyCache Threshold|EasyCache: kynnys
+N EasyCache Start|EasyCache: alku
+N EasyCache End|EasyCache: loppu
+N TeaCache Mode|TeaCache: milloin
+N TeaCache Threshold|TeaCache: kynnys
+N TeaCache Start|TeaCache: alku
+N Nunchaku Cache Threshold|Nunchaku: välimuistin kynnys
+N Global Region Factor|Pääpromptin vaikutus
+N Regional Object Cleanup Factor|Kohteiden siistiminen
+N Regional Object Inpainting Model|Kohteiden malli
+N Mask Composite Unthresholded|Liitä pehmeällä maskilla
+N GLIGEN Model|GLIGEN-malli
+N Segment Model|Osien malli
+N Segment Steps|Osien askeleet
+N Segment CFG Scale|Osien CFG-skaala
+N Save Segment Mask|Tallenna osan maski
+N Segment Mask Blur|Osan maskin sumennus
+N Segment Mask Grow|Osan maskin laajennus
+N Segment Mask Oversize|Osan ympäristö
+N Segment Threshold Max|Maskin yläkynnys
+N Segment Sort Order|Osien järjestys
+N Segment Apply After|Käsittele osat vaiheen jälkeen
+N Segment Target Resolution|Osan resoluutio
+N Batch Size|Kuvia kerralla (batch)
+N Alt Resolution Height Multiplier|Korkeus leveyden kertoimena
+N Raw Resolution|Resoluutio tekstinä
+N Output Intermediate Images|Näytä välivaiheen kuvat
+N Do Not Save|Älä tallenna
+N Do Not Save Intermediates|Älä tallenna välivaiheita
+N No Previews|Ei esikatselua
+N No Load Models|Älä lataa malleja
+N Continue After Errors|Jatka virheistä huolimatta
+N Webhooks|Webhookit
+N [Internal] Backend Type|Taustapalvelun tyyppi
+N Exact Backend ID|Tietty taustapalvelu
+N Wildcard Seed|Jokerisanojen siemen
+N Wildcard Seed Behavior|Jokerisanojen valinta
+N No Seed Increment|Sama siemen kaikille
+N Personal Note|Oma muistiinpano
+N Image Format|Kuvan muoto
+N Color Depth|Värisyvyys
+N Override Outpath Format|Muu tallennuspolku
+N Model Specific Enhancements|Mallikohtaiset parannukset
+N ComfyUI Custom Workflow|Oma ComfyUI-työnkulku
+N ControlNet Two Image Input|ControlNet 2: kuva
+N ControlNet Three Image Input|ControlNet 3: kuva
+N ControlNet Two Preprocessor|ControlNet 2: kuvan esikäsittely
+N ControlNet Three Preprocessor|ControlNet 3: kuvan esikäsittely
+N ControlNet Two Union Type|ControlNet 2: Union-tyyppi
+N ControlNet Three Union Type|ControlNet 3: Union-tyyppi
+N ControlNet Two Model|ControlNet 2: malli
+N ControlNet Three Model|ControlNet 3: malli
+N ControlNet Two Strength|ControlNet 2: voimakkuus
+N ControlNet Three Strength|ControlNet 3: voimakkuus
+N ControlNet Two Start|ControlNet 2: alku
+N ControlNet Three Start|ControlNet 3: alku
+N ControlNet Two End|ControlNet 2: loppu
+N ControlNet Three End|ControlNet 3: loppu
+N ControlNet Two|ControlNet 2
+N ControlNet Three|ControlNet 3
+V 1:1 (Square)|1:1 (neliö)
+V 4:3 (Old PC)|4:3 (vanha näyttö)
+V 3:2 (Semi-wide)|3:2 (melko leveä)
+V 16:9 (Standard Widescreen)|16:9 (laajakuva)
+V 21:9 (Ultra-Widescreen)|21:9 (hyvin leveä)
+V 2:3 (Semi-tall)|2:3 (melko korkea)
+V 9:16 (Tall)|9:16 (korkea)
+V 9:21 (Ultra-Tall)|9:21 (hyvin korkea)
+V Custom|Oma
+V Automatic|Automaattinen
+V auto|automaattinen
+V Automatic (decide by model)|Automaattinen (mallin mukaan)
+V Default (16 bit)|Oletus (16 bittiä)
+V None|Ei mitään
+V none|ei mitään
+V Disabled|Pois
+V disabled|pois
+V all|aina
+V base gen only (no refiner or video)|vain peruskuva (ei viimeistelyä eikä videota)
+V video only|vain video
+V (Use Base)|(Sama malli)
+V Any|Mikä tahansa
+V Random|Satunnainen
+V Index|Numeron mukaan
+V true|kyllä
+V false|ei
+V X-Only|vain vaakasuunnassa
+V Y-Only|vain pystysuunnassa
+V CLIP Only|Vain CLIP
+V T5 Only|Vain T5
+V Post-Apply (Normal)|Valmiin kuvan jälkeen (tavallinen)
+V Step-Swap (SDXL Refiner Model Original)|Mallin vaihto kesken (kuten SDXL)
+V Step-Swap Noisy (Modified Refiner)|Mallin vaihto kesken, kohinalla
+V Image Aspect, Model Res|Kuvan muoto, mallin koko
+V Model Preferred|Mallin suosima
+V Image|Kuten kuva
+V 8-bit per channel (24-bit total)|8 bittiä kanavaa kohti (yhteensä 24)
+V 16-bit per channel (48-bit total)|16 bittiä kanavaa kohti (yhteensä 48)
+V left-right|vasemmalta oikealle
+V right-left|oikealta vasemmalle
+V top-bottom|ylhäältä alas
+V bottom-top|alhaalta ylös
+V largest-smallest|suurimmasta pienimpään
+V smallest-largest|pienimmästä suurimpaan
+V animate|liikkuva
+V iterate|ruutu kerrallaan
+V one|vain ensimmäinen ruutu
+V Small Image|Pieni kuva
+V Large Image|Iso kuva
+A images|Montako kuvaa yhdellä painalluksella syntyy. Jokainen seuraava saa yhtä suuremman siemenen, joten kaikki ovat hieman erilaisia.
+A seed|Luku, josta satunnaisuus alkaa. −1 tarkoittaa: joka kerta eri. Sama siemen samoilla asetuksilla antaa saman kuvan.
+A steps|Monessako askeleessa malli rakentaa kuvan. Useampi askel parantaa laatua, mutta myös odotus pitenee. 20 on hyvä alku, 40 antaa erittäin hyvän laadun, ja yli 70 ei muuta enää juuri mitään. Nopeat mallit, kuten Turbo, tarvitsevat vain 4–8.
+A cfgscale|Miten tarkasti malli noudattaa promptia. Suurempi arvo lisää kontrastia, ja liian suuri saa kuvan näyttämään palaneelta. Tavallisesti 4–9, ja 7 on hyvä alku. Nopeat mallit, kuten Turbo, tarvitsevat täsmälleen arvon 1. Arvolla 1 negatiivinen prompti ei tee mitään.
+A aspectratio|Kuvan muoto: leveä, neliö tai korkea. SwarmUI valitsee itse mallille sopivan koon. Valinnalla ”Oma” asetat leveyden ja korkeuden itse.
+A width|Pikseleinä, vain kun kuvasuhde on ”Oma”. Ensimmäiset mallit pitivät noin 512:sta, uudemmat noin 1024:stä. Kaukana mallin tutusta koosta kuvista tulee usein outoja.
+A height|Pikseleinä, vain kun kuvasuhde on ”Oma”. Ensimmäiset mallit pitivät noin 512:sta, uudemmat noin 1024:stä. Kaukana mallin tutusta koosta kuvista tulee usein outoja.
+A sidelength|Kuvan koko neliön sivuna. Muilla kuvasuhteilla pinta-ala pysyy samana. Pois päältä käytetään kokoa, jolla malli on opetettu. Uudemmat mallit sietävät yleensä 512–2048.
+A sampler|Tapa, jolla malli muuttaa kohinan askel askeleelta kuvaksi. ”Euler” sopii lähes aina. SD1:lle ja SDXL:lle on suosittu ”DPM++ 2M” ajoituksella ”Karras”. Jotkin mallit haluavat tietyn näytteistimen, ja se lukee yleensä niiden kuvauksessa.
+A refinersampler|Tapa, jolla malli muuttaa kohinan askel askeleelta kuvaksi. ”Euler” sopii lähes aina. SD1:lle ja SDXL:lle on suosittu ”DPM++ 2M” ajoituksella ”Karras”. Jotkin mallit haluavat tietyn näytteistimen, ja se lukee yleensä niiden kuvauksessa.
+A scheduler|Miten kohina jakautuu askeleille. Kuuluu yhteen näytteistimen kanssa. Jos et ole varma, jätä ennalleen.
+A refinerscheduler|Miten kohina jakautuu askeleille. Kuuluu yhteen näytteistimen kanssa. Jos et ole varma, jätä ennalleen.
+A variationseed|Toinen siemen, joka sekoitetaan ensimmäiseen. Tuloksena on melkein sama kuva, vain hieman erilainen. −1 tarkoittaa: joka kerta eri.
+A variationseedstrength|Miten paljon toinen siemen muuttaa. 0 ei mitään, 1 korvaa ensimmäisen kokonaan. 0,5 on hyvä arvo.
+A fluxguidancescale|Vain Flux Deville ja sen kaltaisille malleille. Tämä ei ole CFG, mutta säätää sekin promptin painoa. Tavallisesti 3,5. Lähempänä 2:ta tyyli on vapaampi, ja Hunyuan Video pitää noin 6:sta.
+A zeronegative|Kun negatiivinen prompti on tyhjä, malli saa pelkkiä nollia tyhjän tekstin sijaan. SD3:lla tulos voi olla parempi. Jos siinä on jotain, mikään ei muutu.
+A seamlesstileable|Kuvaa voi toistaa kuin laattaa ilman näkyvää saumaa, esimerkiksi tekstuurina. Toimii SDXL:n kaltaisilla malleilla, mutta ei uudemmilla, kuten Fluxilla.
+A initimage|Kuva, josta malli aloittaa pelkän kohinan sijaan. Uusi syntyy sen pohjalta. Alla oleva luovuus ratkaisee, miten kauas se siitä menee.
+A initimagecreativity|Miten kauas uusi kuva saa mennä lähtökuvasta. 0 ei muuta mitään, 1 tekee jotain aivan uutta. 0,3 on pientä hienosäätöä, 0,6 selvä muutos. Muualla tämän nimi on ”denoising strength”.
+A initimagenoise|Lisää lähtökuvaan tavallista kohinaa ennen kuin malli aloittaa. Näin syntyy enemmän yksityiskohtia, varsinkin sileille pinnoille. 0 poistaa käytöstä.
+A maskimage|Kertoo, mikä osa kuvasta muuttuu: valkoinen muuttuu, musta säilyy, harmaa muuttuu osittain. Voit maalata maskin sormella lähtökuvan päälle.
+A maskshrinkgrow|Leikkaa irti vain maalatun alueen, tekee sen täydessä koossa ja liittää takaisin. Pienet asiat, kuten kasvot, tarkentuvat paljon. Luku on maskin ympärille jäävä marginaali pikseleinä.
+A maskblur|Pehmentää maskin reunan, jotta uusi sulautuu vanhaan. 0 poistaa käytöstä.
+A maskgrow|Suurentaa maskia näin monta pikseliä, jotta se varmasti peittää kaiken muuttuvan. 0 poistaa käytöstä.
+A refinercontrolpercentage|Miten paljon toinen vaihe muokkaa valmista kuvaa. Vähän, esimerkiksi 0,2, terävöittää vain yksityiskohtia. Paljon muuttaa kuvaa selvästi, samoin kuin luovuus lähtökuvan kanssa.
+A refinermethod|”Valmiin kuvan jälkeen” tekee ensin koko kuvan ja muokkaa sitä sitten. Mallin vaihdossa toinen malli jatkaa kesken työn, kuten alun perin SDXL:ssä.
+A refinerupscale|Miten paljon suurempi kuva on toisessa vaiheessa. 1 ei suurenna, 2 kaksinkertaistaa leveyden ja korkeuden. Suurempi kuva vie paljon enemmän näytönohjaimen muistia ja aikaa. Muualla tämä on ”hires fix”.
+A refinerupscalemethod|Miten kuva suurennetaan. ”Pixel” laskee pikselit uudelleen, ”Latent” suurentaa mallin dataa ja ”Model” käyttää erillistä suurennusmallia, joka antaa usein parhaan tuloksen.
+A seedvrupscalemethod|Miten kuva suurennetaan. ”Pixel” laskee pikselit uudelleen, ”Latent” suurentaa mallin dataa ja ”Model” käyttää erillistä suurennusmallia, joka antaa usein parhaan tuloksen.
+A refinerdotiling|Toinen vaihe työskentelee pala kerrallaan. Suurissa suurennoksissa jotkin virheet katoavat, mutta se kestää kauemmin ja saumat näkyvät joskus.
+A refinermodel|Toisen vaiheen malli. ”Sama malli” ei vaihda mitään. Toinen malli voi esimerkiksi lisätä yksityiskohtia omalla tyylillään.
+A refinersteps|Oma arvo vain toiselle vaiheelle. Pois päältä käytetään samaa kuin koko kuvalle.
+A refinercfgscale|Oma arvo vain toiselle vaiheelle. Pois päältä käytetään samaa kuin koko kuvalle.
+A videomodel|Malli, joka tekee kuvasta videon. Sen on oltava ”image to video” -malli. Pelkästä tekstistä videoita tekevät mallit eivät toimi tässä.
+A videoframes|Videon pituus ruutuina. Jaettuna ruuduilla sekunnissa saat sekunnit. Kaikki mallit eivät hyväksy kaikkia lukuja, SwarmUI sovittaa sen itse.
+A textvideoframes|Videon pituus ruutuina. Jaettuna ruuduilla sekunnissa saat sekunnit. Kaikki mallit eivät hyväksy kaikkia lukuja, SwarmUI sovittaa sen itse.
+A videosteps|Videomallin askeleet. 20 riittää alkuun, mutta jotkin mallit tarvitsevat enemmän, jotta liike on yhtenäistä. Turbo-mallit tarvitsevat vain 4–8.
+A videocfg|CFG-skaala vain videolle. Pois päältä käytetään mallille parhaiten sopivaa arvoa.
+A videofps|Montako ruutua näytetään sekunnissa. Useimmat mallit on tehty yhdelle arvolle, joten tätä ei yleensä kannata muuttaa.
+A videoformat|Missä muodossa video tallennetaan. h264-mp4 toimii kaikkialla. h265-mp4 vie vähemmän tilaa, mutta kaikki laitteet eivät toista sitä. gif ja webp käyttäytyvät kuin kuvat.
+A videoextendformat|Missä muodossa video tallennetaan. h264-mp4 toimii kaikkialla. h265-mp4 vie vähemmän tilaa, mutta kaikki laitteet eivät toista sitä. gif ja webp käyttäytyvät kuin kuvat.
+A videoboomerang|Video kulkee loppuun ja sitten takaperin takaisin. Näin siitä tulee saumaton silmukka.
+A videoresolution|Mistä video saa kokonsa: muoto kuvasta ja koko mallista, täsmälleen mallin koko tai täsmälleen kuvan koko.
+A vae|Muuttaa mallin datan näkyväksi kuvaksi. Jokaisella mallilla on omansa, joten vaihda vain, jos kuvat ovat haaleita tai rikki.
+A clipstopatlayer|Mihin promptin lukeminen lopetetaan, lopusta laskien. Tunnetaan nimellä ”CLIP Skip”. Vain SD1:lle, jossa jotkin mallit pitävät arvosta −2. SDXL ja uudemmat eivät tarvitse tätä.
+A sigmashift|Uudemmille malleille, kuten SD3 ja Flux. Suurempi antaa enemmän askelia sommittelulle, pienempi yksityiskohdille. Pois päältä käytetään mallin omaa arvoa, ja se on yleensä paras.
+A removebackground|Poistaa valmiista kuvasta taustan, joka muuttuu läpinäkyväksi.
+A controlnetimageinput|Kuva, joka ohjaa uutta, esimerkiksi asennolla, ääriviivoilla tai syvyydellä. Ilman sitä käytetään lähtökuvaa.
+A controlnettwoimageinput|Kuva, joka ohjaa uutta, esimerkiksi asennolla, ääriviivoilla tai syvyydellä. Ilman sitä käytetään lähtökuvaa.
+A controlnetthreeimageinput|Kuva, joka ohjaa uutta, esimerkiksi asennolla, ääriviivoilla tai syvyydellä. Ilman sitä käytetään lähtökuvaa.
+A controlnetpreprocessor|Poimii kuvasta sen, mitä ControlNet tarvitsee, esimerkiksi ääriviivat. Pois päältä valinta on automaattinen, ja ”Ei mitään” käyttää kuvaa sellaisenaan.
+A controlnettwopreprocessor|Poimii kuvasta sen, mitä ControlNet tarvitsee, esimerkiksi ääriviivat. Pois päältä valinta on automaattinen, ja ”Ei mitään” käyttää kuvaa sellaisenaan.
+A controlnetthreepreprocessor|Poimii kuvasta sen, mitä ControlNet tarvitsee, esimerkiksi ääriviivat. Pois päältä valinta on automaattinen, ja ”Ei mitään” käyttää kuvaa sellaisenaan.
+A controlnetmodel|ControlNet-malli, joka ohjaa kuvaa. Sen on sovittava yhteen päämallin kanssa.
+A controlnettwomodel|ControlNet-malli, joka ohjaa kuvaa. Sen on sovittava yhteen päämallin kanssa.
+A controlnetthreemodel|ControlNet-malli, joka ohjaa kuvaa. Sen on sovittava yhteen päämallin kanssa.
+A controlnetstrength|Miten paljon ohjaava kuva painaa promptiin verrattuna. Pienempi antaa enemmän vapautta.
+A controlnettwostrength|Miten paljon ohjaava kuva painaa promptiin verrattuna. Pienempi antaa enemmän vapautta.
+A controlnetthreestrength|Miten paljon ohjaava kuva painaa promptiin verrattuna. Pienempi antaa enemmän vapautta.
+A controlnetstart|Mistä askelten osasta alkaen se vaikuttaa. 0 on alusta, 0,5 puolivälistä. Myöhempi alku vaikuttaa vähemmän sommitteluun.
+A controlnettwostart|Mistä askelten osasta alkaen se vaikuttaa. 0 on alusta, 0,5 puolivälistä. Myöhempi alku vaikuttaa vähemmän sommitteluun.
+A controlnetthreestart|Mistä askelten osasta alkaen se vaikuttaa. 0 on alusta, 0,5 puolivälistä. Myöhempi alku vaikuttaa vähemmän sommitteluun.
+A controlnetend|Mihin askelten osaan asti se vaikuttaa. 1 on loppuun asti. Aiempi loppu jättää mallille enemmän vapautta yksityiskohdissa.
+A controlnettwoend|Mihin askelten osaan asti se vaikuttaa. 1 on loppuun asti. Aiempi loppu jättää mallille enemmän vapautta yksityiskohdissa.
+A controlnetthreeend|Mihin askelten osaan asti se vaikuttaa. 1 on loppuun asti. Aiempi loppu jättää mallille enemmän vapautta yksityiskohdissa.
+A batchsize|Montako kuvaa näytönohjain tekee samanaikaisesti. Vie enemmän sen muistia ja nopeuttaa yleensä vain hieman.
+A donotsave|Palvelin ei tallenna tätä kuvaa levylleen. Kätevä nopeisiin kokeiluihin.
+A nopreviews|Ei näytä kuvaa sen syntyessä. Joskus tämä on hieman nopeampaa.
+A wildcardseed|Oma siemen jokerisanojen sanojen arvontaan. Pois päältä käytetään kuvan siementä. −1 tarkoittaa: joka kerta eri.
+A personalnote|Vapaa teksti itsellesi. Se tallentuu kuvaan asetusten mukana, joten jokainen tiedoston saanut voi lukea sen.
+A imageformat|Missä muodossa palvelin tallentaa kuvan. PNG ei menetä mitään, JPG ja WEBP vievät paljon vähemmän tilaa.
+A textaudioduration|Äänitteen pituus sekunteina. Joillekin malleille se on enimmäispituus, toiset yrittävät täyttää koko ajan.
+A =coreparameters|Tärkeimmät asetukset. Parhaat askeleet ja CFG-skaala riippuvat mallista, ja ne lukevat yleensä sen kuvauksessa.
+A =resolution|Kuvan muoto ja koko. Helpointa on valita kuvasuhde, ja SwarmUI sovittaa loput malliin.
+A =variationseed|Tekee melkein saman kuvan uudelleen pienin eroin. Hyvä, kun kuva on jo melkein sellainen kuin haluat.
+A =sampling|Yksityiskohdat siitä, miten malli laskee kuvan. Alussa tästä ei tarvitse muuttaa mitään.
+A =initimage|Aloittaa valmiista kuvasta ja muuttaa sen kokonaan tai vain maalatusta kohdasta. Uudet muokkausmallit haluavat kuvan mieluummin promptiin.
+A =refineupscale|Toinen vaihe ensimmäisen jälkeen: sama kuva uudelleen, suurempana tai tarkempana. Kestää kauemmin, mutta on usein helpoin tie kauniimpaan kuvaan.
+A =controlnet|Ohjaa uutta kuvaa toisella, esimerkiksi asennolla, ääriviivoilla tai syvyydellä. Siihen tarvitaan erillinen ControlNet-malli.
+A =controlnettwo|Ohjaa uutta kuvaa toisella, esimerkiksi asennolla, ääriviivoilla tai syvyydellä. Siihen tarvitaan erillinen ControlNet-malli.
+A =controlnetthree|Ohjaa uutta kuvaa toisella, esimerkiksi asennolla, ääriviivoilla tai syvyydellä. Siihen tarvitaan erillinen ControlNet-malli.
+A =imagetovideo|Tekee kuvasta videon, yleensä kuva ensimmäisenä ruutuna. Jos haluat käyttää omaasi, aseta se lähtökuvaksi luovuudella 0.

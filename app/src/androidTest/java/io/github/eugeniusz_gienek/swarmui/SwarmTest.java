@@ -681,6 +681,20 @@ public class SwarmTest {
         Phone.tap(words(R.string.open_send));
         Phone.see("Core Parameters", 30);
         assertEquals("http://" + HOME + ":8081", Phone.get(() -> swarm().server.base));
+        // A small sign, with an answer for whoever asks, and it goes away if that's fine
+        Phone.picture("26f-open-lock");
+        Phone.tap(words(R.string.not_encrypted));
+        Phone.see(words(R.string.open_title));
+        Phone.picture("26g-open-explained");
+        Phone.comfortable(activity, "open explained");
+        Phone.tap(words(R.string.open_fine));
+        SystemClock.sleep(500);
+        assertFalse(Phone.sees(words(R.string.not_encrypted)));
+        Phone.tap(words(R.string.tab_server));
+        Phone.tap(words(R.string.open_title));
+        Phone.tap(words(R.string.open_show));
+        Phone.tap(words(R.string.tab_create));
+        Phone.see(words(R.string.not_encrypted));
         Phone.on(() -> swarm().forget(swarm().server));
         // An account of SwarmUI, which has to be asked at the address that wants it
         Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
@@ -718,6 +732,147 @@ public class SwarmTest {
     /** A camera, a time, a place and how the picture lies, the way a phone writes it into a photo. The last one is the byte at 49. */
     private static final String EXIF = "RXhpZgAATU0AKgAAAAgABQEPAAIAAAANAAAASgEQAAIAAAANAAAAWAESAAMAAAABAAYAAAEyAAIAAAAUAAAAZoglAAQAAAABAAAAegAAAABTZWNyZXQgTWFrZXIAAFNlY3JldCBQaG9uZQAAMjAyNj"
             + "oxMjoyOSAxNTo0NjowMAAABAABAAIAAAACTgAAAAACAAUAAAADAAAAsAADAAIAAAACRQAAAAAEAAUAAAADAAAAyAAAAAAAAAAyAAAAAQAAAAMAAAABAAAAKQAAAAEAAAATAAAAAQAAADgAAAABAAAAEgAAAAE=";
+
+    private static void openPicture(MainActivity activity) {
+        ready();
+        Phone.see("Core Parameters");
+        Phone.wait("a finished picture", 30, () -> Phone.sees(words(R.string.finished_picture)));
+        Phone.tap(words(R.string.finished_picture));
+        Phone.see(words(R.string.more_short));
+        SystemClock.sleep(1500);
+        assertTrue(Phone.get(() -> activity.current() instanceof PicturePage));
+    }
+
+    @Test
+    public void gc_wallpaper() {
+        MainActivity activity = Phone.open();
+        openPicture(activity);
+        android.app.WallpaperManager manager = android.app.WallpaperManager.getInstance(Phone.CONTEXT);
+        int before = manager.getWallpaperId(android.app.WallpaperManager.FLAG_SYSTEM);
+        Phone.tap(words(R.string.more_short));
+        Phone.tap(words(R.string.set_wallpaper));
+        Phone.see(words(R.string.both_screens));
+        SystemClock.sleep(1200);
+        Phone.comfortable(activity, "wallpaper");
+        android.graphics.Point size = new android.graphics.Point(activity.getResources().getDisplayMetrics().widthPixels, activity.getResources().getDisplayMetrics().heightPixels);
+        Phone.picture("33-wallpaper");
+        Phone.swipe(size.x * 3 / 4, size.y / 2, size.x / 4, size.y / 2);
+        Phone.picture("33b-wallpaper-moved");
+        Phone.tap(words(R.string.both_screens));
+        Phone.wait("back at the picture", 30, () -> Phone.get(() -> activity.current() instanceof PicturePage));
+        int after = manager.getWallpaperId(android.app.WallpaperManager.FLAG_SYSTEM), lock = manager.getWallpaperId(android.app.WallpaperManager.FLAG_LOCK);
+        assertTrue(before + " " + after + " " + lock, after > before);
+        // Other colors come with it, and Android likes to start everything anew for that. Nobody should lose the page
+        SystemClock.sleep(3000);
+        assertFalse(activity.isDestroyed());
+        assertTrue(Phone.get(() -> activity.current() instanceof PicturePage));
+        Phone.shell("input keyevent KEYCODE_HOME");
+        SystemClock.sleep(2500);
+        Phone.picture("33c-home-screen");
+    }
+
+    @Test
+    public void gd_screensaver() {
+        MainActivity activity = Phone.open();
+        Dreams.clear(Phone.CONTEXT);
+        openPicture(activity);
+        Phone.tap(words(R.string.more_short));
+        Phone.tap(words(R.string.set_screensaver));
+        Phone.see(words(R.string.dream_step), 20);
+        Phone.picture("34-screensaver-step");
+        Phone.comfortable(activity, "screensaver");
+        Phone.tap(words(R.string.later));
+        assertEquals(1, Dreams.all(Phone.CONTEXT).size());
+        File kept = Dreams.all(Phone.CONTEXT).get(0);
+        try {
+            assertFalse("the prompt is in there", new String(Files.readAllBytes(kept.toPath()), StandardCharsets.ISO_8859_1).contains("sui_image_params"));
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        // One more, next to the first one
+        Phone.tap(words(R.string.more_short));
+        Phone.tap(words(R.string.set_screensaver));
+        Phone.tap(words(R.string.dream_add));
+        Phone.wait("two pictures", 20, () -> Dreams.all(Phone.CONTEXT).size() == 2);
+        SystemClock.sleep(500);
+        Phone.shell("settings put secure screensaver_components " + Phone.CONTEXT.getPackageName() + "/.Dream");
+        Phone.shell("settings put secure screensaver_enabled 1");
+        android.util.Log.i("SwarmTest", "The app sees that it's the screensaver: " + Dreams.chosen(Phone.CONTEXT));
+        Phone.shell("am start -n com.android.systemui/.Somnambulator");
+        SystemClock.sleep(6000);
+        Phone.picture("34b-screensaver");
+        String dreams = Phone.shell("dumpsys dreams");
+        android.util.Log.i("SwarmTest", "Dreaming: " + dreams.contains("swarmui"));
+        SystemClock.sleep(4000);
+        Phone.picture("34c-screensaver-later");
+        Phone.shell("input keyevent KEYCODE_WAKEUP");
+        Phone.shell("input keyevent KEYCODE_BACK");
+        SystemClock.sleep(1500);
+        assertTrue(dreams, dreams.contains("swarmui"));
+        MainActivity again = Phone.open();
+        ready();
+        Phone.on(() -> again.open(new SettingsPage(again)));
+        Phone.tapBegins(words(R.string.screensaver));
+        Phone.see(words(R.string.dream_words));
+        Phone.tap(words(R.string.dream_clear));
+        Phone.wait("nothing left", 10, () -> Dreams.all(Phone.CONTEXT).isEmpty());
+        Phone.shell("settings delete secure screensaver_components");
+    }
+
+    @Test
+    public void ha_editsModels() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.on(() -> activity.open(new ModelPage(activity, "LoRA", "flux-grain")));
+        Phone.tap(words(R.string.edit_details));
+        Phone.see(words(R.string.edit_model_words));
+        SystemClock.sleep(600);
+        Phone.picture("17b-edit-model");
+        Phone.comfortable(activity, "edit a model");
+        Phone.type(words(R.string.m_title), "Grain of " + Build.VERSION.SDK_INT);
+        Phone.type(words(R.string.m_hint), "Not too much");
+        Phone.type(words(R.string.m_weight), "0.65");
+        // Not lost by accident
+        Phone.back();
+        Phone.see(words(R.string.discard_ask));
+        Phone.tap(words(R.string.cancel));
+        Phone.tap(words(R.string.save));
+        Phone.see("Grain of " + Build.VERSION.SDK_INT, 40);
+        Phone.see("Not too much");
+        Phone.picture("17c-edited-model");
+        // What wasn't touched is still there
+        Phone.see("Flux.1 Dev LoRA");
+    }
+
+    /** It only says that the server keeps pictures if that's true. */
+    @Test
+    public void ib_whoKeepsPictures() {
+        MainActivity activity = Phone.open();
+        ready();
+        String name = Phone.get(() -> swarm().server.title());
+        Phone.on(() -> activity.open(new SettingsPage(activity)));
+        Phone.see(Phone.CONTEXT.getString(R.string.not_on_server_words, name), 20);
+        Phone.back();
+        try {
+            save(false);
+            Phone.on(() -> activity.open(new SettingsPage(activity)));
+            Phone.see(Phone.CONTEXT.getString(R.string.never_on_server_words, name), 20);
+            int[] at = Phone.where(words(R.string.not_on_server));
+            Phone.swipe(300, at[1], 300, 500);
+            Phone.picture("22b-server-keeps-nothing");
+            Phone.comfortable(activity, "server keeps nothing");
+        } finally {
+            save(true);
+        }
+    }
+
+    private static void save(boolean files) {
+        try {
+            swarm().api.call("ChangeUserSettings", Json.of("settings", Json.of("SaveFiles", files)), 20_000, null);
+        } catch (io.github.eugeniusz_gienek.swarmui.net.Trouble e) {
+            throw new AssertionError(e);
+        }
+    }
 
     /** What a phone writes into its photos and videos stays on the phone. */
     @Test
@@ -1025,6 +1180,19 @@ public class SwarmTest {
                 Phone.see(activity.getString(R.string.privacy));
                 Phone.picture("32-" + tag + "-settings", 0.25f);
                 Phone.comfortable(activity, tag + " settings");
+                Phone.back();
+                Phone.on(() -> activity.go(MainActivity.CREATE));
+                String steps = Phone.get(() -> swarm().fields.get("steps").name);
+                android.util.Log.i("SwarmTest", tag + ": " + steps + ", " + Phone.get(() -> swarm().fields.get("cfgscale").name));
+                assertEquals(tag, tag.equals("en"), steps.equals("Steps"));
+                shownSlider(activity, steps);
+                Phone.picture("32b-" + tag + "-fields", 0.25f);
+                Phone.comfortable(activity, tag + " fields");
+                Phone.tap(steps);
+                Phone.see(tag.equals("en") ? "Diffusion works by" : activity.getString(R.string.called_in_swarm, "Steps"));
+                Phone.picture("32c-" + tag + "-explained", 0.25f);
+                Phone.comfortable(activity, tag + " explained");
+                Phone.back();
             }
         } finally {
             MainActivity last = Phone.open();

@@ -12,6 +12,7 @@ import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
 import io.github.eugeniusz_gienek.swarmui.swarm.Meta;
 import io.github.eugeniusz_gienek.swarmui.swarm.Param;
+import io.github.eugeniusz_gienek.swarmui.swarm.Words;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -23,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** The connection to the current server and everything known about it. Lives as long as the app, only touched on the main thread. */
 final class Swarm implements Generator.Listener {
@@ -50,6 +52,7 @@ final class Swarm implements Generator.Listener {
     Trouble trouble;
     Api api;
     Fields fields;
+    private Words words = Words.NONE;
     Choice choice = new Choice();
     private List<String> serverFeatures = new ArrayList<>();
     Set<String> features = new HashSet<>();
@@ -190,6 +193,7 @@ final class Swarm implements Generator.Listener {
         }
         api = made;
         fields = list;
+        list.say(words);
         state = State.READY;
         trouble = null;
         attempt = 0;
@@ -207,6 +211,40 @@ final class Swarm implements Generator.Listener {
         features();
         tell(STATE | FIELDS | CHOICE | USER | STATUS);
         poll();
+    }
+
+    /** What the fields are called from now on. */
+    void speak(Words now) {
+        words = now;
+        if (fields != null) fields.say(now);
+    }
+
+    private Api translator;
+    private String translatorTo;
+    private JSONObject translations;
+
+    /** SwarmUI has explanations in a few languages itself. If it has this one, then gets it. */
+    void translated(String english, String language, Consumer<String> then) {
+        Api now = api;
+        if (now == null || english.isEmpty()) return;
+        if (now == translator && language.equals(translatorTo)) {
+            String text = translations == null ? "" : Json.text(translations, english, "");
+            if (!text.isEmpty()) then.accept(text);
+            return;
+        }
+        Work.run(() -> now.call("GetLanguage", "language", language), answer -> {
+            JSONObject found = answer.optJSONObject("language");
+            translations = found == null ? null : found.optJSONObject("keys");
+            translator = now;
+            translatorTo = language;
+            if (now == api) translated(english, language, then);
+        }, e -> {
+            // Older ones can't do that, and some languages aren't there. English is fine, too
+            if (e.kind != Trouble.Kind.SWARM && e.kind != Trouble.Kind.NOT_FOUND && e.kind != Trouble.Kind.FORBIDDEN) return;
+            translations = null;
+            translator = now;
+            translatorTo = language;
+        });
     }
 
     private void leave() {
@@ -263,6 +301,7 @@ final class Swarm implements Generator.Listener {
         Work.run(() -> new Fields(now.call("TriggerRefresh", Json.of("strong", strong), 300_000, null)), list -> {
             if (now == api) {
                 fields = list;
+                list.say(words);
                 features();
                 tell(FIELDS | CHOICE);
             }

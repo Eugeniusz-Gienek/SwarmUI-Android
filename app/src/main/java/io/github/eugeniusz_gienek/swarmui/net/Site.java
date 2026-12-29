@@ -44,6 +44,17 @@ public final class Site {
         return new Site(base, null, null, trust);
     }
 
+    /** Whether somebody on the way could read along. Not on the phone itself, and Tailscale encrypts everything by itself. */
+    public boolean exposed() {
+        if (secure()) return false;
+        String host = host().toLowerCase(Locale.ROOT);
+        if (host.equals("localhost") || host.equals("::1") || host.endsWith(".ts.net") || host.startsWith("fd7a:115c:a1e0:")) return false;
+        String[] parts = host.split("\\.");
+        if (parts.length != 4 || !host.matches("[0-9.]+")) return true;
+        int second = Integer.parseInt(parts[1]);
+        return !parts[0].equals("127") && !(parts[0].equals("100") && second >= 64 && second < 128);
+    }
+
     public boolean secure() {
         return base.startsWith("https://");
     }

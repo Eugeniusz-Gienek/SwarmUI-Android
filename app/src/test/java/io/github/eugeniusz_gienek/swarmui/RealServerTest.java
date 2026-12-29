@@ -201,6 +201,16 @@ public class RealServerTest {
         }
         System.out.println("SAYS params " + java.util.Base64.getEncoder().encodeToString(packed.toByteArray()));
         Fields fields = new Fields(list);
+        // A newer SwarmUI may have fields that nobody has translated yet. They work anyway, but it's good to know
+        try (java.io.InputStream in = Files.newInputStream(Paths.get(Files.exists(Paths.get("src")) ? "src" : "app/src", "main", "res", "raw-pl", "fields.txt"))) {
+            fields.say(io.github.eugeniusz_gienek.swarmui.swarm.Words.read(in));
+        }
+        assertEquals("Kroki", fields.get("steps").name);
+        List<String> left = new java.util.ArrayList<>();
+        for (io.github.eugeniusz_gienek.swarmui.swarm.Param param : fields.all) if (param.visible && param.name.equals(param.english)) left.add(param.english);
+        System.out.println("SAYS not translated " + left);
+        assertTrue(left.toString(), left.size() < fields.all.size() / 3);
+        fields.say(io.github.eugeniusz_gienek.swarmui.swarm.Words.NONE);
         JSONObject status = api.call("GetCurrentStatus");
         Set<String> can = fields.features(Json.texts(status, "supported_features"), fields.kindOf("Stable-Diffusion", "demo/meadow-xl"));
         System.out.println("SAYS features " + can);
@@ -254,6 +264,46 @@ public class RealServerTest {
         api.call("DeletePreset", "preset", "Evening");
         System.out.println("SAYS wildcard " + api.call("DescribeModel", "modelName", "weather", "subtype", "Wildcards"));
         System.out.println("SAYS log " + api.call("ListRecentLogMessages", Json.of("types", new org.json.JSONArray("[\"Info\"]"), "last_sequence_ids", new JSONObject()), Http.READ, null).toString().substring(0, 700));
+    }
+
+    private static JSONObject lora(Api api) throws Trouble {
+        return api.call("DescribeModel", "modelName", "styles/ink-lines", "subtype", "LoRA").optJSONObject("model");
+    }
+
+    /** What the app's own page for it sends. */
+    @Test
+    public void editsModels() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        JSONObject before = lora(api);
+        System.out.println("SAYS lora " + before.toString().replaceAll("base64,[^\"]+", "…"));
+        String picture = "data:image/png;base64," + "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGNocFDAihiGlgQA+gM4Acru2/oAAAAASUVORK5CYII=";
+        api.call("EditModelMetadata", Json.of("model", before.getString("name"), "subtype", "LoRA", "title", "Ink", "author", "Me", "type", before.getString("architecture"), "description", "Thin\nlines", "standard_width", 1024,
+                "standard_height", 768, "usage_hint", "With paper", "date", "2026", "license", "CC0", "trigger_phrase", "ink lines", "prediction_type", "", "tags", "ink, paper", "preview_image", picture,
+                "is_negative_embedding", false, "lora_default_weight", "0.7", "lora_default_confinement", "0"), Http.READ, null);
+        JSONObject after = lora(api);
+        for (String[] one : new String[][]{{"title", "Ink"}, {"author", "Me"}, {"usage_hint", "With paper"}, {"date", "2026"}, {"license", "CC0"}, {"trigger_phrase", "ink lines"}, {"lora_default_weight", "0.7"},
+                {"architecture", before.getString("architecture")}, {"class", before.getString("class")}, {"description", "Thin\nlines"}}) assertEquals(one[0], one[1], after.getString(one[0]));
+        assertEquals("[ink, paper]", Json.texts(after, "tags").toString());
+        assertEquals(768, after.getInt("standard_height"));
+        assertTrue(after.getString("preview_image").startsWith("data:") || !after.getString("preview_image").contains("placeholder"));
+        api.call("EditModelMetadata", Json.of("model", before.getString("name"), "subtype", "LoRA", "title", "Ink lines", "author", "", "type", before.getString("architecture"), "description", "", "standard_width", 1024,
+                "standard_height", 1024, "usage_hint", "", "date", "", "license", "", "trigger_phrase", "ink lines", "prediction_type", "", "tags", "", "preview_image", "clear", "is_negative_embedding", false,
+                "lora_default_weight", "", "lora_default_confinement", ""), Http.READ, null);
+        assertEquals("Ink lines", lora(api).getString("title"));
+    }
+
+    /** The server has a word in it, too, whether pictures are kept. */
+    @Test
+    public void knowsIfPicturesAreKept() throws Exception {
+        Api api = Api.connect(Collections.singletonList("http://localhost:7801"), new Site("", null, null, nobody), null);
+        assertEquals(true, api.saves());
+        try {
+            api.call("ChangeUserSettings", Json.of("settings", Json.of("SaveFiles", false)), Http.READ, null);
+            assertEquals(false, api.saves());
+        } finally {
+            api.call("ChangeUserSettings", Json.of("settings", Json.of("SaveFiles", true)), Http.READ, null);
+        }
+        assertEquals(true, api.saves());
     }
 
     @Test

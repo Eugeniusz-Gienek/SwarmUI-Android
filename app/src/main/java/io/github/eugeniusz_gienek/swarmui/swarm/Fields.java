@@ -167,6 +167,12 @@ public final class Fields {
         return section;
     }
 
+    /** Calls everything by its name in this language, as far as that's known. */
+    public void say(Words words) {
+        for (Param param : all) param.say(words);
+        for (Group group : groups.values()) group.say(words);
+    }
+
     public Param get(String id) {
         return byId.get(id);
     }

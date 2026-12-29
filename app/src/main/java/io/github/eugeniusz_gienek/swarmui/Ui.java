@@ -324,6 +324,15 @@ final class Ui {
         return row;
     }
 
+    /** Shows a switch that can't be used, with the reason next to it. */
+    static void off(LinearLayout switchRow) {
+        switchRow.setOnClickListener(null);
+        switchRow.setClickable(false);
+        View toggle = switchRow.getChildAt(switchRow.getChildCount() - 1);
+        toggle.setEnabled(false);
+        toggle.setAlpha(0.5f);
+    }
+
     /** A soft click under the finger. */
     static void tick(View view) {
         view.performHapticFeedback(Build.VERSION.SDK_INT >= 34 ? HapticFeedbackConstants.SEGMENT_TICK : HapticFeedbackConstants.CLOCK_TICK);

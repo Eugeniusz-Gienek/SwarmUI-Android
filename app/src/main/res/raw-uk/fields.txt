@@ -1,0 +1,366 @@
+# How SwarmUI's fields are called and what they do. The first letter says what it is: a name, a value in a list, or an explanation (= is a group).
+N Image Prompting|Зображення в промпті
+N Starred|Обране
+N Core Parameters|Основні
+N Text To Video|Текст у відео
+N Text To Audio|Текст у звук
+N Variation Seed|Зерно варіації
+N Resolution|Роздільність
+N User Group One|Моя група 1
+N User Group Two|Моя група 2
+N User Group Three|Моя група 3
+N Sampling|Семплювання
+N Init Image|Початкове зображення
+N Refine / Upscale|Допрацювання / збільшення
+N Image To Video|Зображення у відео
+N Swarm Internal|Внутрішні налаштування Swarm
+N Advanced Video|Відео: розширені
+N Video Extend|Подовження відео
+N Advanced Model Addons|Додатки до моделі
+N Regional Prompting|Промпти для ділянок
+N Segment Refining|Допрацювання фрагментів
+N ComfyUI Advanced|ComfyUI: розширені
+N Advanced Sampling|Семплювання: розширені
+N Video Context Window|Вікно контексту відео
+N Refiner Param Overrides|Власні значення рефайнера
+N Video Obscure Options|Відео: рідко потрібне
+N Segment Param Overrides|Власні значення фрагментів
+N Alternate Guidance|Інші методи керування
+N Other Fixes|Інші виправлення
+N Prompt|Промпт
+N Negative Prompt|Негативний промпт
+N Model|Модель
+N Images|Кількість зображень
+N Seed|Зерно (seed)
+N Steps|Кроки
+N CFG Scale|Шкала CFG
+N LoRA Weights|Ваги LoRA
+N Prompt Images|Зображення в промпті
+N Prompt Audios|Звуки в промпті
+N Prompt Videos|Відео в промпті
+N Aspect Ratio|Співвідношення сторін
+N Width|Ширина
+N Height|Висота
+N Side Length|Довжина сторони
+N Variation Seed Strength|Сила варіації
+N Sampler|Семплер
+N Scheduler|Планувальник (scheduler)
+N Cascade Latent Compression|Стиснення латента Cascade
+N SD3 TextEncs|Енкодери тексту SD3
+N Flux Guidance Scale|Шкала guidance для Flux
+N Flux Disable Guidance|Вимкнути guidance для Flux
+N Zero Negative|Обнуляти порожній негативний промпт
+N Seamless Tileable|Безшовна текстура
+N Init Image Creativity|Креативність щодо зображення
+N Init Image Reset To Norm|Початкове зображення: до норми
+N Init Image Noise|Шум початкового зображення
+N Mask Image|Маска
+N Mask Shrink Grow|Лише ділянка маски, відступ
+N Mask Blur|Розмиття маски
+N Mask Grow|Розширення маски
+N Init Image Recomposite Mask|Вставити результат в оригінал
+N Use Inpainting Encode|Кодування для моделей inpainting
+N Unsampler Prompt|Промпт ансемплера
+N Mask Behavior|Поведінка маски
+N Color Correction Behavior|Корекція кольорів
+N Refiner Control Percentage|Частка рефайнера
+N Refiner Method|Метод рефайнера
+N Refiner Upscale|Збільшення
+N Refiner Upscale Method|Метод збільшення
+N Refiner Do Tiling|Рефайнер плитками
+N Refiner Model|Модель рефайнера
+N Refiner VAE|VAE рефайнера
+N Refiner Steps|Кроки рефайнера
+N Refiner CFG Scale|Шкала CFG рефайнера
+N Refiner Sampler|Семплер рефайнера
+N Refiner Scheduler|Планувальник рефайнера
+N SeedVR Model|Модель SeedVR
+N SeedVR Pre-Downscale|SeedVR: спершу зменшити
+N SeedVR Upscale|SeedVR: збільшення
+N SeedVR Upscale Method|SeedVR: метод збільшення
+N SeedVR Color Correction Behavior|SeedVR: корекція кольорів
+N SeedVR Split Latent|SeedVR: ділити на частини
+N SeedVR Temporal Video Overlap|SeedVR: перекриття кадрів
+N Video Model|Модель відео
+N Video Swap Model|Друга модель відео
+N Video Swap Percent|Частка другої моделі відео
+N Video Frames|Кількість кадрів
+N Text2Video Frames|Кількість кадрів
+N Video Steps|Кроки відео
+N Video CFG|CFG відео
+N Video Resolution|Роздільність відео
+N Video2Video Creativity|Креативність щодо відео
+N Video End Image|Останній кадр
+N Video FPS|Кадрів на секунду
+N Video Boomerang|Туди й назад
+N Video Format|Формат відео
+N Video Audio Input|Звук для відео
+N Video Preview Type|Тип перегляду відео
+N Video Frame Interpolation Multiplier|Додаткові кадри, множник
+N Video Frame Interpolation Method|Додаткові кадри, метод
+N Video Extend Model|Модель для подовження
+N Video Extend Swap Model|Друга модель для подовження
+N Video Extend Swap Percent|Частка другої моделі
+N Video Extend Frame Overlap|Спільні кадри
+N Video Extend Format|Формат подовженого відео
+N Video Context Length|Довжина відрізка
+N Video Context Overlap|Перекриття відрізків
+N Trim Video Start Frames|Обрізати кадри на початку
+N Trim Video End Frames|Обрізати кадри в кінці
+N Video Min CFG|Найменше CFG відео
+N Video Motion Bucket|Кількість руху (motion bucket)
+N Video Augmentation Level|Шум, доданий до зображення
+N Text2Audio Duration|Тривалість запису
+N Text2Audio Style|Стиль
+N Text2Audio BPM|Темп (BPM)
+N Text2Audio Time Signature|Розмір такту
+N Text2Audio Language|Мова співу
+N Text2Audio Key Scale|Тональність
+N Audio Format|Формат звуку
+N Audio Silent Prefix Duration|Тиша на початку
+N Audio Silent Suffix Duration|Тиша в кінці
+N ReVision Strength|Сила ReVision
+N ReVision Zero Prompt|ReVision: без промпту
+N Use Reference Only|Лише зображення як зразок
+N Smart Image Prompt Resizing|Підібрати розмір зображень
+N Enable Reference Latents|Зображення як латенти
+N Text Encoded Image|Зображення в енкодері тексту
+N Use Style Model|Модель стилю
+N Style Model Merge Strength|Модель стилю: сила змішування
+N Style Model Multiply Strength|Модель стилю: множник сили
+N Style Model Apply Start|Модель стилю: початок
+N Use IP-Adapter|IP-Adapter
+N IP-Adapter Weight|IP-Adapter: сила
+N IP-Adapter Start|IP-Adapter: початок
+N IP-Adapter End|IP-Adapter: кінець
+N IP-Adapter Weight Type|IP-Adapter: розподіл сили
+N ControlNet Image Input|ControlNet: зображення
+N ControlNet Preprocessor|ControlNet: підготовка зображення
+N ControlNet Union Type|ControlNet: тип Union
+N ControlNet Model|ControlNet: модель
+N ControlNet Strength|ControlNet: сила
+N ControlNet Start|ControlNet: початок
+N ControlNet End|ControlNet: кінець
+N Pixel Decoder Model|Модель декодера пікселів
+N CLIP-L Model|Модель CLIP-L
+N CLIP-G Model|Модель CLIP-G
+N CLIP-Vision Model|Модель CLIP-Vision
+N T5-XXL Model|Модель T5-XXL
+N LLaVA Model|Модель LLaVA
+N LLaMA Model|Модель LLaMA
+N Qwen Model|Модель Qwen
+N Ling Model|Модель Ling
+N Mistral Model|Модель Mistral
+N Gemma Model|Модель Gemma
+N GPT-OSS Model|Модель GPT-OSS
+N Model Attention Backend|Реалізація attention
+N Use Sparse Attention|Ощадлива attention (sparse)
+N Override Prediction Type|Інший тип передбачення
+N Set CLIP Device|Пристрій для CLIP
+N Negative Model|Модель для негативного промпту
+N Negative Model Include LoRAs|LoRA також у цій моделі
+N Sampler Sigma Min|Семплер: найменша сигма
+N Sampler Sigma Max|Семплер: найбільша сигма
+N Sampler Rho|Семплер: rho
+N Sigma Shift|Зсув сигми (shift)
+N CLIP Stop At Layer|Останній шар CLIP (CLIP Skip)
+N VAE Tile Size|VAE: розмір плитки
+N VAE Tile Overlap|VAE: перекриття плиток
+N VAE Temporal Tile Size|VAE: кадрів у плитці
+N VAE Temporal Tile Overlap|VAE: перекриття кадрів
+N Remove Background|Прибрати тло
+N Conditioning Multiplier|Множник промпту
+N Negative Conditioning Multiplier|Множник негативного промпту
+N Preferred DType|Бажаний тип даних
+N EasyCache Mode|EasyCache: коли
+N EasyCache Threshold|EasyCache: поріг
+N EasyCache Start|EasyCache: початок
+N EasyCache End|EasyCache: кінець
+N TeaCache Mode|TeaCache: коли
+N TeaCache Threshold|TeaCache: поріг
+N TeaCache Start|TeaCache: початок
+N Nunchaku Cache Threshold|Nunchaku: поріг кешу
+N Global Region Factor|Вплив головного промпту
+N Regional Object Cleanup Factor|Згладжування об’єктів
+N Regional Object Inpainting Model|Модель для об’єктів
+N Mask Composite Unthresholded|Вставляти з м’якою маскою
+N GLIGEN Model|Модель GLIGEN
+N Segment Model|Модель фрагментів
+N Segment Steps|Кроки фрагментів
+N Segment CFG Scale|Шкала CFG фрагментів
+N Save Segment Mask|Зберегти маску фрагмента
+N Segment Mask Blur|Розмиття маски фрагмента
+N Segment Mask Grow|Розширення маски фрагмента
+N Segment Mask Oversize|Оточення фрагмента
+N Segment Threshold Max|Верхній поріг маски
+N Segment Sort Order|Порядок фрагментів
+N Segment Apply After|Допрацьовувати фрагменти після
+N Segment Target Resolution|Роздільність фрагмента
+N Batch Size|Зображень одночасно (batch)
+N Alt Resolution Height Multiplier|Висота як множник ширини
+N Raw Resolution|Роздільність як текст
+N Output Intermediate Images|Показувати проміжні зображення
+N Do Not Save|Не зберігати
+N Do Not Save Intermediates|Не зберігати проміжні
+N No Previews|Без попереднього перегляду
+N No Load Models|Не завантажувати моделі
+N Continue After Errors|Продовжувати попри помилки
+N Webhooks|Вебхуки
+N [Internal] Backend Type|Тип бекенда
+N Exact Backend ID|Конкретний бекенд
+N Wildcard Seed|Зерно wildcard
+N Wildcard Seed Behavior|Вибір із wildcard
+N No Seed Increment|Те саме зерно для всіх
+N Personal Note|Власна нотатка
+N Image Format|Формат зображення
+N Color Depth|Глибина кольору
+N Override Outpath Format|Інший шлях збереження
+N Model Specific Enhancements|Покращення для цієї моделі
+N ComfyUI Custom Workflow|Власний workflow ComfyUI
+N ControlNet Two Image Input|ControlNet 2: зображення
+N ControlNet Three Image Input|ControlNet 3: зображення
+N ControlNet Two Preprocessor|ControlNet 2: підготовка зображення
+N ControlNet Three Preprocessor|ControlNet 3: підготовка зображення
+N ControlNet Two Union Type|ControlNet 2: тип Union
+N ControlNet Three Union Type|ControlNet 3: тип Union
+N ControlNet Two Model|ControlNet 2: модель
+N ControlNet Three Model|ControlNet 3: модель
+N ControlNet Two Strength|ControlNet 2: сила
+N ControlNet Three Strength|ControlNet 3: сила
+N ControlNet Two Start|ControlNet 2: початок
+N ControlNet Three Start|ControlNet 3: початок
+N ControlNet Two End|ControlNet 2: кінець
+N ControlNet Three End|ControlNet 3: кінець
+N ControlNet Two|ControlNet 2
+N ControlNet Three|ControlNet 3
+V 1:1 (Square)|1:1 (квадрат)
+V 4:3 (Old PC)|4:3 (старий монітор)
+V 3:2 (Semi-wide)|3:2 (доволі широке)
+V 16:9 (Standard Widescreen)|16:9 (широкий екран)
+V 21:9 (Ultra-Widescreen)|21:9 (дуже широке)
+V 2:3 (Semi-tall)|2:3 (доволі високе)
+V 9:16 (Tall)|9:16 (високе)
+V 9:21 (Ultra-Tall)|9:21 (дуже високе)
+V Custom|Власне
+V Automatic|Автоматично
+V auto|автоматично
+V Automatic (decide by model)|Автоматично (залежно від моделі)
+V Default (16 bit)|Типовий (16 біт)
+V None|Немає
+V none|немає
+V Disabled|Вимкнено
+V disabled|вимкнено
+V all|завжди
+V base gen only (no refiner or video)|лише основне зображення (без рефайнера й відео)
+V video only|лише відео
+V (Use Base)|(Та сама модель)
+V Any|Будь-який
+V Random|Випадково
+V Index|За номером
+V true|так
+V false|ні
+V X-Only|лише горизонтально
+V Y-Only|лише вертикально
+V CLIP Only|Лише CLIP
+V T5 Only|Лише T5
+V Post-Apply (Normal)|Після готового зображення (звичайно)
+V Step-Swap (SDXL Refiner Model Original)|Заміна моделі в процесі (як у SDXL)
+V Step-Swap Noisy (Modified Refiner)|Заміна моделі в процесі, з шумом
+V Image Aspect, Model Res|Пропорції зображення, розмір моделі
+V Model Preferred|Як краще для моделі
+V Image|Як зображення
+V 8-bit per channel (24-bit total)|8 біт на канал (разом 24)
+V 16-bit per channel (48-bit total)|16 біт на канал (разом 48)
+V left-right|зліва направо
+V right-left|справа наліво
+V top-bottom|згори вниз
+V bottom-top|знизу вгору
+V largest-smallest|від найбільшого
+V smallest-largest|від найменшого
+V animate|рухомий
+V iterate|кадр за кадром
+V one|лише перший кадр
+V Small Image|Мале зображення
+V Large Image|Велике зображення
+A images|Скільки зображень створюється одним дотиком. Кожне наступне отримує зерно, більше на 1, тож усі трохи різні.
+A seed|Число, з якого починається випадковість. −1 означає: щоразу інше. Те саме зерно з тими самими налаштуваннями дає те саме зображення.
+A steps|За скільки кроків модель будує зображення. Більше кроків — краща якість, але й довше чекати. 20 — добрий початок, 40 дає дуже добру якість, а понад 70 майже нічого не змінюється. Швидким моделям, як-от Turbo, вистачає 4–8.
+A cfgscale|Наскільки сильно модель тримається промпту. Більше значення — більше контрасту, а завелике робить зображення наче перепаленим. Зазвичай від 4 до 9, добрий початок — 7. Швидким моделям, як-от Turbo, потрібно рівно 1. При 1 негативний промпт нічого не робить.
+A aspectratio|Форма зображення: широке, квадратне чи високе. SwarmUI сам добирає до неї розмір, що пасує моделі. Якщо вибрати «Власне», ширину й висоту встановлюєш самостійно.
+A width|У пікселях, лише коли співвідношення сторін — «Власне». Перші моделі любили близько 512, новіші — близько 1024. Розмір, далекий від звичного для моделі, часто дає дивні зображення.
+A height|У пікселях, лише коли співвідношення сторін — «Власне». Перші моделі любили близько 512, новіші — близько 1024. Розмір, далекий від звичного для моделі, часто дає дивні зображення.
+A sidelength|Розмір зображення, заданий стороною квадрата. За інших пропорцій площа лишається тією самою. Вимкнено — це розмір, на якому модель навчали. Новіші моделі зазвичай приймають від 512 до 2048.
+A sampler|Метод, яким модель крок за кроком перетворює шум на зображення. «Euler» майже завжди підходить. Для SD1 і SDXL популярний «DPM++ 2M» із планувальником «Karras». Деяким моделям потрібен певний семплер, про це зазвичай пише в їхньому описі.
+A refinersampler|Метод, яким модель крок за кроком перетворює шум на зображення. «Euler» майже завжди підходить. Для SD1 і SDXL популярний «DPM++ 2M» із планувальником «Karras». Деяким моделям потрібен певний семплер, про це зазвичай пише в їхньому описі.
+A scheduler|Як шум розподіляється між кроками. Працює в парі із семплером. Якщо не знаєш, залиш як є.
+A refinerscheduler|Як шум розподіляється між кроками. Працює в парі із семплером. Якщо не знаєш, залиш як є.
+A variationseed|Друге зерно, домішане до першого. Виходить майже те саме зображення, лише трохи інакше. −1 означає: щоразу інше.
+A variationseedstrength|Наскільки змінює друге зерно. 0 — ніяк, 1 — повністю заміняє перше. 0,5 — добре значення.
+A fluxguidancescale|Лише для Flux Dev і подібних моделей. Це не CFG, але теж керує тим, як сильно важить промпт. Зазвичай 3,5. Ближче до 2 зображення вільніші за стилем, а Hunyuan Video любить близько 6.
+A zeronegative|Коли негативний промпт порожній, модель отримує самі нулі замість порожнього тексту. Для SD3 це може дати кращу якість. Якщо там щось написано, нічого не змінюється.
+A seamlesstileable|Зображення можна викладати поруч, як плитку, без видимих швів, наприклад як текстуру. Працює з моделями на кшталт SDXL, але не з новішими, як-от Flux.
+A initimage|Зображення, з якого модель починає, замість чистого шуму. Нове створюється на його основі. Наскільки воно відрізнятиметься, вирішує креативність нижче.
+A initimagecreativity|Як далеко нове зображення може відійти від початкового. 0 нічого не змінює, 1 створює щось зовсім нове. 0,3 — дрібні зміни, 0,6 — помітні. Деінде це називається «denoising strength».
+A initimagenoise|Додає до початкового зображення звичайний шум, перш ніж модель почне. Так з’являється більше деталей, особливо коли на зображенні є гладкі поверхні. 0 вимикає.
+A maskimage|Каже, яка частина зображення має змінитися: біле змінюється, чорне лишається, сіре змінюється частково. Маску можна намалювати пальцем на початковому зображенні.
+A maskshrinkgrow|Вирізає лише замальовану ділянку, створює її в повному розмірі й вставляє назад. Дрібні речі, як-от обличчя, виходять тоді значно чіткішими. Число — це відступ навколо маски в пікселях.
+A maskblur|Пом’якшує край маски, щоб нове плавно переходило в старе. 0 вимикає.
+A maskgrow|Розширює маску на стільки пікселів, щоб вона точно охопила все, що має змінитися. 0 вимикає.
+A refinercontrolpercentage|Скільки з готового зображення переробляє другий етап. Мало, наприклад 0,2, лише увиразнює деталі. Багато — помітно змінює зображення, як і креативність щодо початкового зображення.
+A refinermethod|«Після готового зображення» спершу робить усе зображення, а потім допрацьовує його вдруге. При заміні моделі в процесі друга модель переймає роботу посередині, як було спочатку в SDXL.
+A refinerupscale|У скільки разів більше зображення на другому етапі. 1 не збільшує, 2 подвоює ширину й висоту. Більше зображення потребує значно більше пам’яті відеокарти й часу. Деінде це «hires fix».
+A refinerupscalemethod|Як збільшується зображення. «Pixel» — звичайне перерахування пікселів, «Latent» збільшує дані моделі, а «Model» використовує окрему модель для збільшення, і це часто дає найкращий результат.
+A seedvrupscalemethod|Як збільшується зображення. «Pixel» — звичайне перерахування пікселів, «Latent» збільшує дані моделі, а «Model» використовує окрему модель для збільшення, і це часто дає найкращий результат.
+A refinerdotiling|Другий етап працює частина за частиною. При великому збільшенні прибирає деякі дефекти, але триває довше, а інколи видно шви.
+A refinermodel|Модель для другого етапу. «Та сама модель» нічого не перемикає. Інша модель може, наприклад, додати деталі у своєму стилі.
+A refinersteps|Окреме значення лише для другого етапу. Вимкнено — таке саме, як для всього зображення.
+A refinercfgscale|Окреме значення лише для другого етапу. Вимкнено — таке саме, як для всього зображення.
+A videomodel|Модель, яка робить відео із зображення. Це має бути модель «image to video». Моделі, що роблять відео із самого тексту, тут не працюють.
+A videoframes|Довжина відео в кадрах. Якщо поділити на кадри за секунду, вийдуть секунди. Не кожна модель приймає будь-яке число, SwarmUI сам підбирає найближче можливе.
+A textvideoframes|Довжина відео в кадрах. Якщо поділити на кадри за секунду, вийдуть секунди. Не кожна модель приймає будь-яке число, SwarmUI сам підбирає найближче можливе.
+A videosteps|Кроки для моделі відео. 20 вистачає для початку, але деяким моделям треба більше, щоб рух був цілісним. Моделям Turbo вистачає 4–8.
+A videocfg|Шкала CFG лише для відео. Вимкнено — значення, яке найкраще пасує моделі.
+A videofps|Скільки кадрів показується за секунду. Більшість моделей зроблено для одного значення, тож зазвичай краще його не змінювати.
+A videoformat|У якому форматі зберегти відео. h264-mp4 працює всюди. h265-mp4 займає менше місця, але відтворить його не кожен пристрій. gif і webp поводяться як зображення.
+A videoextendformat|У якому форматі зберегти відео. h264-mp4 працює всюди. h265-mp4 займає менше місця, але відтворить його не кожен пристрій. gif і webp поводяться як зображення.
+A videoboomerang|Відео йде до кінця, а потім назад. Так воно плавно зациклюється.
+A videoresolution|Звідки відео бере свій розмір: форма від зображення й величина від моделі, точно розмір моделі або точно розмір зображення.
+A vae|Перетворює дані моделі на видиме зображення. Кожна модель має своє, тож змінюй лише тоді, коли зображення бліді або зіпсовані.
+A clipstopatlayer|Де зупинити читання промпту, рахуючи з кінця. Відоме як «CLIP Skip». Лише для SD1, де деякі моделі люблять −2. SDXL і новішим це не потрібно.
+A sigmashift|Для новіших моделей, як-от SD3 чи Flux. Більше значення дає більше кроків на композицію, менше — на деталі. Вимкнено — значення, з яким модель навчали, і зазвичай це найкращий вибір.
+A removebackground|Прибирає тло з готового зображення, воно стає прозорим.
+A controlnetimageinput|Зображення, яке спрямовує нове, наприклад позою, контурами чи глибиною. Без нього береться початкове зображення.
+A controlnettwoimageinput|Зображення, яке спрямовує нове, наприклад позою, контурами чи глибиною. Без нього береться початкове зображення.
+A controlnetthreeimageinput|Зображення, яке спрямовує нове, наприклад позою, контурами чи глибиною. Без нього береться початкове зображення.
+A controlnetpreprocessor|Дістає із зображення те, що потрібно ControlNet, наприклад контури. Вимкнено — вибір автоматичний, а «Немає» бере зображення як є.
+A controlnettwopreprocessor|Дістає із зображення те, що потрібно ControlNet, наприклад контури. Вимкнено — вибір автоматичний, а «Немає» бере зображення як є.
+A controlnetthreepreprocessor|Дістає із зображення те, що потрібно ControlNet, наприклад контури. Вимкнено — вибір автоматичний, а «Немає» бере зображення як є.
+A controlnetmodel|Модель ControlNet, яка спрямовує зображення. Вона має пасувати до основної моделі.
+A controlnettwomodel|Модель ControlNet, яка спрямовує зображення. Вона має пасувати до основної моделі.
+A controlnetthreemodel|Модель ControlNet, яка спрямовує зображення. Вона має пасувати до основної моделі.
+A controlnetstrength|Наскільки сильно важить спрямовувальне зображення порівняно з промптом. Менше — більше свободи.
+A controlnettwostrength|Наскільки сильно важить спрямовувальне зображення порівняно з промптом. Менше — більше свободи.
+A controlnetthreestrength|Наскільки сильно важить спрямовувальне зображення порівняно з промптом. Менше — більше свободи.
+A controlnetstart|З якої частини кроків діє. 0 — від початку, 0,5 — із середини. Пізніший початок менше впливає на композицію.
+A controlnettwostart|З якої частини кроків діє. 0 — від початку, 0,5 — із середини. Пізніший початок менше впливає на композицію.
+A controlnetthreestart|З якої частини кроків діє. 0 — від початку, 0,5 — із середини. Пізніший початок менше впливає на композицію.
+A controlnetend|До якої частини кроків діє. 1 — до кінця. Раніший кінець лишає моделі більше свободи в деталях.
+A controlnettwoend|До якої частини кроків діє. 1 — до кінця. Раніший кінець лишає моделі більше свободи в деталях.
+A controlnetthreeend|До якої частини кроків діє. 1 — до кінця. Раніший кінець лишає моделі більше свободи в деталях.
+A batchsize|Скільки зображень відеокарта робить водночас. Потребує більше її пам’яті, а пришвидшує зазвичай лише трохи.
+A donotsave|Сервер не зберігає це зображення на диску. Зручно для швидких спроб.
+A nopreviews|Не показує зображення, поки воно створюється. Інколи так трохи швидше.
+A wildcardseed|Окреме зерно для вибору слів із wildcard. Вимкнено — зерно зображення. −1 означає: щоразу інше.
+A personalnote|Будь-який текст для тебе. Записується в зображення разом із налаштуваннями, тож кожен, хто отримає файл, може його прочитати.
+A imageformat|У якому форматі сервер зберігає зображення. PNG нічого не втрачає, JPG і WEBP займають значно менше місця.
+A textaudioduration|Тривалість запису в секундах. Для деяких моделей це щонайбільше стільки, а інші намагаються заповнити весь час.
+A =coreparameters|Те, від чого залежить найбільше. Які кроки та яка шкала CFG найкращі, залежить від моделі, зазвичай це є в її описі.
+A =resolution|Форма й розмір зображення. Найпростіше вибрати співвідношення сторін, решту SwarmUI підбере до моделі.
+A =variationseed|Створює майже те саме зображення ще раз, із невеликими відмінностями. Зручно, коли зображення вже майже таке, як треба.
+A =sampling|Подробиці того, як модель обчислює зображення. Спершу тут нічого не треба змінювати.
+A =initimage|Починає з готового зображення й змінює його повністю або лише в замальованому місці. Новіші моделі для редагування краще працюють із зображенням, доданим до промпту.
+A =refineupscale|Другий етап після першого: те саме зображення ще раз, більше або з кращими деталями. Триває довше, але часто це найпростіший шлях до гарнішого зображення.
+A =controlnet|Спрямовує нове зображення іншим, наприклад позою, контурами чи глибиною. Для цього потрібна окрема модель ControlNet.
+A =controlnettwo|Спрямовує нове зображення іншим, наприклад позою, контурами чи глибиною. Для цього потрібна окрема модель ControlNet.
+A =controlnetthree|Спрямовує нове зображення іншим, наприклад позою, контурами чи глибиною. Для цього потрібна окрема модель ControlNet.
+A =imagetovideo|Робить із зображення відео, зазвичай із цим зображенням як першим кадром. Щоб узяти власне, встанови його як початкове з креативністю 0.

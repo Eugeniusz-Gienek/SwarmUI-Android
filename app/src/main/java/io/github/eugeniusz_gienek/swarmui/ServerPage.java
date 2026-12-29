@@ -5,7 +5,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 
-import io.github.eugeniusz_gienek.swarmui.net.Site;
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
 import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
@@ -73,8 +72,14 @@ final class ServerPage extends Page {
         }
         String about = "SwarmUI " + swarm.api.version;
         if (!swarm.api.user.isEmpty()) about += " · " + text(R.string.user_is, swarm.api.user);
-        about += " · " + text(new Site(swarm.api.site.base, null, null, null).secure() ? R.string.over_https : R.string.over_http);
+        about += " · " + text(swarm.api.site.secure() ? R.string.over_https : R.string.over_http);
         inside.addView(Ui.quiet(activity, about), Ui.below(activity, 14));
+        if (Open.is(swarm)) {
+            LinearLayout open = Ui.card(activity);
+            open.setPadding(0, dp(6), 0, dp(6));
+            open.addView(Ui.item(activity, R.drawable.ic_unlocked, text(R.string.open_title), text(R.string.open_short), () -> Open.explain(activity, () -> activity.create().news(Swarm.STATE))));
+            inside.addView(open, Ui.below(activity, 12));
+        }
     }
 
     // ---- Every few seconds, as long as somebody looks ----

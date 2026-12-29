@@ -15,7 +15,7 @@ import java.util.UUID;
 /** What stays on the phone: the servers, the settings, and what was last set for each server. */
 final class Store {
     static final String THEME = "theme", LANGUAGE = "language", AUTO_SAVE = "autoSave", KEEP_ON = "keepOn", ADVANCED = "advanced", SHOW_PROMPT = "showPrompt", SHOW_REST = "showRest",
-            NOTIFY = "notify", NOTIFY_PICTURE = "notifyPicture", REMEMBER = "remember", KEEP_PICTURES = "keepPictures", LOCK = "lock", SAVE_BARE = "saveBare";
+            NOTIFY = "notify", NOTIFY_PICTURE = "notifyPicture", REMEMBER = "remember", KEEP_PICTURES = "keepPictures", LOCK = "lock", SAVE_BARE = "saveBare", ENGLISH_FIELDS = "englishFields";
     private static Store only;
 
     final SharedPreferences prefs;
@@ -66,7 +66,7 @@ final class Store {
 
     void forget(Server server) {
         servers.removeIf(one -> one.id.equals(server.id));
-        prefs.edit().remove("choice " + server.id).apply();
+        prefs.edit().remove("choice " + server.id).remove("open is fine " + server.id).apply();
         write();
     }
 
