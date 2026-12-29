@@ -223,7 +223,15 @@ final class ModelsPage extends Page {
             all.clear();
             filter();
         }
-        Work.run(() -> api.call("ListModels", "path", folder, "depth", 20, "subtype", type, "sortBy", sort), o -> {
+        String folder = this.folder, type = this.type;
+        Work.run(() -> {
+            JSONObject o = api.call("ListModels", "path", folder, "depth", 20, "subtype", type, "sortBy", sort);
+            if (type.equals("Stable-Diffusion")) {
+                Set<String> there = api.loaded();
+                for (JSONObject one : Json.objects(o.optJSONArray("files"))) if (there.contains(Fields.clean(Json.text(one, "name", "")))) Json.put(one, "loaded", true);
+            }
+            return o;
+        }, o -> {
             if (mine != turn) return;
             loading = false;
             inside = Json.texts(o, "folders");

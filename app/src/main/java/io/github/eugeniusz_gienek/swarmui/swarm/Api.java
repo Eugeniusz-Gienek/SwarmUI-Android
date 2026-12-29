@@ -13,7 +13,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -165,6 +167,24 @@ public final class Api {
     public boolean may(String permission) {
         // Very old servers don't tell, so let them decide themselves
         return permissions.isEmpty() || permissions.contains("*") || permissions.contains(permission);
+    }
+
+    /**
+     * The models that are in a graphics card's memory. SwarmUI marks them in its lists, but forgets that whenever it looks for new files. The
+     * backends still know it.
+     */
+    public Set<String> loaded() throws Trouble {
+        Set<String> names = new HashSet<>();
+        for (JSONObject one : Json.objects(call("ListLoadedModels").optJSONArray("models"))) names.add(Fields.clean(Json.text(one, "name", "")));
+        if (!names.isEmpty() || !may("view_backends_list")) return names;
+        JSONObject backends = call("ListBackends", "nonreal", false, "full_data", true);
+        for (Iterator<String> ids = backends.keys(); ids.hasNext(); ) {
+            JSONObject one = backends.optJSONObject(ids.next());
+            if (one == null || !Arrays.asList("running", "idle").contains(Json.text(one, "status", ""))) continue;
+            String name = Fields.clean(Json.text(one, "current_model", ""));
+            if (!name.isEmpty()) names.add(name);
+        }
+        return names;
     }
 
     /** What "Save Files" is set to in this user's settings: whether the server keeps new pictures at all. Null if it doesn't say. */

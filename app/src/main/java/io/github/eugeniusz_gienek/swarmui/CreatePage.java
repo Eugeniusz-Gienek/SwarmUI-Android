@@ -41,6 +41,10 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private FieldViews views;
     private TextView server;
     private View dot;
+    /** So long can a prompt get before one has to scroll in it, or tap to see it whole. */
+    private static final int LINES = 12;
+    private TextView more;
+    private boolean whole;
     private LinearLayout notes, content, promptCard, modelCard, loraCard, fieldsBox, bottom, attached;
     private ScrollView scroll;
     private Part promptPart, restPart;
@@ -77,6 +81,9 @@ final class CreatePage extends Page implements FieldViews.Changes {
         content.setPadding(dp(12), dp(2), dp(12), dp(16));
         scroll = new ScrollView(activity);
         scroll.addView(content);
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot) v.post(this::fitPrompt);
+        });
         notes = Ui.column(activity);
         LinearLayout stageBox = Ui.column(activity), under = page;
         stage = new StageView(activity);
@@ -304,7 +311,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
         prompt.setBackground(null);
         prompt.setTextSize(16.5f);
         prompt.setMinLines(3);
-        prompt.setMaxLines(12);
+        prompt.setMaxLines(LINES);
+        prompt.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(this::fillMore));
         prompt.setGravity(Gravity.TOP);
         Ui.typed(prompt, text -> {
             if (filling || swarm.fields == null) return;
@@ -314,6 +322,24 @@ final class CreatePage extends Page implements FieldViews.Changes {
             suggest(prompt);
         });
         promptCard.addView(prompt, Ui.wide());
+        more = Ui.text(activity, "", 14, R.color.accent_ink);
+        more.setMinHeight(dp(44));
+        more.setGravity(Gravity.CENTER_VERTICAL);
+        more.setPadding(dp(14), 0, dp(14), 0);
+        more.setBackground(Ui.tappable(activity, 0, 14));
+        Ui.role(more);
+        more.setOnClickListener(v -> {
+            whole = !whole;
+            fitPrompt();
+            // It gets a lot shorter, and what's below shouldn't be where the prompt was
+            if (!whole) scroll.post(() -> {
+                android.graphics.Rect at = new android.graphics.Rect();
+                scroll.offsetDescendantRectToMyCoords(promptCard, at);
+                scroll.scrollTo(0, Math.max(0, at.top - dp(52)));
+            });
+        });
+        Ui.show(more, false);
+        promptCard.addView(more, Ui.wide());
         attached = Ui.row(activity);
         attached.setPadding(dp(8), 0, dp(8), 0);
         promptCard.addView(Ui.strip(activity, attached));
@@ -374,6 +400,25 @@ final class CreatePage extends Page implements FieldViews.Changes {
         }));
         promptCard.addView(tools);
         filling = false;
+    }
+
+    /** All of the field has to fit above the keyboard, or one would have to scroll twice to see its end. */
+    private void fitPrompt() {
+        int room = (scroll.getHeight() - dp(72)) / Math.max(1, prompt.getLineHeight()), most = scroll.getHeight() == 0 ? LINES : Math.max(4, Math.min(LINES, room));
+        int lines = whole ? Integer.MAX_VALUE : most;
+        if (prompt.getMaxLines() != lines) {
+            prompt.setMaxLines(lines);
+            if (prompt.hasFocus()) prompt.post(() -> prompt.bringPointIntoView(Math.max(0, prompt.getSelectionStart())));
+        }
+        if (negative.getMaxLines() != Math.min(8, most)) negative.setMaxLines(Math.min(8, most));
+        prompt.post(this::fillMore);
+    }
+
+    private void fillMore() {
+        // This comes after every layout, so it mustn't cause another one for nothing
+        String says = text(whole ? R.string.prompt_less : R.string.prompt_all);
+        if (!says.contentEquals(more.getText())) more.setText(says);
+        Ui.show(more, prompt.getLineCount() > (whole ? LINES : prompt.getMaxLines()));
     }
 
     private boolean negativeCounts() {

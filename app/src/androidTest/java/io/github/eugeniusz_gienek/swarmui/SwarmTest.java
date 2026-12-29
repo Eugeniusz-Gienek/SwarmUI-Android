@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.util.Base64;
 import android.view.MotionEvent;
+import android.view.View;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -870,6 +871,81 @@ public class SwarmTest {
         }
     }
 
+    private static View typed(String name) {
+        for (View view : Phone.get(Phone::views)) if (view instanceof android.widget.EditText && name.contentEquals(String.valueOf(view.getContentDescription()))) return view;
+        throw new AssertionError(name);
+    }
+
+    /** A prompt that's longer than its field, on a page that scrolls as well. */
+    @Test
+    public void hc_longPrompt() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        String before = Phone.get(() -> swarm().choice.get(swarm().fields, "prompt"));
+        StringBuilder text = new StringBuilder();
+        for (int i = 1; i <= 40; i++) text.append(i == 1 ? "" : "\n").append(i).append(": hills, one behind the other");
+        try {
+            Phone.on(() -> {
+                activity.create().prompt(text.toString());
+                Ui.keyboard(activity.getWindow().getDecorView(), false);
+                View focus = activity.getWindow().getDecorView().findFocus();
+                if (focus != null) focus.clearFocus();
+            });
+            SystemClock.sleep(800);
+            android.widget.EditText prompt = (android.widget.EditText) typed(words(R.string.prompt));
+            Phone.scrollTo(words(R.string.prompt));
+            Phone.see(words(R.string.prompt_all));
+            int[] at = Phone.where(words(R.string.prompt));
+            int x = at[0] + at[2] / 2, low = at[1] + at[3] * 3 / 4, high = at[1] + at[3] / 4;
+            assertEquals(0, prompt.getScrollY());
+            // Up: the text moves and goes on for a while, the page doesn't
+            Phone.swipe(x, low, x, high);
+            SystemClock.sleep(700);
+            int moved = Phone.get(prompt::getScrollY);
+            assertTrue("moved by " + moved + " of " + (low - high), moved > (low - high) * 0.8);
+            assertEquals(at[1], Phone.where(words(R.string.prompt))[1]);
+            assertFalse("only looking at it isn't typing", Phone.get(prompt::hasFocus));
+            Phone.picture("06b-long-prompt");
+            for (int i = 0; i < 12 && Phone.get(() -> prompt.canScrollVertically(1)); i++) Phone.swipe(x, low, x, high);
+            assertFalse("the end", Phone.get(() -> prompt.canScrollVertically(1)));
+            // At the end it's the page's turn
+            assertEquals(at[1], Phone.where(words(R.string.prompt))[1]);
+            Phone.swipe(x, low, x, high);
+            int then = Phone.where(words(R.string.prompt))[1];
+            assertTrue(at[1] + " " + then, then < at[1]);
+            // Or all of it at once
+            Phone.tap(words(R.string.prompt_all));
+            SystemClock.sleep(800);
+            assertFalse(Phone.get(() -> prompt.canScrollVertically(1) || prompt.canScrollVertically(-1)));
+            assertTrue(Phone.get(() -> prompt.getLineCount() >= 40 && prompt.getHeight() >= 40 * prompt.getLineHeight()));
+            Phone.scrollTo(words(R.string.prompt_less));
+            Phone.picture("06c-whole-prompt");
+            Phone.comfortable(activity, "whole prompt");
+            Phone.tap(words(R.string.prompt_less));
+            SystemClock.sleep(800);
+            int back = Phone.where(words(R.string.prompt))[1];
+            assertTrue("the prompt is on the screen: " + back, back > 0 && back < activity.getResources().getDisplayMetrics().heightPixels / 2);
+            // With the keyboard all of the field is above it, and the cursor is where it's typed
+            Phone.on(() -> {
+                prompt.requestFocus();
+                prompt.setSelection(prompt.length());
+                Ui.keyboard(prompt, true);
+            });
+            SystemClock.sleep(2500);
+            Phone.picture("06d-typing-a-long-prompt");
+            int lines = Phone.get(prompt::getMaxLines);
+            android.util.Log.i("SwarmTest", "With the keyboard there are " + lines + " lines, " + Phone.get(prompt::getHeight) + " of " + Phone.get(() -> ((View) prompt.getParent().getParent().getParent().getParent()).getHeight()));
+            assertTrue(String.valueOf(lines), lines >= 4 && lines <= 12);
+        } finally {
+            Phone.on(() -> {
+                Ui.keyboard(activity.getWindow().getDecorView(), false);
+                activity.create().prompt(before);
+            });
+            SystemClock.sleep(800);
+        }
+    }
+
     /** On the server somebody renames a LoRA, so one is gone and there's a new one. The app has to find that out itself. */
     @Test
     public void hb_modelsComeAndGo() {
@@ -881,6 +957,7 @@ public class SwarmTest {
             swarm().choice.loras.clear();
             swarm().choice.loras.add(new io.github.eugeniusz_gienek.swarmui.swarm.Lora(old, 0.5, 0));
             swarm().tell(Swarm.CHOICE | Swarm.FIELDS);
+            Ui.keyboard(activity.getWindow().getDecorView(), false);
         });
         Phone.see("ink-lines");
         assertFalse(Phone.sees(words(R.string.gone_lora)));

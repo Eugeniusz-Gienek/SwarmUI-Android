@@ -2,5 +2,6 @@
 - SwarmUI's fields in your language, with the English name one tap away
 - Edit the details of models and LoRAs
 - New models and LoRAs on the server show up by themselves, and it says if a chosen one is gone
+- Long prompts scroll well, or show them whole
 - A small open lock if the connection isn't encrypted
 - Settings say truthfully whether the server keeps new pictures

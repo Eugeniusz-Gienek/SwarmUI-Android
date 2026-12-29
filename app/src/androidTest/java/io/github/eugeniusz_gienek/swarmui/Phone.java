@@ -90,7 +90,7 @@ final class Phone {
     }
 
     /** What's visible in the topmost window. */
-    private static List<View> views() throws Exception {
+    static List<View> views() throws Exception {
         List<View> windows = windows(), all = new ArrayList<>();
         for (int i = windows.size() - 1; i >= 0 && all.isEmpty(); i--) {
             // Toasts aren't something to work with

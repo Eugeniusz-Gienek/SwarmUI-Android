@@ -39,7 +39,11 @@ final class ModelPage extends Page {
     private void load() {
         Api api = swarm.api;
         if (api == null) return;
-        Work.run(() -> api.call("DescribeModel", "modelName", name, "subtype", type).optJSONObject("model"), o -> {
+        Work.run(() -> {
+            JSONObject o = api.call("DescribeModel", "modelName", name, "subtype", type).optJSONObject("model");
+            if (type.equals("Stable-Diffusion") && api.loaded().contains(Fields.clean(name))) Json.put(o, "loaded", true);
+            return o;
+        }, o -> {
             model = o;
             fill();
         }, e -> {

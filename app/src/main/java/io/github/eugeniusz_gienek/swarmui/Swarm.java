@@ -493,11 +493,10 @@ final class Swarm implements Generator.Listener {
     /** Nobody has chosen a model yet, so take the one that's loaded, or the only one there is. */
     private void firstModel() {
         Api now = api;
-        Work.run(() -> now.call("ListLoadedModels"), o -> {
+        Work.run(now::loaded, loaded -> {
             if (now != api) return;
-            List<JSONObject> loaded = Json.objects(o.optJSONArray("models"));
             java.util.Collection<String> all = fields.modelsOf("Stable-Diffusion");
-            if (!loaded.isEmpty()) chooseModel(Json.text(loaded.get(0), "name", ""));
+            if (!loaded.isEmpty()) chooseModel(loaded.iterator().next());
             else if (all.size() == 1) chooseModel(all.iterator().next());
             else if (!choice.get(fields, "model").isEmpty() && !all.isEmpty()) chooseModel("");
         }, e -> { });

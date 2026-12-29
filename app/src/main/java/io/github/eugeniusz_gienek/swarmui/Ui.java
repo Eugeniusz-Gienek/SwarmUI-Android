@@ -341,7 +341,7 @@ final class Ui {
     // ---- Typing ----
 
     static EditText input(Context c, CharSequence hint, CharSequence text, int type) {
-        EditText input = new EditText(c);
+        EditText input = (type & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0 ? new LongInput(c) : new EditText(c);
         input.setHint(hint);
         input.setText(text);
         input.setTextSize(15.5f);

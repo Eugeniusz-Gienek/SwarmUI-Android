@@ -307,6 +307,7 @@ public class RealServerTest {
         Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
         assertTrue(api.may("control_model_refresh"));
         java.nio.file.Path loras = Paths.get(folder, "SwarmUI", "Models", "Lora"), copy = loras.resolve("just-copied.safetensors");
+        api.call("SelectModel", Json.of("model", "demo/meadow-xl"), 60_000, null);
         Fields before = new Fields(api.call("ListT2IParams"));
         assertEquals(before.mark, new Fields(api.call("ListT2IParams")).mark);
         Files.copy(loras.resolve("watercolor.safetensors"), copy);
@@ -319,6 +320,9 @@ public class RealServerTest {
             Files.delete(copy);
         }
         Fields last = until(api, "just-copied", false);
+        // Looking makes SwarmUI forget what's loaded, in its lists. The app asks the backends then
+        System.out.println("SAYS loaded " + api.call("ListLoadedModels").getJSONArray("models").length() + " " + api.loaded());
+        assertTrue(api.loaded().toString(), api.loaded().contains("demo/meadow-xl"));
         assertFalse(new io.github.eugeniusz_gienek.swarmui.swarm.Changes(before, last).any());
     }
 

@@ -500,6 +500,8 @@
     <string name="nothing_new">Nic nowego</string>
     <string name="no_refresh_right">Twoje konto na tym serwerze nie może kazać mu szukać nowych modeli. Kto prowadzi serwer, może to zrobić w SwarmUI albo pozwolić na to w Server → Users.</string>
     <string name="is_new">nowe</string>
+    <string name="prompt_all">Pokaż cały prompt</string>
+    <string name="prompt_less">Pokaż mniej</string>
     <plurals name="altered">
         <item quantity="one">%1$d zmienione</item>
         <item quantity="few">%1$d zmienione</item>
