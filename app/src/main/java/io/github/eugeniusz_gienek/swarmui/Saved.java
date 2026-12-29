@@ -183,7 +183,11 @@ final class Saved {
     @SuppressWarnings("deprecation") // Only there up to Android 9
     private static Uri old(Context context, File file, String name, String mime, String place) throws IOException {
         File folder = new File(Environment.getExternalStoragePublicDirectory(place), FOLDER);
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Can't make " + folder);
+        // Right after somebody has allowed it, Android needs a moment until the storage is really there
+        for (int n = 0; !folder.isDirectory() && !folder.mkdirs(); n++) {
+            if (n == 20) throw new IOException("Can't make " + folder);
+            android.os.SystemClock.sleep(150);
+        }
         File to = new File(folder, name);
         int dot = name.lastIndexOf('.');
         for (int n = 2; to.exists(); n++) to = new File(folder, name.substring(0, dot) + " (" + n + ")" + name.substring(dot));

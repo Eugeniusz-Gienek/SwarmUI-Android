@@ -12,6 +12,15 @@ please tell [me](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/issues) and
 
 You need a SwarmUI that's running somewhere, on your computer or on a server. The app doesn't generate anything on the phone.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="160" alt="Generating, with a live preview">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="160" alt="The fields, the way SwarmUI describes them">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="160" alt="The gallery">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="160" alt="Sharing with or without the prompt">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="160" alt="A certificate from your own root CA, and what to do about it">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="160" alt="Privacy settings">
+</p>
+
 ## What it does
 
 - **All of SwarmUI's fields.** The app asks the server which ones it has, so a new parameter, or one from an extension, is there without

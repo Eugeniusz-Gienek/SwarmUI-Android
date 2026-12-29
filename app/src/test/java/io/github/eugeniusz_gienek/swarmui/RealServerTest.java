@@ -208,6 +208,21 @@ public class RealServerTest {
     }
 
     @Test
+    public void inAFolder() throws Exception {
+        assertEquals(Trouble.Kind.NOT_SWARM, trouble("https://localhost:8447", null, home));
+        Api api = Api.connect(Site.read("localhost:8447/swarm/").bases, new Site("", null, null, home), null);
+        assertEquals("https://localhost:8447/swarm", api.site.base);
+        Fields fields = new Fields(api.call("ListT2IParams"));
+        Ear ear = new Ear();
+        Generator generator = new Generator(api, ear);
+        generator.generate(choice(fields, "in a folder", "1").request(fields, Collections.singleton("comfyui")));
+        ear.end(60);
+        assertEquals(ear.troubles.toString(), 1, ear.done.size());
+        assertFalse(generator.blind);
+        assertTrue(Http.get(api.site, api.address(ear.done.get(0).src), null).body.length > 1000);
+    }
+
+    @Test
     public void accounts() throws Exception {
         assertEquals(Trouble.Kind.LOGIN, trouble("https://localhost:8446", null, home));
         Site site = new Site("https://localhost:8446", null, null, home);

@@ -177,6 +177,18 @@ final class Phone {
         TEST.waitForIdleSync();
     }
 
+    /** Says yes to Android's own question about a permission. */
+    static void allow() {
+        wait("Android's question", 15, () -> {
+            android.view.accessibility.AccessibilityNodeInfo root = TEST.getUiAutomation().getRootInActiveWindow();
+            if (root == null) return false;
+            for (android.view.accessibility.AccessibilityNodeInfo node : root.findAccessibilityNodeInfosByText("allow")) {
+                if (node.isClickable() && "allow".equalsIgnoreCase(String.valueOf(node.getText()))) return node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+            }
+            return false;
+        });
+    }
+
     static String shell(String command) {
         try (FileInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(TEST.getUiAutomation().executeShellCommand(command))) {
             StringBuilder out = new StringBuilder();

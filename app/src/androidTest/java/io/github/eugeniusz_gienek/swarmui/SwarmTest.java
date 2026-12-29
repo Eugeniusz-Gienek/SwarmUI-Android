@@ -477,11 +477,12 @@ public class SwarmTest {
     public void ha_savesAndShares() throws Exception {
         MainActivity activity = Phone.open();
         ready();
-        if (Build.VERSION.SDK_INT < 29) Phone.shell("pm grant " + Phone.CONTEXT.getPackageName() + " android.permission.WRITE_EXTERNAL_STORAGE");
         for (boolean bare : new boolean[]{false, true}) {
             Phone.on(() -> swarm().store.set(Store.SAVE_BARE, bare));
             Phone.tap(words(R.string.finished_picture));
             Phone.tap(words(R.string.save));
+            // Old Androids ask first
+            if (Build.VERSION.SDK_INT < 29 && !Saved.allowed(activity)) Phone.allow();
             String[] saved = new String[2];
             byte[][] content = new byte[1][];
             Phone.wait("the saved picture", 20, () -> {
@@ -538,6 +539,38 @@ public class SwarmTest {
             for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
             return out.toByteArray();
         }
+    }
+
+    /** The phone loses the network in the middle. SwarmUI goes on, and the app gets what was made in the meantime. */
+    @Test
+    public void hc_losesTheConnection() {
+        Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        int before = Phone.get(() -> swarm().items.size());
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "images", "2");
+            swarm().choice.set(swarm().fields, "steps", "40");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a beginning", 40, () -> Phone.get(() -> swarm().items.stream().anyMatch(item -> item.busy() && item.preview != null)));
+        try {
+            Phone.shell("svc wifi disable");
+            Phone.shell("svc data disable");
+            Phone.wait("that it's noticed", 60, () -> Phone.get(() -> swarm().recovering));
+            Phone.picture("33-lost");
+        } finally {
+            Phone.shell("svc wifi enable");
+            Phone.shell("svc data enable");
+        }
+        Phone.wait("both pictures", 90, () -> Phone.get(() -> !swarm().generating() && swarm().items.size() == before + 2 && swarm().items.stream().allMatch(Generator.Item::done)));
+        assertNull(Phone.get(() -> swarm().problem));
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "images", "1");
+            swarm().choice.set(swarm().fields, "steps", "8");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
     }
 
     /** Goes on when the app isn't on the screen, and says so, without giving away what it's about. */
