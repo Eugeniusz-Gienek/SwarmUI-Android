@@ -91,14 +91,14 @@ APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/SwarmUI-
 [Obtainium](https://github.com/ImranR98/Obtainium) can follow them for you:
 
 [<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.swarmui%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2FSwarmUI-Android%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22SwarmUI%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72">](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=REPO_FINGERPRINT)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72">](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=A0CC947EE80AA887867C409480AE14CA1112CC8BDE95E4F4982A19698A14DD3B)
 
 There's also an F-Droid repository with the same APKs, for F-Droid and the other apps that read F-Droid repos.
-[Open it on your phone](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=REPO_FINGERPRINT), or add it in the app under
+[Open it on your phone](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=A0CC947EE80AA887867C409480AE14CA1112CC8BDE95E4F4982A19698A14DD3B), or add it in the app under
 Settings → Repositories:
 
 ```
-https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=REPO_FINGERPRINT
+https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=A0CC947EE80AA887867C409480AE14CA1112CC8BDE95E4F4982A19698A14DD3B
 ```
 
 It gets a new version a few minutes after the release is out.
