@@ -11,7 +11,6 @@ import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -29,7 +28,7 @@ public class ChoiceTest {
     }
 
     @Before
-    public void make() {
+    public void make() throws Exception {
         JSONArray groups = new JSONArray(Arrays.asList(
                 Json.of("id", "core", "name", "Core", "priority", -50, "open", true),
                 Json.of("id", "init", "name", "Init", "priority", -5, "toggles", true),
@@ -65,12 +64,12 @@ public class ChoiceTest {
         can = new HashSet<>(Arrays.asList("comfyui", "refiners"));
     }
 
-    private JSONObject request() throws IOException {
+    private JSONObject request() throws Exception {
         return choice.request(fields, can);
     }
 
     @Test
-    public void order() {
+    public void order() throws Exception {
         assertNull(fields.sections.get(0).group);
         assertEquals("starred", fields.sections.get(1).group.id);
         assertEquals("core", fields.sections.get(2).group.id);
@@ -82,7 +81,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void defaultsAreSentButNotTheHiddenOnes() throws IOException {
+    public void defaultsAreSentButNotTheHiddenOnes() throws Exception {
         JSONObject o = request();
         assertEquals("7", o.getString("cfgscale"));
         assertEquals("-1", o.getString("seed"));
@@ -91,7 +90,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void groupsAndSwitches() throws IOException {
+    public void groupsAndSwitches() throws Exception {
         Param steps = fields.get("refinersteps");
         choice.set(steps, "12");
         assertFalse(request().has("refinersteps"));
@@ -105,7 +104,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void onlyWhatTheModelCanDo() throws IOException {
+    public void onlyWhatTheModelCanDo() throws Exception {
         Param flux = fields.get("fluxguidancescale");
         choice.touch(flux);
         assertFalse(request().has("fluxguidancescale"));
@@ -118,7 +117,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void sizes() throws IOException {
+    public void sizes() throws Exception {
         assertArrayEquals(new int[]{1024, 1024}, choice.size(fields));
         choice.set(fields, "aspectratio", "16:9");
         assertArrayEquals(new int[]{1344, 768}, choice.size(fields));
@@ -135,7 +134,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void whatIsShown() {
+    public void whatIsShown() throws Exception {
         assertTrue(choice.shown(fields, fields.get("cfgscale"), can, false, ""));
         assertFalse(choice.shown(fields, fields.get("prompt"), can, true, ""));
         assertFalse(choice.shown(fields, fields.get("width"), can, true, ""));
@@ -150,14 +149,14 @@ public class ChoiceTest {
     }
 
     @Test
-    public void editsFromTheBrowser() {
+    public void editsFromTheBrowser() throws Exception {
         assertEquals("6", fields.get("maskblur").def);
         assertEquals("starred", fields.get("maskblur").group.id);
         assertEquals("init", fields.get("maskblur").home.id);
     }
 
     @Test
-    public void lorasAndPresets() throws IOException {
+    public void lorasAndPresets() throws Exception {
         choice.loras.add(new Lora("ink", 0.75, 0));
         choice.presets.add("Mine");
         JSONObject o = request();
@@ -173,7 +172,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void reuse() throws IOException {
+    public void reuse() throws Exception {
         choice.set(fields, "model", "dusk");
         choice.set(fields, "cfgscale", "3");
         String text = "{\"sui_image_params\":{\"prompt\":\"a red cat\",\"model\":\"x/meadow.safetensors\",\"seed\":123456789012345678,\"width\":832,\"height\":1216,\"loras\":[\"ink\",\"styles/water\"],"
@@ -195,7 +194,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void ideasStayOutOfWhatIsKept() {
+    public void ideasStayOutOfWhatIsKept() throws Exception {
         choice.set(fields, "prompt", "my secret idea");
         choice.set(fields, "negativeprompt", "ugly secret");
         choice.set(fields, "personalnote", "secret note");
@@ -214,7 +213,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void numbers() {
+    public void numbers() throws Exception {
         Param cfg = fields.get("cfgscale"), seed = fields.get("seed"), images = fields.get("images");
         assertEquals("7.5", cfg.fit(" 7,5 "));
         assertEquals("100", cfg.fit("900"));
@@ -229,7 +228,7 @@ public class ChoiceTest {
     }
 
     @Test
-    public void reset() {
+    public void reset() throws Exception {
         choice.set(fields, "model", "dusk");
         choice.set(fields, "prompt", "p");
         choice.set(fields, "cfgscale", "3");

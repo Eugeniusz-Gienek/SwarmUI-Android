@@ -1,0 +1,400 @@
+package io.github.eugeniusz_gienek.swarmui;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.os.Build;
+import android.os.SystemClock;
+import android.util.Base64;
+
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import io.github.eugeniusz_gienek.swarmui.net.Trust;
+import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
+import io.github.eugeniusz_gienek.swarmui.swarm.Json;
+
+import org.junit.FixMethodOrder;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.MethodSorters;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+/** From the first start to the finished picture, with the SwarmUI that runs next to the emulator. Each test goes on where the one before has stopped. */
+@RunWith(AndroidJUnit4.class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+public class SwarmTest {
+    /** The computer that the emulator runs on. */
+    private static final String HOME = "10.0.2.2", IDEA = "a quiet valley in the evening, oil painting";
+
+    private static Swarm swarm() {
+        return Swarm.get(Phone.CONTEXT);
+    }
+
+    private static String words(int id) {
+        return Phone.CONTEXT.getString(id);
+    }
+
+    private static void ready() {
+        Phone.wait("the server", 40, () -> Phone.get(() -> swarm().state == Swarm.State.READY));
+    }
+
+    @Test
+    public void a_connects() {
+        MainActivity activity = Phone.open();
+        Phone.see("Where is your SwarmUI");
+        Phone.picture("01-hello");
+        Phone.comfortable(activity, "hello");
+        // Nobody there
+        Phone.type(words(R.string.address), "http://" + HOME + ":7999");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_refused));
+        // https with a root CA that the phone doesn't know
+        Phone.type(words(R.string.address), HOME + ":8443");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_unknown_ca), 30);
+        Phone.see("Home Root CA");
+        Phone.picture("02-unknown-ca");
+        Phone.comfortable(activity, "unknown ca");
+        // The file picker belongs to Android, so what it would bring comes in here
+        String ca = InstrumentationRegistry.getArguments().getString("ca");
+        assertNotNull(ca);
+        Phone.on(() -> ((ConnectPage) activity.current()).addCa(Trust.read(Base64.decode(ca, Base64.DEFAULT))));
+        Phone.see(words(R.string.t_password), 30);
+        Phone.picture("03-password");
+        Phone.type(words(R.string.user), "windy");
+        Phone.type(words(R.string.password), "wrong");
+        Phone.tap(words(R.string.get_in));
+        Phone.see(words(R.string.t_wrong_password), 30);
+        Phone.type(words(R.string.user), "windy");
+        Phone.type(words(R.string.password), "demo pass");
+        Phone.tap(words(R.string.get_in));
+        ready();
+        Phone.see("Core Parameters", 30);
+        Phone.picture("04-create");
+        Phone.comfortable(activity, "create");
+        assertEquals("https://" + HOME + ":8443", Phone.get(() -> swarm().server.base));
+        // Passwords aren't readable where they're kept
+        String kept = Phone.get(() -> swarm().store.prefs.getAll().toString());
+        assertFalse(kept.contains("demo pass"));
+    }
+
+    @Test
+    public void b_choosesAModel() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.tapBegins(words(R.string.model) + ":");
+        Phone.see("dusk-flux");
+        Phone.picture("05-choose-model");
+        Phone.comfortable(activity, "models");
+        Phone.tap("dusk-flux");
+        // Only this kind of model has it
+        Phone.see("dusk-flux");
+        Phone.wait("Flux's own field", 10, () -> Phone.get(() -> swarm().features.contains("flux-dev")));
+        Phone.tapBegins(words(R.string.model) + ":");
+        Phone.tap("meadow-xl");
+        Phone.wait("the model", 10, () -> Phone.get(() -> swarm().choice.get(swarm().fields, "model").equals("demo/meadow-xl")));
+        assertFalse(Phone.get(() -> swarm().features.contains("flux-dev")));
+    }
+
+    @Test
+    public void c_generates() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.type(words(R.string.prompt), IDEA);
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "25");
+            swarm().choice.set(swarm().fields, "images", "3");
+            swarm().choice.set(swarm().fields, "seed", "5");
+            swarm().choice.set(swarm().fields, "aspectratio", "4:3");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.see("1152×896");
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a preview", 40, () -> Phone.get(() -> swarm().items.stream().anyMatch(item -> item.preview != null && item.overall > 0.5)));
+        Phone.picture("06-generating");
+        Phone.wait("three pictures", 90, () -> Phone.get(() -> swarm().items.size() == 3 && swarm().items.stream().allMatch(Generator.Item::done)));
+        SystemClock.sleep(1200);
+        Phone.picture("07-generated");
+        assertNull(Phone.get(() -> swarm().problem));
+        Phone.wait("rest", 20, () -> Phone.get(() -> !swarm().generating()));
+        Phone.tap(words(R.string.finished_picture));
+        Phone.see(words(R.string.reuse_short));
+        SystemClock.sleep(1000);
+        Phone.picture("08-picture");
+        Phone.tap(words(R.string.details));
+        Phone.see("Meadow", 5);
+        Phone.picture("09-details");
+        Phone.back();
+        Phone.tap(words(R.string.more_short));
+        Phone.see(words(R.string.upscale));
+        Phone.picture("10-more");
+        Phone.back();
+        Phone.tap(words(R.string.share));
+        Phone.see(words(R.string.share_bare));
+        Phone.picture("11-share");
+        Phone.back();
+        Phone.tap(words(R.string.reuse_short));
+        Phone.see("Core Parameters");
+        assertEquals(IDEA, Phone.get(() -> swarm().choice.get(swarm().fields, "prompt")));
+        Phone.comfortable(activity, "after reuse");
+    }
+
+    @Test
+    public void d_stops() {
+        Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        int before = Phone.get(() -> swarm().items.size());
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "300");
+            swarm().choice.set(swarm().fields, "images", "2");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a beginning", 40, () -> Phone.get(() -> swarm().items.stream().anyMatch(item -> item.busy() && item.preview != null)));
+        Phone.tap(words(R.string.stop));
+        Phone.wait("the end", 40, () -> Phone.get(() -> !swarm().generating()));
+        assertEquals(before, (int) Phone.get(() -> swarm().items.size()));
+        assertNull(Phone.get(() -> swarm().problem));
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "8");
+            swarm().choice.set(swarm().fields, "images", "1");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+    }
+
+    @Test
+    public void e_fields() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.tap(words(R.string.advanced));
+        Phone.see("Advanced Sampling");
+        Phone.tapBegins("Sampling,");
+        Phone.tapBegins("Core Parameters,");
+        Phone.tapBegins("Core Parameters,");
+        Phone.tap("CFG Scale");
+        Phone.see("Classifier-Free Guidance");
+        Phone.picture("12-explained");
+        Phone.back();
+        Phone.tap(words(R.string.search));
+        Phone.type(words(R.string.search_fields), "sampler");
+        Phone.see("Sampler Sigma Min");
+        Phone.picture("13-search-fields");
+        Phone.comfortable(activity, "fields");
+        Phone.tap(words(R.string.close_search));
+        Phone.tap(words(R.string.advanced));
+    }
+
+    @Test
+    public void f_loras() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.tap("LoRA");
+        Phone.see("watercolor");
+        // The one for Flux doesn't fit
+        assertFalse(Phone.words(), Phone.sees("flux-grain"));
+        Phone.picture("14-loras");
+        Phone.tap("watercolor");
+        Phone.wait("the LoRA with its maker's weight", 10, () -> Phone.get(() -> swarm().choice.loras.size() == 1 && swarm().choice.loras.get(0).weight == 0.8));
+        SystemClock.sleep(300);
+        Phone.picture("15-with-lora");
+        Phone.comfortable(activity, "loras");
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a picture with it", 60, () -> Phone.get(() -> !swarm().generating() && swarm().items.get(0).done() && swarm().items.get(0).metadata.contains("watercolor")));
+        assertNull(Phone.get(() -> swarm().problem));
+    }
+
+    @Test
+    public void g_gallery() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.tap(words(R.string.tab_gallery));
+        Phone.wait("pictures", 20, () -> Phone.get(() -> activity.findViewById(android.R.id.content) != null) && Phone.sees("raw"));
+        SystemClock.sleep(2500);
+        Phone.picture("16-gallery");
+        Phone.comfortable(activity, "gallery");
+        Phone.tap(words(R.string.search));
+        Phone.type(words(R.string.search_gallery), "nothing is called like this");
+        Phone.see(words(R.string.nothing_found));
+        Phone.type(words(R.string.search_gallery), "quiet valley");
+        Phone.wait("found ones", 15, () -> !Phone.sees(words(R.string.nothing_found)));
+        Phone.tap(words(R.string.close_search));
+    }
+
+    @Test
+    public void h_modelsAndPresets() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.tap(words(R.string.tab_models));
+        Phone.tap("meadow-xl");
+        Phone.see("Steps 20 to 30", 20);
+        SystemClock.sleep(600);
+        Phone.picture("17-model");
+        Phone.back();
+        Phone.tap(words(R.string.type_wildcards));
+        Phone.tap("weather");
+        Phone.wait("the lines", 15, () -> Phone.sees("first snow"));
+        Phone.back();
+        Phone.tap(words(R.string.tab_create));
+        Phone.tap(words(R.string.presets));
+        Phone.see(words(R.string.no_presets).substring(0, 20));
+        Phone.on(() -> PresetsPage.save(activity));
+        Phone.type(words(R.string.name), "Quick " + Build.VERSION.SDK_INT);
+        Phone.picture("18-save-preset");
+        Phone.tap(words(R.string.save));
+        Phone.see("Quick " + Build.VERSION.SDK_INT, 20);
+        Phone.picture("19-presets");
+        Phone.comfortable(activity, "presets");
+        Phone.on(() -> {
+            for (org.json.JSONObject preset : swarm().presets) {
+                String title = Json.text(preset, "title");
+                Work.run(() -> swarm().api.call("DeletePreset", "preset", title), o -> swarm().refreshUser(), e -> { });
+            }
+        });
+    }
+
+    @Test
+    public void i_serverAndSettings() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.tap(words(R.string.tab_server));
+        Phone.see("Pretend ComfyUI", 20);
+        SystemClock.sleep(500);
+        Phone.picture("20-server");
+        Phone.comfortable(activity, "server");
+        Phone.tap(words(R.string.log));
+        Phone.see("requested", 20);
+        Phone.picture("21-log");
+        Phone.back();
+        Phone.tap(words(R.string.settings));
+        Phone.see(words(R.string.privacy));
+        Phone.picture("22-settings");
+        Phone.comfortable(activity, "settings");
+        Phone.tap(words(R.string.theme));
+        Phone.tap(words(R.string.theme_dark));
+        SystemClock.sleep(1500);
+        Phone.picture("23-dark");
+    }
+
+    @Test
+    public void j_mask() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        String src = Phone.get(() -> swarm().items.get(0).src);
+        String path = Phone.get(() -> swarm().api.path(src));
+        io.github.eugeniusz_gienek.swarmui.swarm.Media media = new io.github.eugeniusz_gienek.swarmui.swarm.Media(null, path, "image/png", "x.png", 1152, 896);
+        Phone.on(() -> activity.create().init(media));
+        Phone.tap(words(R.string.paint_mask));
+        Phone.see(words(R.string.brush));
+        SystemClock.sleep(1500);
+        int[] middle = Phone.get(() -> new int[]{activity.getWindow().getDecorView().getWidth() / 2, activity.getWindow().getDecorView().getHeight() / 2});
+        Phone.shell("input swipe " + (middle[0] - 200) + " " + middle[1] + " " + (middle[0] + 200) + " " + (middle[1] + 60) + " 400");
+        SystemClock.sleep(500);
+        Phone.picture("24-mask");
+        Phone.tap(words(R.string.done));
+        Phone.wait("the mask", 15, () -> Phone.get(() -> swarm().choice.media(swarm().fields.get("maskimage")) != null));
+        SystemClock.sleep(500);
+        Phone.picture("25-init-image");
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a picture from the picture", 60, () -> Phone.get(() -> !swarm().generating() && swarm().items.get(0).done() && swarm().items.get(0).metadata.contains("initimagecreativity")));
+        assertNull(Phone.get(() -> swarm().problem));
+    }
+
+    /** What was promised: nothing that somebody has thought up stays on the phone. */
+    @Test
+    public void k_keepsNothing() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        assertEquals(IDEA, Phone.get(() -> swarm().choice.get(swarm().fields, "prompt")));
+        Phone.on(() -> swarm().save());
+        assertFalse(Phone.get(() -> swarm().choice.write(swarm().fields, false).toString()).contains("quiet valley"));
+        assertFalse(Phone.get(() -> String.valueOf(swarm().store.choice(swarm().server.id))).contains("quiet valley"));
+        assertTrue(Phone.get(() -> String.valueOf(swarm().store.choice(swarm().server.id))).contains("meadow-xl"));
+        Phone.on(activity::finish);
+        Phone.wait("an empty cache", 15, () -> count(new File(Phone.CONTEXT.getCacheDir(), "pictures")) == 0 && count(new File(Phone.CONTEXT.getFilesDir(), "inputs")) == 0);
+        lookThrough(Phone.CONTEXT.getDataDir());
+        // And with the switch it does stay, but not readable
+        Phone.on(() -> {
+            swarm().store.set(Store.REMEMBER, true);
+            swarm().save();
+        });
+        assertTrue(Phone.get(() -> String.valueOf(swarm().store.choice(swarm().server.id))).contains("quiet valley"));
+        SystemClock.sleep(500);
+        lookThrough(Phone.CONTEXT.getDataDir());
+        Phone.on(() -> {
+            swarm().store.set(Store.REMEMBER, false);
+            swarm().save();
+        });
+    }
+
+    private static int count(File folder) {
+        String[] files = folder.list();
+        return files == null ? 0 : files.length;
+    }
+
+    private static void lookThrough(File folder) throws Exception {
+        File[] files = folder.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (file.isDirectory()) {
+                lookThrough(file);
+                continue;
+            }
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.ISO_8859_1);
+            assertFalse("The prompt is in " + file, text.contains("quiet valley"));
+        }
+    }
+
+    @Test
+    public void l_withoutWebsockets() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.on(() -> {
+            Server other = Store.fresh();
+            other.name = "No websockets";
+            other.base = "https://" + HOME + ":8444";
+            other.roots.addAll(swarm().server.roots);
+            swarm().store.keep(other);
+            swarm().connect(other);
+        });
+        ready();
+        Phone.see("Core Parameters", 20);
+        Phone.on(() -> {
+            swarm().chooseModel("demo/meadow-xl");
+            swarm().choice.set(swarm().fields, "steps", "4");
+        });
+        Phone.type(words(R.string.prompt), "blind");
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a picture without previews", 60, () -> Phone.get(() -> !swarm().generating() && !swarm().items.isEmpty() && swarm().items.get(0).done()));
+        Phone.see("proxy_set_header Upgrade");
+        Phone.picture("26-no-websockets");
+        Phone.comfortable(activity, "no websockets");
+        Phone.on(() -> swarm().forget(swarm().server));
+        ready();
+    }
+
+    @Test
+    public void m_languagesAndTurning() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        TestTurn.turn(true);
+        SystemClock.sleep(2500);
+        Phone.picture("27-turned");
+        TestTurn.turn(false);
+        SystemClock.sleep(1500);
+        assertNotNull(activity);
+    }
+}
