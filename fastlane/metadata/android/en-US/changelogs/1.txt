@@ -1,1 +1,8 @@
-The first version.
+The first version! A native app for your own SwarmUI server, not the web page in a frame.
+
+- All of SwarmUI's fields, live previews, LoRAs, init images, masks, presets
+- Gallery, models, and the server with its live log
+- Works behind a proxy, with a password and your own root CA
+- Prompts aren't kept on the phone, unless you want that
+
+Unofficial, it's not made by the SwarmUI project. For Android 8 and newer.
