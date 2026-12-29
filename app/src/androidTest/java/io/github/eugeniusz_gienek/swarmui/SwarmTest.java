@@ -667,6 +667,7 @@ public class SwarmTest {
     public void ln_withoutEncryption() {
         MainActivity activity = Phone.open();
         ready();
+        int servers = Phone.get(() -> swarm().store.servers().size());
         // The proxy's password
         Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
         Phone.type(words(R.string.address), HOME + ":8081");
@@ -706,7 +707,7 @@ public class SwarmTest {
         Phone.see(words(R.string.t_password), 30);
         // The app has the password, but going on without encryption didn't mean that it may be sent. Only now the server wants it
         Phone.see(Phone.CONTEXT.getString(R.string.open_secret, "http://" + HOME + ":8081"));
-        assertEquals(1, Phone.get(() -> swarm().store.servers().size()).intValue());
+        assertEquals("nothing kept yet", servers, Phone.get(() -> swarm().store.servers().size()).intValue());
         Phone.tap(words(R.string.open_send));
         Phone.see("Core Parameters", 30);
         assertEquals("http://" + HOME + ":8081", Phone.get(() -> swarm().server.base));
