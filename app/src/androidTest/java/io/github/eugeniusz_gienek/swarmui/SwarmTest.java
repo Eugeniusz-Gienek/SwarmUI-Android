@@ -868,7 +868,7 @@ public class SwarmTest {
 
     private static void save(boolean files) {
         try {
-            swarm().api.call("ChangeUserSettings", Json.of("settings", Json.of("SaveFiles", files)), 20_000, null);
+            swarm().api.call("ChangeUserSettings", Json.of("settings", Json.of("savefiles", files)), 20_000, null);
         } catch (io.github.eugeniusz_gienek.swarmui.net.Trouble e) {
             throw new AssertionError(e);
         }

@@ -169,7 +169,9 @@ public final class Api {
 
     /** What "Save Files" is set to in this user's settings: whether the server keeps new pictures at all. Null if it doesn't say. */
     public Boolean saves() throws Trouble {
-        JSONObject all = call("GetUserSettings").optJSONObject("settings"), one = all == null ? null : all.optJSONObject("SaveFiles");
+        JSONObject all = call("GetUserSettings").optJSONObject("settings");
+        // It's written "SaveFiles" in the settings' file and "savefiles" here
+        JSONObject one = all == null ? null : all.optJSONObject(all.has("savefiles") ? "savefiles" : "SaveFiles");
         return one == null || one.isNull("value") ? null : (Boolean) Json.flag(one, "value", true);
     }
 

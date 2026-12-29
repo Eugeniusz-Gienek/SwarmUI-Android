@@ -298,10 +298,10 @@ public class RealServerTest {
         Api api = Api.connect(Collections.singletonList("http://localhost:7801"), new Site("", null, null, nobody), null);
         assertEquals(true, api.saves());
         try {
-            api.call("ChangeUserSettings", Json.of("settings", Json.of("SaveFiles", false)), Http.READ, null);
+            api.call("ChangeUserSettings", Json.of("settings", Json.of("savefiles", false)), Http.READ, null);
             assertEquals(false, api.saves());
         } finally {
-            api.call("ChangeUserSettings", Json.of("settings", Json.of("SaveFiles", true)), Http.READ, null);
+            api.call("ChangeUserSettings", Json.of("settings", Json.of("savefiles", true)), Http.READ, null);
         }
         assertEquals(true, api.saves());
     }
