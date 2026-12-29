@@ -687,7 +687,7 @@ public class SwarmTest {
         Phone.tap(words(R.string.connect));
         Phone.see(words(R.string.t_login), 30);
         Phone.see(Phone.CONTEXT.getString(R.string.open_secret, "http://" + HOME + ":8082"));
-        Phone.type(words(R.string.account), "tester");
+        Phone.type(words(R.string.account), "Tester");
         Phone.type(words(R.string.password), "open sesame");
         Phone.tap(words(R.string.open_send));
         Phone.see("Core Parameters", 30);
@@ -709,6 +709,10 @@ public class SwarmTest {
         ready();
     }
 
+    /** A camera, a time, a place and how the picture lies, the way a phone writes it into a photo. The last one is the byte at 49. */
+    private static final String EXIF = "RXhpZgAATU0AKgAAAAgABQEPAAIAAAANAAAASgEQAAIAAAANAAAAWAESAAMAAAABAAYAAAEyAAIAAAAUAAAAZoglAAQAAAABAAAAegAAAABTZWNyZXQgTWFrZXIAAFNlY3JldCBQ"
+            + "aG9uZQAAMjAyNjoxMjoyOSAxNTo0NjowMAAABAABAAIAAAACTgAAAAACAAUAAAADAAAAsAADAAIAAAACRQAAAAAEAAUAAAADAAAAyAAAAAAAAAAyAAAAAQAAAAMAAAABAAAAKQAAAAEAAAATAAAAAQAAADgAAAABAAAAEgAAAAE=";
+
     /** What a phone writes into its photos and videos stays on the phone. */
     @Test
     public void ga_photosTellNothing() throws Exception {
@@ -717,20 +721,19 @@ public class SwarmTest {
         // Which way it lies, its size when it's upright, and if the top left corner is red then
         int[][] ways = {{0, 64, 1}, {1, 64, 1}, {2, 64, 0}, {3, 64, 0}, {4, 64, 1}, {5, 48, 1}, {6, 48, 1}, {7, 48, 0}, {8, 48, 0}};
         for (int[] way : ways) {
+            java.io.ByteArrayOutputStream plain = new java.io.ByteArrayOutputStream(), photo = new java.io.ByteArrayOutputStream();
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, plain);
+            byte[] exif = Base64.decode(EXIF, Base64.DEFAULT);
+            exif[49] = (byte) way[0];
+            photo.write(plain.toByteArray(), 0, 2);
+            photo.write(new byte[]{-1, -31, 0, (byte) (exif.length + 2)}, 0, 4);
+            photo.write(exif, 0, exif.length);
+            photo.write(plain.toByteArray(), 2, plain.size() - 2);
             File file = Inputs.fresh(Phone.CONTEXT, "in");
-            try (java.io.OutputStream out = Files.newOutputStream(file.toPath())) {
-                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, out);
-            }
+            Files.write(file.toPath(), photo.toByteArray());
             android.media.ExifInterface before = new android.media.ExifInterface(file.getPath());
-            before.setAttribute(android.media.ExifInterface.TAG_ORIENTATION, String.valueOf(way[0]));
-            before.setAttribute(android.media.ExifInterface.TAG_MODEL, "Secret Phone");
-            before.setAttribute(android.media.ExifInterface.TAG_DATETIME, "2026:12:29 15:46:00");
-            before.setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE, "50/1,3/1,41/1");
-            before.setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE_REF, "N");
-            before.setAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE, "19/1,56/1,18/1");
-            before.setAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE_REF, "E");
-            before.saveAttributes();
-            assertTrue(new String(Files.readAllBytes(file.toPath()), StandardCharsets.ISO_8859_1).contains("Secret Phone"));
+            assertEquals("Secret Phone", before.getAttribute(android.media.ExifInterface.TAG_MODEL));
+            assertTrue(before.getLatLong(new float[2]));
             Media media = Inputs.picture(Phone.CONTEXT, file, "photo.jpg");
             android.media.ExifInterface after = new android.media.ExifInterface(media.file.getPath());
             assertNull(after.getAttribute(android.media.ExifInterface.TAG_MODEL));
