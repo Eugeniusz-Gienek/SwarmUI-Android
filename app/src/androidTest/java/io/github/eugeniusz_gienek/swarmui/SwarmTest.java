@@ -797,17 +797,35 @@ public class SwarmTest {
         Phone.shell("settings put secure screensaver_components " + Phone.CONTEXT.getPackageName() + "/.Dream");
         Phone.shell("settings put secure screensaver_enabled 1");
         android.util.Log.i("SwarmTest", "The app sees that it's the screensaver: " + Dreams.chosen(Phone.CONTEXT));
-        Phone.shell("am start -n com.android.systemui/.Somnambulator");
-        SystemClock.sleep(6000);
-        Phone.picture("34b-screensaver");
-        String dreams = Phone.shell("dumpsys dreams");
-        android.util.Log.i("SwarmTest", "Dreaming: " + dreams.contains("swarmui"));
-        SystemClock.sleep(4000);
-        Phone.picture("34c-screensaver-later");
-        Phone.shell("input keyevent KEYCODE_WAKEUP");
+        // The way it happens on the bedside table: it's charging, and nobody touches it until the screen would go off
+        String stay = Phone.shell("settings get global stay_on_while_plugged_in").trim(), off = Phone.shell("settings get system screen_off_timeout").trim();
+        Phone.shell("settings put secure screensaver_activate_on_sleep 1");
+        Phone.shell("settings put global animator_duration_scale 1");
+        Phone.shell("settings put global stay_on_while_plugged_in 0");
+        Phone.shell("settings put system screen_off_timeout 5000");
+        String dreams = "";
+        try {
+            for (int i = 0; i < 40 && !dreams.contains("swarmui"); i++) {
+                SystemClock.sleep(1500);
+                dreams = Phone.shell("dumpsys dreams");
+            }
+            SystemClock.sleep(4000);
+            Phone.picture("34b-screensaver");
+            android.graphics.Bitmap one = Phone.TEST.getUiAutomation().takeScreenshot();
+            SystemClock.sleep(6000);
+            Phone.picture("34c-screensaver-later");
+            android.graphics.Bitmap two = Phone.TEST.getUiAutomation().takeScreenshot();
+            android.util.Log.i("SwarmTest", "Dreaming: " + dreams.contains("swarmui") + ", moving: " + !one.sameAs(two));
+            if (dreams.contains("swarmui")) assertFalse("it stands still", one.sameAs(two));
+        } finally {
+            Phone.shell("settings put global animator_duration_scale 0");
+            Phone.shell("settings put global stay_on_while_plugged_in " + stay);
+            Phone.shell("settings put system screen_off_timeout " + off);
+            Phone.shell("input keyevent KEYCODE_WAKEUP");
+        }
         Phone.shell("input keyevent KEYCODE_BACK");
         SystemClock.sleep(1500);
-        assertTrue(dreams, dreams.contains("swarmui"));
+        assertTrue(dreams + Phone.shell("dumpsys power"), dreams.contains("swarmui"));
         MainActivity again = Phone.open();
         ready();
         Phone.on(() -> again.open(new SettingsPage(again)));
