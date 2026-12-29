@@ -68,7 +68,7 @@ location / {
 - The keyboard is asked not to learn from what you write (it's up to the keyboard if it listens), and the autofill service doesn't get to see it
 - The notification doesn't show the picture or the prompt, unless you want the picture there
 - Sharing a picture offers "only the picture" first. SwarmUI writes the prompt and all settings into its files, videos included, so whoever gets
-  the full file gets the prompt. Saving to the phone can leave it out, too. If it can't be taken out of a file (Ogg sounds for now), the app says so
+  the full file gets the prompt. Saving to the phone can leave it out, too. If it can't be taken out of a file (Ogg sounds), the app says so
   instead of pretending
 - App lock with the phone's fingerprint or PIN, if you want one. It also hides the app in the app switcher
 - Nothing goes into Android's cloud backup

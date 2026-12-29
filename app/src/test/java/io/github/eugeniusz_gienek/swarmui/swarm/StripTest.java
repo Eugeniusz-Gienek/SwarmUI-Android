@@ -53,7 +53,9 @@ public class StripTest {
     /** With a size of eight bytes. */
     private static byte[] element(int id, Object... inside) {
         byte[] all = join(inside);
-        return join(id > 0xffff ? big(id) : id > 0xff ? new byte[]{(byte) (id >> 8), (byte) id} : new byte[]{(byte) id}, new byte[]{1, 0, 0, 0}, big(all.length), all);
+        byte[] name = big(id);
+        int start = id > 0xffffff ? 0 : id > 0xffff ? 1 : id > 0xff ? 2 : 3;
+        return join(java.util.Arrays.copyOfRange(name, start, 4), new byte[]{1, 0, 0, 0}, big(all.length), all);
     }
 
     private byte[] clean(byte[] before) throws IOException {
