@@ -112,6 +112,17 @@ public class RealServerTest {
         assertEquals(Trouble.Kind.LOGIN, trouble.kind);
         assertEquals("http://localhost:8082", trouble.base);
         assertEquals("POST /API/GetNewSession [-] [-]", heard().trim());
+        // Fine without encryption, but nobody has said that the password may go, too
+        try {
+            Api.connect(Collections.singletonList("http://localhost:8081"), site, true, null);
+            fail();
+        } catch (Trouble e) {
+            assertEquals(Trouble.Kind.PASSWORD, e.kind);
+            assertEquals("http://localhost:8081", e.open);
+        }
+        assertEquals("POST /API/GetNewSession [-] [-]", heard().trim());
+        Api open = Api.connect(Collections.singletonList("http://localhost:7801"), site, true, null);
+        assertTrue(open.site.authorization == null && open.site.token == null);
         // Now it's meant
         Api api = Api.connect(Site.read("http://localhost:8081").bases, site.as(null), null);
         assertEquals("http://localhost:8081", api.site.base);

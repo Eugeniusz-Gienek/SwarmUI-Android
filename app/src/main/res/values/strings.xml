@@ -281,6 +281,7 @@
     <string name="share_full">With everything inside</string>
     <string name="share_full_words">Whoever gets it can see the prompt and use the settings</string>
     <string name="only_pictures">That works with pictures only</string>
+    <string name="only_pictures_words">A video or a sound can be chosen on the Create page, in the field that it’s for, if your SwarmUI has one.</string>
     <string name="upscale">Twice as large</string>
     <string name="upscale_words">Makes it anew from this one, with double the size</string>
     <string name="refine">Refine</string>

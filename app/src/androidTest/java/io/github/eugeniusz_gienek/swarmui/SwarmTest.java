@@ -695,7 +695,7 @@ public class SwarmTest {
         Phone.on(() -> swarm().forget(swarm().server));
         // A server that sends everybody from https back to http
         Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
-        Phone.type(words(R.string.address), "https://" + HOME + ":8448");
+        Phone.type(words(R.string.address), "https://windy:demo%20pass@" + HOME + ":8448");
         Phone.tap(words(R.string.connect));
         Phone.see(words(R.string.t_unknown_ca), 30);
         Phone.on(() -> ((ConnectPage) activity.current()).addCa(Trust.read(ca())));
@@ -704,8 +704,13 @@ public class SwarmTest {
         Phone.comfortable(activity, "back to http");
         Phone.tap(words(R.string.open_use));
         Phone.see(words(R.string.t_password), 30);
-        // That was the question already
-        assertFalse(Phone.sees(words(R.string.open_send)));
+        // The app has the password, but going on without encryption didn't mean that it may be sent. Only now the server wants it
+        Phone.see(Phone.CONTEXT.getString(R.string.open_secret, "http://" + HOME + ":8081"));
+        assertEquals(1, Phone.get(() -> swarm().store.servers().size()).intValue());
+        Phone.tap(words(R.string.open_send));
+        Phone.see("Core Parameters", 30);
+        assertEquals("http://" + HOME + ":8081", Phone.get(() -> swarm().server.base));
+        Phone.on(() -> swarm().forget(swarm().server));
         ready();
     }
 
@@ -786,6 +791,38 @@ public class SwarmTest {
         Inputs.tidy(Phone.CONTEXT, java.util.Collections.emptyList(), true);
         assertFalse(media.file.exists());
         assertTrue(shared.delete() && song.delete());
+    }
+
+    /** Other apps don't always say what they send, and now and then it isn't a picture. */
+    @Test
+    public void gb_sharedFromOtherApps() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        // It only claims to be a video
+        File picture = new File(Phone.CONTEXT.getCacheDir(), "picture.mp4"), film = new File(Phone.CONTEXT.getCacheDir(), "film.mp4"), song = new File(Phone.CONTEXT.getCacheDir(), "song.ogg");
+        try (java.io.OutputStream out = Files.newOutputStream(picture.toPath())) {
+            android.graphics.Bitmap.createBitmap(64, 48, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+        }
+        Files.write(film.toPath(), "\0\0\0\u000cftypisom\0\0\0\u000emdatFrames".getBytes(StandardCharsets.ISO_8859_1));
+        Files.write(song.toPath(), "OggS and so on".getBytes(StandardCharsets.ISO_8859_1));
+        send(activity, picture);
+        Phone.see(words(R.string.what_with_picture));
+        Phone.tap(words(R.string.close));
+        for (File file : new File[]{film, song}) {
+            send(activity, file);
+            Phone.see(words(R.string.only_pictures));
+            Phone.see(words(R.string.only_pictures_words));
+            Phone.picture("29b-only-pictures");
+            Phone.tap(words(R.string.close));
+        }
+        assertTrue(picture.delete() && film.delete() && song.delete());
+    }
+
+    private static void send(MainActivity activity, File file) {
+        SystemClock.sleep(500);
+        Phone.on(() -> InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, new android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/*")
+                .putExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri.fromFile(file))));
     }
 
     @Test

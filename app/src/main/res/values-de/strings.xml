@@ -279,6 +279,7 @@
     <string name="share_full">Mit allem, was drin ist</string>
     <string name="share_full_words">Wer es bekommt, kann den Prompt sehen und die Einstellungen verwenden</string>
     <string name="only_pictures">Das geht nur mit Bildern</string>
+    <string name="only_pictures_words">Ein Video oder einen Ton kannst du auf der Seite „Erstellen“ in dem Feld auswählen, für das es gedacht ist, falls dein SwarmUI eins hat.</string>
     <string name="upscale">Doppelt so groß</string>
     <string name="upscale_words">Macht es aus diesem neu, mit doppelter Größe</string>
     <string name="refine">Verfeinern</string>

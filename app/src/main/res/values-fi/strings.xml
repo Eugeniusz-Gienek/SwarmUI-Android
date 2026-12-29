@@ -279,6 +279,7 @@
     <string name="share_full">Kaikkine sisältöineen</string>
     <string name="share_full_words">Sen saaja näkee promptin ja voi käyttää asetuksia</string>
     <string name="only_pictures">Se toimii vain kuvilla</string>
+    <string name="only_pictures_words">Videon tai äänen voi valita Luo-sivulla siihen tarkoitetussa kentässä, jos SwarmUI:ssasi on sellainen.</string>
     <string name="upscale">Kaksi kertaa isompi</string>
     <string name="upscale_words">Tekee sen tästä uudelleen kaksinkertaisessa koossa</string>
     <string name="refine">Viimeistele</string>

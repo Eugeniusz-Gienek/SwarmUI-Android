@@ -378,7 +378,10 @@ public class MainActivity extends Activity implements Swarm.Watcher {
                 // First, as nothing of that is left in the copy that goes to the server
                 String metadata = Inputs.metadata(this, uri);
                 return new Object[]{Inputs.take(this, uri), metadata};
-            }, got -> received((Media) got[0], (String) got[1]), e -> Ui.say(this, R.string.cant_read_file));
+            }, got -> received((Media) got[0], (String) got[1]), e -> {
+                if (e.getCause() instanceof Inputs.Telling) received(((Inputs.Telling) e.getCause()).media, null);
+                else Ui.say(this, R.string.cant_read_file);
+            });
         } else if (text != null && !text.trim().isEmpty()) {
             go(CREATE);
             create().prompt(text.trim());
@@ -386,6 +389,12 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     }
 
     private void received(Media media, String metadata) {
+        if (media.width == 0) {
+            // The app offers itself for pictures only, but nobody has to keep to that
+            Work.quietly(() -> media.file.delete());
+            new Sheet(this).title(getString(R.string.only_pictures)).words(getString(R.string.only_pictures_words)).show();
+            return;
+        }
         Sheet sheet = new Sheet(this).title(getString(R.string.what_with_picture));
         sheet.item(R.drawable.ic_image, R.string.use_as_init, () -> create().init(media));
         sheet.item(R.drawable.ic_attach, R.string.use_in_prompt, () -> create().attach(media));

@@ -279,6 +279,7 @@
     <string name="share_full">Con todo lo que lleva dentro</string>
     <string name="share_full_words">Quien la reciba podrá ver el prompt y usar los ajustes</string>
     <string name="only_pictures">Eso solo funciona con imágenes</string>
+    <string name="only_pictures_words">Un vídeo o un sonido se elige en la página Crear, en el campo que le corresponde, si tu SwarmUI tiene uno.</string>
     <string name="upscale">El doble de grande</string>
     <string name="upscale_words">La hace de nuevo a partir de esta, con el doble de tamaño</string>
     <string name="refine">Refinar</string>

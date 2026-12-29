@@ -39,12 +39,16 @@ public final class Api {
      * @throws Trouble the one that says most, if there were several
      */
     public static Api connect(List<String> bases, Site site, Http.Call call) throws Trouble {
-        // More than one means that nobody has typed http:// or https://. Then a password isn't sent without encryption, but asked about
-        boolean guessed = bases.size() > 1;
+        // More than one means that nobody has typed http:// or https://
+        return connect(bases, site, bases.size() > 1, call);
+    }
+
+    /** @param quiet a password isn't sent without encryption. If the server wants one, {@link Trouble#open} says where */
+    public static Api connect(List<String> bases, Site site, boolean quiet, Http.Call call) throws Trouble {
         Trouble best = null, certificate = null;
         for (String base : bases) {
             Site to = site.at(base);
-            boolean open = guessed && !to.secure();
+            boolean open = quiet && !to.secure();
             String there;
             try {
                 Api api = connect(open ? to.bare() : to, site, call, 0);

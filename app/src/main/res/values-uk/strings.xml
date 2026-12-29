@@ -279,6 +279,7 @@
     <string name="share_full">З усім, що всередині</string>
     <string name="share_full_words">Хто його отримає, побачить промпт і зможе взяти налаштування</string>
     <string name="only_pictures">Це працює лише із зображеннями</string>
+    <string name="only_pictures_words">Відео чи звук можна вибрати на сторінці «Створити», у відповідному полі, якщо воно є у твоєму SwarmUI.</string>
     <string name="upscale">Удвічі більше</string>
     <string name="upscale_words">Створює його заново з цього, з подвійним розміром</string>
     <string name="refine">Допрацювати</string>

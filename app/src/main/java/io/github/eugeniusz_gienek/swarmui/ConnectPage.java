@@ -31,6 +31,8 @@ final class ConnectPage extends Page {
     private Trouble trouble;
     /** What was in the address field when the trouble came up. */
     private String tried = "";
+    /** An address without encryption that's fine for somebody, but there was no talk of a password yet. */
+    private String quiet = "";
     private boolean more;
     private Http.Call call;
     private int turn;
@@ -349,7 +351,11 @@ final class ConnectPage extends Page {
     }
 
     private void agreed() {
-        if (trouble != null && trouble.open != null && address.getText().toString().equals(tried)) address.setText(trouble.open);
+        if (trouble != null && trouble.open != null && address.getText().toString().equals(tried)) {
+            // Only where the server has asked for a password was that the question
+            quiet = trouble.kind == Trouble.Kind.PASSWORD || trouble.kind == Trouble.Kind.LOGIN ? "" : trouble.open;
+            address.setText(trouble.open);
+        }
     }
 
     private void onGo(EditText input) {
@@ -427,8 +433,9 @@ final class ConnectPage extends Page {
         // The address isn't known for sure yet, so the first guess stands in
         draft.base = typed.bases.get(0);
         Site site = draft.site();
+        boolean unsaid = typed.bases.size() > 1 || address.getText().toString().equals(quiet);
         Work.run(() -> {
-            Api api = Api.connect(typed.bases, site, now);
+            Api api = Api.connect(typed.bases, site, unsaid, now);
             JSONObject list = api.call("ListT2IParams"), me = api.call("GetMyUserData"), status = api.call("GetCurrentStatus");
             return new Object[]{api, new Fields(list), me, status};
         }, all -> {
@@ -436,7 +443,7 @@ final class ConnectPage extends Page {
             busy(false);
             Api api = (Api) all[0];
             draft.base = api.site.base;
-            boolean open = typed.bases.size() > 1 && !api.site.secure();
+            boolean open = unsaid && !api.site.secure();
             if (open) {
                 // It let the app in without any of this, and from now on it would be sent along without encryption
                 draft.lock = Server.OPEN;

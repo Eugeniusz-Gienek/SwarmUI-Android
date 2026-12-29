@@ -107,7 +107,11 @@ final class Inputs {
         String name = nameOf(resolver, uri), type = resolver.getType(uri);
         if (type == null) type = Saved.mime(name);
         File file = copy(context, uri);
-        if (type.startsWith("image/")) return picture(context, file, name);
+        // Some apps don't say that it's a picture, so it's worth a look
+        BitmapFactory.Options look = new BitmapFactory.Options();
+        look.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(file.getPath(), look);
+        if (type.startsWith("image/") || look.outWidth > 0) return picture(context, file, name);
         File bare = fresh(context, "bare");
         try {
             if (!Strip.knows(file)) throw new IOException("Another kind of file");

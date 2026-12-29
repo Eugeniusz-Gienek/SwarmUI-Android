@@ -87,6 +87,22 @@ public class ApiTest {
         assertEquals("http://" + place, api.site.base);
     }
 
+    /** To go on without encryption is one thing, to send a password there another one. */
+    @Test
+    public void waitsUntilTheServerAsks() throws Trouble {
+        List<String> one = Collections.singletonList("http://" + place);
+        try {
+            Api.connect(one, SECRETS, true, null);
+            fail("No trouble");
+        } catch (Trouble e) {
+            assertEquals(Trouble.Kind.PASSWORD, e.kind);
+            assertEquals("http://" + place, e.open);
+        }
+        answer = "200 OK|{\"session_id\": \"one\"}";
+        assertNull(Api.connect(one, SECRETS, true, null).site.authorization);
+        assertFalse(heard.toString(), heard.indexOf("Authorization") >= 0 || heard.indexOf("swarm_token") >= 0);
+    }
+
     @Test
     public void whatIsntNeededIsntSent() throws Trouble {
         answer = "200 OK|{\"session_id\": \"one\"}";
