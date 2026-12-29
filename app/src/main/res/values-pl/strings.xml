@@ -139,6 +139,8 @@
     <string name="t_login">SwarmUI wymaga zalogowania</string>
     <string name="a_login">To SwarmUI ma konta użytkowników. To inne logowanie niż to, o które mogło pytać proxy.</string>
     <string name="t_wrong_login">SwarmUI nie zna tej nazwy albo hasła</string>
+    <string name="t_too_often">Za dużo prób</string>
+    <string name="a_too_often">SwarmUI pozwala tylko na kilka na minutę. Odczekaj chwilę i spróbuj ponownie.</string>
     <string name="t_forbidden">Serwer na to nie pozwala</string>
     <string name="a_forbidden">Jeśli komunikat pochodzi od SwarmUI, Twoje konto nie ma tego uprawnienia. Jeśli od proxy, jest tam reguła, kto może wejść.</string>
     <string name="t_not_swarm">Coś tu jest, ale to nie SwarmUI</string>

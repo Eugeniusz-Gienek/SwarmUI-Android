@@ -65,7 +65,17 @@ for try in $(seq 1 90); do
     session=$(curl -s -m 5 -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:7801/API/GetNewSession | sed -n 's/.*"session_id":"\([^"]*\)".*/\1/p') || true
     [ -n "$session" ] || continue
     status=$(curl -s -m 5 -H 'Content-Type: application/json' -d "{\"session_id\":\"$session\"}" http://127.0.0.1:7801/API/GetCurrentStatus) || true
-    case "$status" in *'"status":"running"'*) echo "SwarmUI is ready after $try s"; exit 0 ;; esac
+    case "$status" in *'"status":"running"'*) ready=yes; break ;; esac
 done
-echo "SwarmUI doesn't start"; tail -n 60 swarm.log; tail -n 20 comfy.log
-exit 1
+[ -n "${ready:-}" ] || { echo "SwarmUI doesn't start"; tail -n 60 swarm.log; tail -n 20 comfy.log; exit 1; }
+
+# Accounts: who comes through port 8446 has to log in as Tester. Everybody else counts as somebody at the computer itself
+hash() { printf 'swarmclientpw:%s:%s' "$1" "$2" | sha256sum | cut -d' ' -f1; }
+ask() {
+    answer=$(curl -s -m 10 -H 'Content-Type: application/json' -d "{\"session_id\":\"$session\",$2}" "http://127.0.0.1:7801/API/$1")
+    case "$answer" in *'"success":true'*) ;; *) case "$answer" in *"already exists"*) ;; *) echo "$1: $answer"; exit 1 ;; esac ;; esac
+}
+ask AdminSetUserPassword "\"name\":\"local\",\"password\":\"$(hash local 'only for tests')\""
+ask AdminAddUser "\"name\":\"Tester\",\"password\":\"$(hash Tester 'open sesame')\",\"role\":\"user\""
+ask ChangeServerSettings '"settings":{"UserAuthorization.AuthorizationRequired":true}'
+echo "SwarmUI is ready after $try s"

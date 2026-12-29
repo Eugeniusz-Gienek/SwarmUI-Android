@@ -11,6 +11,8 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -247,7 +249,18 @@ public final class Api {
 
     /** Logs in to a SwarmUI with accounts. Gives back the token that stands for the login from then on. */
     public static String login(Site site, String user, String password) throws Trouble {
-        byte[] input = Json.of("username", user, "password", password).toString().getBytes(StandardCharsets.UTF_8);
+        String small = user.toLowerCase(Locale.ROOT);
+        try {
+            return enter(site, user, password);
+        } catch (Trouble e) {
+            // SwarmUI itself doesn't care about capital letters in the name, but what it's sent of the password depends on them
+            if (!"invalid_login".equals(e.id) || small.equals(user)) throw e;
+            return enter(site, small, password);
+        }
+    }
+
+    private static String enter(Site site, String user, String password) throws Trouble {
+        byte[] input = Json.of("username", user, "password", hashed(user, password)).toString().getBytes(StandardCharsets.UTF_8);
         Http.Answer answer = Http.post(site, "/API/Login", input, Http.READ, null);
         JSONObject o = answer.body.length > 0 && answer.body[0] == '{' ? Json.read(answer.text()) : null;
         if (o == null) {
@@ -264,6 +277,18 @@ public final class Api {
             }
         }
         throw new Trouble(Trouble.Kind.LOGIN, "No token");
+    }
+
+    /** SwarmUI's own page doesn't send the password itself either, only this, so the server's owner never sees what somebody types. */
+    static String hashed(String user, String password) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(("swarmclientpw:" + user + ":" + password).getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hash) hex.append(Character.forDigit(b >> 4 & 15, 16)).append(Character.forDigit(b & 15, 16));
+            return hex.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     // ---- Addresses of files ----

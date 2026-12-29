@@ -139,6 +139,8 @@
     <string name="t_login">SwarmUI просить увійти</string>
     <string name="a_login">У цього SwarmUI є облікові записи. Це інший вхід, ніж той, про який могло питати проксі.</string>
     <string name="t_wrong_login">SwarmUI не знає такого імені або пароля</string>
+    <string name="t_too_often">Забагато спроб</string>
+    <string name="a_too_often">SwarmUI дозволяє лише кілька на хвилину. Зачекай трохи й спробуй ще раз.</string>
     <string name="t_forbidden">Сервер цього не дозволяє</string>
     <string name="a_forbidden">Якщо повідомлення від SwarmUI, твоєму обліковому запису бракує дозволу. Якщо від проксі, там є правило, кому можна входити.</string>
     <string name="t_not_swarm">Тут щось є, але це не SwarmUI</string>

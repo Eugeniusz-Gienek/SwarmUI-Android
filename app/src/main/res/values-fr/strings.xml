@@ -139,6 +139,8 @@
     <string name="t_login">SwarmUI demande de se connecter</string>
     <string name="a_login">Ce SwarmUI a des comptes d’utilisateurs. C’est une autre connexion que celle qu’un proxy a peut-être demandée.</string>
     <string name="t_wrong_login">SwarmUI ne connaît pas ce nom ou ce mot de passe</string>
+    <string name="t_too_often">Trop d’essais</string>
+    <string name="a_too_often">SwarmUI n’en permet que quelques-uns par minute. Attends un moment, puis réessaie.</string>
     <string name="t_forbidden">Le serveur ne le permet pas</string>
     <string name="a_forbidden">Si le message vient de SwarmUI, il manque l’autorisation à ton compte. S’il vient d’un proxy, une règle y dit qui peut entrer.</string>
     <string name="t_not_swarm">Il y a quelque chose ici, mais ce n’est pas SwarmUI</string>

@@ -139,6 +139,8 @@
     <string name="t_login">O SwarmUI pede para iniciar sessão</string>
     <string name="a_login">Este SwarmUI tem contas de utilizador. É um início de sessão diferente daquele que um proxy possa ter pedido.</string>
     <string name="t_wrong_login">O SwarmUI não conhece este nome ou esta palavra-passe</string>
+    <string name="t_too_often">Demasiadas tentativas</string>
+    <string name="a_too_often">O SwarmUI só permite algumas por minuto. Espera um momento e tenta de novo.</string>
     <string name="t_forbidden">O servidor não permite isto</string>
     <string name="a_forbidden">Se a mensagem vem do SwarmUI, falta a permissão à tua conta. Se vem de um proxy, há lá uma regra sobre quem pode entrar.</string>
     <string name="t_not_swarm">Há aqui alguma coisa, mas não é o SwarmUI</string>

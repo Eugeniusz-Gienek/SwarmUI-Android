@@ -139,6 +139,8 @@
     <string name="t_login">SwarmUI pyytää kirjautumaan</string>
     <string name="a_login">Tässä SwarmUI:ssa on käyttäjätilejä. Se on eri kirjautuminen kuin se, jota välityspalvelin on ehkä pyytänyt.</string>
     <string name="t_wrong_login">SwarmUI ei tunne tätä nimeä tai salasanaa</string>
+    <string name="t_too_often">Liian monta yritystä</string>
+    <string name="a_too_often">SwarmUI sallii vain muutaman minuutissa. Odota hetki ja yritä sitten uudelleen.</string>
     <string name="t_forbidden">Palvelin ei salli tätä</string>
     <string name="a_forbidden">Jos viesti tulee SwarmUI:lta, tililtäsi puuttuu oikeus. Jos se tulee välityspalvelimelta, siellä on sääntö siitä, kuka pääsee sisään.</string>
     <string name="t_not_swarm">Täällä on jotain, mutta se ei ole SwarmUI</string>

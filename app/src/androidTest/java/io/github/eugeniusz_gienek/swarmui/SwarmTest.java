@@ -404,6 +404,31 @@ public class SwarmTest {
     }
 
     @Test
+    public void lm_logsIn() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.on(() -> activity.open(new ConnectPage(activity, null, null)));
+        Phone.type(words(R.string.address), HOME + ":8446");
+        Phone.tap(words(R.string.connect));
+        Phone.see(words(R.string.t_unknown_ca), 30);
+        Phone.on(() -> ((ConnectPage) activity.current()).addCa(Trust.read(ca())));
+        Phone.see(words(R.string.t_login), 30);
+        Phone.picture("26b-login");
+        Phone.type(words(R.string.account), "Tester");
+        Phone.type(words(R.string.password), "open sesame");
+        Phone.tap(words(R.string.log_in));
+        Phone.see("Core Parameters", 30);
+        assertEquals("tester", Phone.get(() -> swarm().api.user));
+        // What this account may not do says so, or isn't there at all
+        Phone.on(() -> activity.go(MainActivity.SERVER));
+        SystemClock.sleep(2500);
+        Phone.picture("26c-little-permission");
+        assertNull(Phone.get(() -> swarm().problem));
+        Phone.on(() -> swarm().forget(swarm().server));
+        ready();
+    }
+
+    @Test
     public void m_turning() {
         MainActivity activity = Phone.open();
         ready();

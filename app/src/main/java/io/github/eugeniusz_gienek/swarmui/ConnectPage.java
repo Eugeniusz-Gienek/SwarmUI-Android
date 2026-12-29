@@ -369,9 +369,10 @@ final class ConnectPage extends Page {
         }, e -> {
             if (mine != turn) return;
             Trouble shown = e;
-            if ("invalid_login".equals(e.id) || e.kind == Trouble.Kind.LOGIN) {
+            boolean often = "ratelimit".equals(e.id);
+            if (often || "invalid_login".equals(e.id) || e.kind == Trouble.Kind.LOGIN) {
                 shown = new Trouble(Trouble.Kind.LOGIN, "");
-                shown.id = "invalid_login";
+                shown.id = often ? e.id : "invalid_login";
             }
             wrong(shown);
         });

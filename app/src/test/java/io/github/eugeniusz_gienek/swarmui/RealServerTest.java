@@ -208,6 +208,36 @@ public class RealServerTest {
     }
 
     @Test
+    public void accounts() throws Exception {
+        assertEquals(Trouble.Kind.LOGIN, trouble("https://localhost:8446", null, home));
+        Site site = new Site("https://localhost:8446", null, null, home);
+        try {
+            Api.login(site, "Tester", "not this one");
+            fail();
+        } catch (Trouble e) {
+            assertEquals("invalid_login", e.id);
+        }
+        String token = Api.login(site, "Tester", "open sesame");
+        Api api = Api.connect(Collections.singletonList(site.base), site.as(token), null);
+        assertEquals("tester", api.user);
+        assertFalse(api.may("edit_server_settings"));
+        Fields fields = new Fields(api.call("ListT2IParams"));
+        Ear ear = new Ear();
+        new Generator(api, ear).generate(choice(fields, "with an account", "1").request(fields, Collections.singleton("comfyui")));
+        ear.end(60);
+        assertEquals(ear.troubles.toString(), 1, ear.done.size());
+        // Pictures need the login as well
+        assertTrue(Http.get(api.site, api.address(ear.done.get(0).src), null).body.length > 1000);
+        try {
+            api.call("ListBackends");
+            fail();
+        } catch (Trouble e) {
+            System.out.println("SAYS not allowed: " + e.kind + " " + e.id + " " + e.getMessage());
+            assertEquals(Trouble.Kind.FORBIDDEN, e.kind);
+        }
+    }
+
+    @Test
     public void interrupts() throws Exception {
         Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
         Fields fields = new Fields(api.call("ListT2IParams"));
