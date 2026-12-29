@@ -1,10 +1,12 @@
 package io.github.eugeniusz_gienek.swarmui;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -27,6 +29,7 @@ final class Sheet {
     final Dialog dialog;
     final LinearLayout content;
     private final Context c;
+    private final TextView heading;
 
     Sheet(Context context) {
         this(context, true);
@@ -36,7 +39,7 @@ final class Sheet {
         c = context;
         dialog = new Dialog(context, R.style.Theme_SwarmUI_Sheet);
         content = Ui.column(context);
-        content.setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 14));
+        content.setPadding(0, 0, 0, Ui.dp(c, 14));
         View inside = content;
         if (scrolls) {
             ScrollView scroll = new ScrollView(context);
@@ -46,6 +49,24 @@ final class Sheet {
         LinearLayout frame = Ui.column(context);
         frame.setBackground(Ui.shape(context, R.color.card, 24));
         Ui.rounded(frame, 24);
+        // The top stays where it is while the rest scrolls, so there's always a way out
+        LinearLayout top = Ui.column(context);
+        View handle = new View(context);
+        handle.setBackground(Ui.shape(context, R.color.faint, 2));
+        LinearLayout.LayoutParams small = new LinearLayout.LayoutParams(Ui.dp(c, 36), Ui.dp(c, 4));
+        small.gravity = Gravity.CENTER_HORIZONTAL;
+        small.topMargin = Ui.dp(c, 8);
+        top.addView(handle, small);
+        LinearLayout row = Ui.row(context);
+        row.setPadding(Ui.dp(c, 20), 0, Ui.dp(c, 6), 0);
+        heading = Ui.bold(context, "", 19);
+        heading.setPadding(0, Ui.dp(c, 6), 0, Ui.dp(c, 6));
+        if (Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
+        row.addView(heading, Ui.rest());
+        row.addView(Ui.iconButton(context, R.drawable.ic_close, R.string.close, dialog::dismiss));
+        top.addView(row);
+        frame.addView(top, Ui.wide());
+        pull(top, frame);
         frame.addView(inside, new LinearLayout.LayoutParams(Ui.FULL, scrolls ? Ui.WRAP : 0, scrolls ? 0 : 1));
         // Above the keyboard and the navigation bar, and with a bit of air around it
         LinearLayout air = Ui.column(context);
@@ -56,7 +77,9 @@ final class Sheet {
         frame.setClickable(true);
         air.setOnApplyWindowInsetsListener((view, insets) -> {
             int[] edges = edges(insets);
-            view.setPadding(0, edges[1] + Ui.dp(c, 24), 0, edges[3] + Ui.dp(c, 8));
+            // However much there is to show, above it there's always something of the page left to tap on. The keyboard needs that room
+            boolean tight = edges[3] > Ui.dp(c, 120) || context.getResources().getConfiguration().screenHeightDp < 480;
+            view.setPadding(0, edges[1] + Ui.dp(c, tight ? 12 : 80), 0, edges[3] + Ui.dp(c, 8));
             return insets;
         });
         dialog.setContentView(air);
@@ -70,6 +93,35 @@ final class Sheet {
         else window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }
 
+    /** Pulling the top down closes it. */
+    @SuppressLint("ClickableViewAccessibility") // The button next to it does the same
+    private void pull(View top, View frame) {
+        float[] from = {0};
+        top.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    from[0] = event.getRawY();
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    frame.setTranslationY(Math.max(0, event.getRawY() - from[0]));
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if (frame.getTranslationY() > Ui.dp(c, 72)) {
+                        dialog.dismiss();
+                        break;
+                    }
+                    frame.animate().translationY(0).setDuration(150);
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    frame.animate().translationY(0).setDuration(150);
+                    break;
+                default:
+                    break;
+            }
+            return true;
+        });
+    }
+
     /** What the bars and the keyboard take from the screen: left, top, right, bottom. */
     @SuppressWarnings("deprecation") // The old way is the only one before Android 11
     static int[] edges(WindowInsets insets) {
@@ -81,10 +133,7 @@ final class Sheet {
     }
 
     Sheet title(CharSequence title) {
-        TextView view = Ui.bold(c, title, 19);
-        view.setPadding(Ui.dp(c, 20), Ui.dp(c, 10), Ui.dp(c, 20), Ui.dp(c, 6));
-        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
-        content.addView(view);
+        heading.setText(title);
         return this;
     }
 
@@ -130,6 +179,7 @@ final class Sheet {
     }
 
     Sheet show() {
+        if (heading.length() == 0) heading.setText(R.string.more_actions);
         try {
             dialog.show();
         } catch (WindowManager.BadTokenException e) {

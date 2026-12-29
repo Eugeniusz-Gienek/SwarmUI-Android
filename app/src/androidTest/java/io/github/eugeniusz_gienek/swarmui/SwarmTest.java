@@ -152,7 +152,21 @@ public class SwarmTest {
         Phone.tap(words(R.string.details));
         Phone.see("demo/meadow-xl", 5);
         Phone.picture("09-details");
-        Phone.back();
+        // All the ways out: the button, beside it, and pulling it down
+        int[] title = Phone.where(words(R.string.details));
+        assertTrue("Room above it: " + title[1], title[1] > Ui.dp(activity, 90));
+        Phone.tap(words(R.string.close));
+        Phone.wait("no details", 5, () -> !Phone.sees("demo/meadow-xl"));
+        Phone.tap(words(R.string.details));
+        Phone.see("demo/meadow-xl", 5);
+        SystemClock.sleep(500);
+        Phone.touch(title[0] + 100, title[1] - Ui.dp(activity, 48));
+        Phone.wait("no details", 5, () -> !Phone.sees("demo/meadow-xl"));
+        Phone.tap(words(R.string.details));
+        Phone.see("demo/meadow-xl", 5);
+        SystemClock.sleep(500);
+        Phone.swipe(title[0] + 100, title[1] + title[3] / 2, title[0] + 100, title[1] + Ui.dp(activity, 260));
+        Phone.wait("no details", 5, () -> !Phone.sees("demo/meadow-xl"));
         Phone.tap(words(R.string.more_short));
         Phone.see(words(R.string.upscale));
         Phone.picture("10-more");
@@ -212,6 +226,124 @@ public class SwarmTest {
         Phone.comfortable(activity, "fields");
         Phone.tap(words(R.string.close_search));
         Phone.tap(words(R.string.advanced));
+    }
+
+    /** Folded up, there's nothing left that could be changed by accident, and it stays like that. */
+    @Test
+    public void ea_folds() {
+        String open = ", " + words(R.string.opened), closed = ", " + words(R.string.closed);
+        MainActivity first = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.tap(words(R.string.model_and_fields) + open);
+        Phone.wait("no fields", 5, () -> !Phone.sees("Core Parameters"));
+        Phone.see("meadow-xl  ·  1152×896");
+        SystemClock.sleep(300);
+        Phone.picture("12b-only-the-prompt");
+        Phone.comfortable(first, "without fields");
+        Phone.tap(words(R.string.prompt) + open);
+        Phone.wait("no prompt", 5, () -> Phone.where(words(R.string.insert)) == null);
+        Phone.see(IDEA);
+        Phone.picture("12c-folded");
+        Phone.comfortable(first, "folded");
+        MainActivity again = Phone.open();
+        ready();
+        Phone.see("meadow-xl  ·  1152×896");
+        int before = Phone.get(() -> swarm().items.size());
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a picture", 60, () -> Phone.get(() -> !swarm().generating() && swarm().items.size() == before + 1 && swarm().items.get(0).done()));
+        Phone.tap(words(R.string.prompt) + closed);
+        Phone.tap(words(R.string.model_and_fields) + closed);
+        Phone.see("Core Parameters");
+        Phone.comfortable(again, "unfolded");
+    }
+
+    @Test
+    public void eb_negativePromptAtCfg1() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Phone.tap(words(R.string.negative_prompt));
+        Phone.type(words(R.string.negative_prompt), "blurry");
+        assertFalse(Phone.sees(words(R.string.negative_off)));
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "cfgscale", "1");
+            Ui.keyboard(activity.getWindow().getDecorView(), false);
+            android.view.View typed = activity.getWindow().getDecorView().findFocus();
+            if (typed != null) typed.clearFocus();
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.see(words(R.string.negative_off));
+        SystemClock.sleep(500);
+        Phone.picture("12d-negative-off");
+        Phone.comfortable(activity, "negative off");
+        // Folded up as well, it still finds the way
+        Phone.tap(words(R.string.model_and_fields) + ", " + words(R.string.opened));
+        Phone.tap(words(R.string.negative_off));
+        Phone.see(words(R.string.negative_off_title));
+        Phone.picture("12e-negative-why");
+        Phone.tap(words(R.string.show_cfg));
+        SystemClock.sleep(1200);
+        int[] cfg = Phone.where("CFG Scale");
+        int height = activity.getResources().getDisplayMetrics().heightPixels;
+        assertTrue("CFG Scale is on the screen", cfg != null && cfg[1] > 0 && cfg[1] < height * 0.8);
+        Phone.picture("12f-cfg");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "cfgscale", "7");
+            swarm().choice.set(swarm().fields, "negativeprompt", "");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.wait("no note", 10, () -> !Phone.sees(words(R.string.negative_off)));
+    }
+
+    /** Scrolling over a slider or touching its line isn't meant to change it. */
+    @Test
+    public void ec_slidersNeedTheirKnob() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        Slider[] steps = new Slider[1];
+        Phone.wait("the slider", 10, () -> Phone.get(() -> {
+            steps[0] = slider(activity.getWindow().getDecorView(), "Steps");
+            return steps[0] != null && steps[0].getWidth() > 0;
+        }));
+        Phone.on(() -> steps[0].requestRectangleOnScreen(new android.graphics.Rect(0, -300, steps[0].getWidth(), steps[0].getHeight() + 300), true));
+        SystemClock.sleep(600);
+        String before = Phone.get(() -> swarm().choice.get(swarm().fields, "steps"));
+        int[] at = place(steps[0]);
+        // The line, far away from the knob
+        Phone.touch(at[2], at[1]);
+        assertEquals(before, Phone.get(() -> swarm().choice.get(swarm().fields, "steps")));
+        // Over the knob, but up
+        Phone.swipe(at[0], at[1], at[0] + 12, at[1] - 260);
+        assertEquals(before, Phone.get(() -> swarm().choice.get(swarm().fields, "steps")));
+        // And now it's meant
+        at = place(steps[0]);
+        Phone.swipe(at[0], at[1], at[2], at[1]);
+        String after = Phone.get(() -> swarm().choice.get(swarm().fields, "steps"));
+        assertTrue(before + " " + after, Integer.parseInt(after) > Integer.parseInt(before) + 5);
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", before);
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+    }
+
+    private static Slider slider(android.view.View in, String name) {
+        if (in instanceof Slider && name.contentEquals(String.valueOf(in.getContentDescription()))) return (Slider) in;
+        if (in instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) in).getChildCount(); i++) {
+            Slider found = slider(((android.view.ViewGroup) in).getChildAt(i), name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** The knob, the height of the line, and a place far to the right of the knob. */
+    private static int[] place(Slider slider) {
+        return Phone.get(() -> {
+            int[] at = new int[2];
+            slider.getLocationOnScreen(at);
+            return new int[]{at[0] + Math.round(slider.knob()), at[1] + slider.getHeight() / 2, at[0] + slider.getWidth() * 4 / 5};
+        });
     }
 
     @Test

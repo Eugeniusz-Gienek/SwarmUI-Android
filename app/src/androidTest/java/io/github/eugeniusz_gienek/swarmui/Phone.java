@@ -171,6 +171,32 @@ final class Phone {
         TEST.waitForIdleSync();
     }
 
+    /** Left, top, width and height of the first visible thing with these words or this name. */
+    static int[] where(String wanted) {
+        return get(() -> {
+            for (View view : views()) {
+                if (!matches(view, wanted)) continue;
+                int[] at = new int[2];
+                view.getLocationOnScreen(at);
+                return new int[]{at[0], at[1], view.getWidth(), view.getHeight()};
+            }
+            return null;
+        });
+    }
+
+    /** With a finger, not by calling the view. */
+    static void swipe(int fromX, int fromY, int toX, int toY) {
+        shell("input swipe " + fromX + " " + fromY + " " + toX + " " + toY + " 350");
+        SystemClock.sleep(900);
+        TEST.waitForIdleSync();
+    }
+
+    static void touch(int x, int y) {
+        shell("input tap " + x + " " + y);
+        SystemClock.sleep(500);
+        TEST.waitForIdleSync();
+    }
+
     static void back() {
         TEST.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
         SystemClock.sleep(300);

@@ -42,6 +42,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private TextView server;
     private View dot;
     private LinearLayout notes, content, promptCard, modelCard, loraCard, fieldsBox, bottom, attached;
+    private ScrollView scroll;
+    private Part promptPart, restPart;
     private StageView stage;
     private LinearLayout thumbs;
     private HorizontalScrollView thumbStrip;
@@ -50,7 +52,10 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private View suggestionStrip;
     private TextView go;
     private View stop;
-    private boolean filtering, filling, showNegative;
+    private TextView minus, negativeOff;
+    private boolean filtering, filling;
+    /** Null leaves it to whether there's something in it. */
+    private Boolean showNegative;
     private boolean drawing;
     private final Map<String, TextView> counts = new HashMap<>();
     private final Map<String, ImageView> thumbViews = new HashMap<>();
@@ -69,7 +74,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         page.addView(header());
         content = Ui.column(activity);
         content.setPadding(dp(12), dp(2), dp(12), dp(16));
-        ScrollView scroll = new ScrollView(activity);
+        scroll = new ScrollView(activity);
         scroll.addView(content);
         notes = Ui.column(activity);
         LinearLayout stageBox = Ui.column(activity), under = page;
@@ -99,14 +104,16 @@ final class CreatePage extends Page implements FieldViews.Changes {
         }
         promptCard = Ui.card(activity);
         promptCard.setPadding(dp(8), dp(8), dp(8), dp(4));
-        content.addView(promptCard, Ui.below(activity, 10));
+        promptPart = new Part(Store.SHOW_PROMPT, R.string.prompt);
+        promptPart.inside.addView(promptCard, Ui.wide());
         fillPrompt();
+        restPart = new Part(Store.SHOW_REST, R.string.model_and_fields);
         modelCard = Ui.column(activity);
-        content.addView(modelCard, Ui.below(activity, 10));
+        restPart.inside.addView(modelCard, Ui.wide());
         loraCard = Ui.column(activity);
-        content.addView(loraCard, Ui.wide());
+        restPart.inside.addView(loraCard, Ui.wide());
         fieldsBox = Ui.column(activity);
-        content.addView(fieldsBox, Ui.wide());
+        restPart.inside.addView(fieldsBox, Ui.wide());
         bottom = Ui.row(activity);
         bottom.setPadding(dp(12), dp(8), dp(12), dp(8));
         go = Ui.button(activity, "", true, this::generate);
@@ -125,6 +132,94 @@ final class CreatePage extends Page implements FieldViews.Changes {
         under.addView(bottom);
         fillAll();
         return page;
+    }
+
+    // ---- Folding ----
+
+    /**
+     * A part of the page that folds up to its name and what's set in there. Then nothing in it can be changed by accident, and there's more room
+     * for the pictures.
+     */
+    private final class Part {
+        final LinearLayout inside = Ui.column(activity);
+        private final LinearLayout head = Ui.row(activity);
+        private final TextView name, about = Ui.quiet(activity, "");
+        private final ImageView arrow = Ui.icon(activity, R.drawable.ic_up, R.color.quiet);
+        private final String key;
+        private final int title;
+
+        Part(String key, int title) {
+            this.key = key;
+            this.title = title;
+            LinearLayout words = Ui.column(activity);
+            name = Ui.heading(activity, text(title));
+            words.addView(name);
+            about.setMaxLines(2);
+            about.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            words.addView(about);
+            head.addView(words, Ui.rest());
+            head.addView(arrow, Ui.square(activity, 28));
+            head.setOnClickListener(v -> {
+                swarm.store.set(key, !open());
+                if (!open()) Ui.keyboard(head, false);
+                fillParts();
+            });
+            Ui.role(head);
+            content.addView(head, Ui.below(activity, 8));
+            content.addView(inside, Ui.wide());
+        }
+
+        boolean open() {
+            return swarm.store.is(key, true);
+        }
+
+        void fill(boolean there, String says) {
+            boolean open = open();
+            Ui.show(head, there);
+            Ui.show(inside, there && open);
+            about.setText(open ? "" : says);
+            Ui.show(about, !open);
+            name.setTextSize(open ? 13 : 15.5f);
+            name.setTextColor(activity.getColor(open ? R.color.accent_ink : R.color.ink));
+            arrow.setImageResource(open ? R.drawable.ic_up : R.drawable.ic_down);
+            head.setMinimumHeight(dp(open ? 44 : 54));
+            head.setBackground(Ui.tappable(activity, open ? 0 : R.color.card, open ? 14 : 18));
+            head.setPadding(dp(open ? 4 : 16), open ? 0 : dp(8), dp(12), open ? 0 : dp(8));
+            head.setContentDescription(text(title) + ", " + text(open ? R.string.opened : R.string.closed));
+        }
+    }
+
+    private void fillParts() {
+        boolean there = swarm.fields != null;
+        String written = there ? swarm.choice.get(swarm.fields, "prompt").trim().replace('\n', ' ') : "";
+        promptPart.fill(there, written.isEmpty() ? text(R.string.prompt_hint) : written);
+        restPart.fill(there, there && !restPart.open() ? summary() : "");
+    }
+
+    /** What's most important about the settings, as short as it gets. */
+    private String summary() {
+        Choice choice = swarm.choice;
+        List<String> says = new ArrayList<>();
+        String model = choice.get(swarm.fields, "model");
+        says.add(model.isEmpty() ? text(R.string.choose_model) : Fields.last(model));
+        int[] size = choice.size(swarm.fields);
+        says.add(size[0] + "×" + size[1]);
+        for (String id : new String[]{"steps", "cfgscale"}) {
+            Param param = swarm.fields.get(id);
+            if (param != null) says.add(param.name + " " + views.shown(param, choice.get(param)));
+        }
+        for (Lora lora : choice.loras) says.add(Fields.last(lora.name));
+        says.addAll(choice.presets);
+        switchedOn(swarm.fields.sections, says);
+        return String.join("  ·  ", says);
+    }
+
+    private void switchedOn(List<Fields.Section> sections, List<String> to) {
+        for (Fields.Section section : sections) {
+            if (section.group != null && section.group.toggles && !swarm.choice.on(section.group)) continue;
+            if (section.group != null && section.group.toggles) to.add(section.group.name);
+            switchedOn(section.inside, to);
+        }
     }
 
     private View header() {
@@ -208,6 +303,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             if (filling || swarm.fields == null) return;
             swarm.choice.set(swarm.fields, "prompt", text);
             swarm.changed();
+            fillNegative();
             suggest(prompt);
         });
         promptCard.addView(prompt, Ui.wide());
@@ -231,13 +327,21 @@ final class CreatePage extends Page implements FieldViews.Changes {
         LinearLayout.LayoutParams params = Ui.wide();
         params.setMargins(dp(4), dp(4), dp(4), dp(4));
         promptCard.addView(negative, params);
+        negativeOff = Ui.quiet(activity, text(R.string.negative_off));
+        negativeOff.setMinHeight(dp(44));
+        negativeOff.setGravity(Gravity.CENTER_VERTICAL);
+        negativeOff.setPadding(dp(18), 0, dp(12), 0);
+        negativeOff.setBackground(Ui.tappable(activity, 0, 14));
+        negativeOff.setOnClickListener(v -> explainNegative());
+        Ui.role(negativeOff);
+        promptCard.addView(negativeOff, Ui.wide());
         LinearLayout tools = Ui.row(activity);
         tools.addView(Ui.iconButton(activity, R.drawable.ic_image, R.string.add_picture, () -> addPicture()));
         tools.addView(Ui.iconButton(activity, R.drawable.ic_syntax, R.string.insert, this::insert));
         tools.addView(Ui.iconButton(activity, R.drawable.ic_weaker, R.string.weaker, () -> weigh(-0.1)));
         tools.addView(Ui.iconButton(activity, R.drawable.ic_stronger, R.string.stronger, () -> weigh(0.1)));
         tools.addView(new View(activity), Ui.rest());
-        TextView minus = Ui.text(activity, text(R.string.negative_short), 14, R.color.quiet);
+        minus = Ui.text(activity, text(R.string.negative_short), 14, R.color.quiet);
         minus.setGravity(Gravity.CENTER);
         minus.setMinHeight(dp(48));
         minus.setPadding(dp(12), 0, dp(12), 0);
@@ -245,8 +349,13 @@ final class CreatePage extends Page implements FieldViews.Changes {
         minus.setContentDescription(text(R.string.negative_prompt));
         Ui.role(minus);
         minus.setOnClickListener(v -> {
+            if (!negativeCounts()) {
+                explainNegative();
+                return;
+            }
             showNegative = negative.getVisibility() != View.VISIBLE;
-            Ui.show(negative, showNegative);
+            if (!showNegative) negative.clearFocus();
+            fillNegative();
             if (showNegative) Ui.keyboard(negative, true);
         });
         tools.addView(minus);
@@ -258,6 +367,50 @@ final class CreatePage extends Page implements FieldViews.Changes {
         }));
         promptCard.addView(tools);
         filling = false;
+    }
+
+    private boolean negativeCounts() {
+        List<JSONObject> chosen = new ArrayList<>();
+        for (JSONObject preset : swarm.presets) {
+            JSONObject values = preset.optJSONObject("param_map");
+            if (values != null && swarm.choice.presets.contains(Json.text(preset, "title", ""))) chosen.add(values);
+        }
+        return swarm.fields == null || swarm.choice.negativeCounts(swarm.fields, swarm.features, chosen);
+    }
+
+    /** At CFG 1 it does nothing, so there's no point in writing one. What's written already stays, and says so. */
+    private void fillNegative() {
+        boolean counts = negativeCounts(), written = negative.length() > 0;
+        boolean open = showNegative == null ? written : showNegative;
+        minus.setAlpha(counts ? 1 : 0.45f);
+        negative.setEnabled(counts);
+        negative.setAlpha(counts ? 1 : 0.45f);
+        Ui.show(negative, counts ? open || negative.hasFocus() : written);
+        Ui.show(negativeOff, !counts && written);
+    }
+
+    private void explainNegative() {
+        new Sheet(activity).title(text(R.string.negative_off_title)).words(text(R.string.negative_off_words))
+                .buttons(text(R.string.got_it), text(R.string.show_cfg), () -> show(swarm.fields.get("cfgscale"))).show();
+    }
+
+    /** Opens everything around a field and scrolls to it. */
+    private void show(Param param) {
+        if (param == null) return;
+        swarm.store.set(Store.SHOW_REST, true);
+        filtering = false;
+        for (io.github.eugeniusz_gienek.swarmui.swarm.Group group = param.home; group != null; group = group.parent) open(group.id, true, true);
+        fillParts();
+        fillFields();
+        View view = fieldsBox.findViewWithTag(param.id);
+        if (view == null) return;
+        // It has no place yet
+        scroll.postDelayed(() -> {
+            if (!view.isAttachedToWindow()) return;
+            android.graphics.Rect at = new android.graphics.Rect(0, 0, view.getWidth(), view.getHeight());
+            scroll.offsetDescendantRectToMyCoords(view, at);
+            scroll.smoothScrollTo(0, Math.max(0, at.top - scroll.getHeight() / 3));
+        }, 80);
     }
 
     private EditText typing() {
@@ -423,6 +576,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             Ui.addChip(chips, Ui.chip(activity, preset + "  ×", true, () -> {
                 swarm.choice.presets.remove(preset);
                 swarm.changed();
+                fillNegative();
                 fillLoras();
             }));
         }
@@ -586,7 +740,11 @@ final class CreatePage extends Page implements FieldViews.Changes {
         inside.setPadding(dp(16), 0, dp(12), dp(10));
         boolean open = section.group == null || !wanted.isEmpty() || !section.group.canShrink || open(section.group.id, section.group.open);
         boolean any = !shown.isEmpty();
-        if (open) for (Param param : shown) inside.addView(views.make(param));
+        if (open) for (Param param : shown) {
+            View view = views.make(param);
+            view.setTag(param.id);
+            inside.addView(view);
+        }
         for (Fields.Section child : section.inside) {
             LinearLayout box = Ui.column(activity);
             if (section(box, child, advanced, wanted)) {
@@ -679,6 +837,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
     public void value(Param param) {
         swarm.changed();
         recount(swarm.fields.sections);
+        fillNegative();
         fillGo();
     }
 
@@ -698,6 +857,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         // Not while a finger is still on it
         fieldsBox.post(() -> {
             restructuring = false;
+            fillNegative();
             if (filtering && filter != null && filter.length() > 0) {
                 String text = filter.getText().toString();
                 filter.setText(text);
@@ -722,8 +882,9 @@ final class CreatePage extends Page implements FieldViews.Changes {
             put(negative, swarm.choice.get(swarm.fields, "negativeprompt"));
         }
         filling = false;
-        Ui.show(negative, showNegative || negative.length() > 0);
-        Ui.show(promptCard, swarm.fields != null);
+        if (Boolean.FALSE.equals(showNegative)) showNegative = null;
+        fillNegative();
+        fillParts();
         fillAttached();
         fillModel();
         fillLoras();

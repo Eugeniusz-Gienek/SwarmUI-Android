@@ -6,6 +6,7 @@
     <string name="tab_server">Serveur</string>
     <string name="back">Retour</string>
     <string name="cancel">Annuler</string>
+    <string name="close">Fermer</string>
     <string name="ok">OK</string>
     <string name="done">Terminé</string>
     <string name="next">Suivant</string>
@@ -164,6 +165,10 @@
     <string name="negative_prompt">Prompt négatif</string>
     <string name="negative_hint">Que ne faut-il pas y voir ?</string>
     <string name="negative_short">Négatif</string>
+    <string name="negative_off">Sans effet tant que CFG Scale est à 1</string>
+    <string name="negative_off_title">Le prompt négatif est sans effet pour l’instant</string>
+    <string name="negative_off_words">CFG Scale est à 1, et le modèle ne le regarde alors pas. Les modèles rapides comme Turbo et Lightning ont besoin de cela, donc tout va bien. Avec d’autres modèles, augmente CFG Scale pour l’utiliser.</string>
+    <string name="show_cfg">Afficher CFG Scale</string>
     <string name="clear_prompt">Vider le prompt</string>
     <string name="prompt_cleared">Prompt vidé</string>
     <string name="weaker">Plus faible</string>
@@ -205,6 +210,7 @@
     <string name="lora_video">Modèle vidéo seulement</string>
     <string name="lora_swap">Second modèle vidéo seulement</string>
     <string name="fields">Champs</string>
+    <string name="model_and_fields">Modèle et champs</string>
     <string name="advanced">Avancé</string>
     <string name="search_fields">Rechercher dans les champs</string>
     <string name="about_group">De quoi il s’agit</string>

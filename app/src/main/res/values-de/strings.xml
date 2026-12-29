@@ -6,6 +6,7 @@
     <string name="tab_server">Server</string>
     <string name="back">Zurück</string>
     <string name="cancel">Abbrechen</string>
+    <string name="close">Schließen</string>
     <string name="ok">OK</string>
     <string name="done">Fertig</string>
     <string name="next">Weiter</string>
@@ -164,6 +165,10 @@
     <string name="negative_prompt">Negativer Prompt</string>
     <string name="negative_hint">Was soll nicht darin sein?</string>
     <string name="negative_short">Negativ</string>
+    <string name="negative_off">Bewirkt nichts, solange CFG Scale 1 ist</string>
+    <string name="negative_off_title">Der negative Prompt bewirkt gerade nichts</string>
+    <string name="negative_off_words">CFG Scale ist 1, und dann sieht das Modell ihn nicht an. Schnelle Modelle wie Turbo und Lightning brauchen genau das, es ist also alles in Ordnung. Stell CFG Scale bei anderen Modellen höher, um ihn zu verwenden.</string>
+    <string name="show_cfg">CFG Scale zeigen</string>
     <string name="clear_prompt">Prompt leeren</string>
     <string name="prompt_cleared">Prompt geleert</string>
     <string name="weaker">Schwächer</string>
@@ -205,6 +210,7 @@
     <string name="lora_video">Nur im Videomodell</string>
     <string name="lora_swap">Nur im zweiten Videomodell</string>
     <string name="fields">Felder</string>
+    <string name="model_and_fields">Modell und Felder</string>
     <string name="advanced">Erweitert</string>
     <string name="search_fields">Felder durchsuchen</string>
     <string name="about_group">Worum es hier geht</string>

@@ -6,6 +6,7 @@
     <string name="tab_server">Palvelin</string>
     <string name="back">Takaisin</string>
     <string name="cancel">Peruuta</string>
+    <string name="close">Sulje</string>
     <string name="ok">OK</string>
     <string name="done">Valmis</string>
     <string name="next">Seuraava</string>
@@ -164,6 +165,10 @@
     <string name="negative_prompt">Negatiivinen prompti</string>
     <string name="negative_hint">Mitä siinä ei pitäisi olla?</string>
     <string name="negative_short">Negatiivinen</string>
+    <string name="negative_off">Ei tee mitään, kun CFG Scale on 1</string>
+    <string name="negative_off_title">Negatiivinen prompti ei tee nyt mitään</string>
+    <string name="negative_off_words">CFG Scale on 1, eikä malli silloin katso sitä. Nopeat mallit, kuten Turbo ja Lightning, tarvitsevat juuri sen, joten kaikki on kunnossa. Muilla malleilla nosta CFG Scalea, jos haluat käyttää sitä.</string>
+    <string name="show_cfg">Näytä CFG Scale</string>
     <string name="clear_prompt">Tyhjennä prompti</string>
     <string name="prompt_cleared">Prompti tyhjennetty</string>
     <string name="weaker">Heikommin</string>
@@ -205,6 +210,7 @@
     <string name="lora_video">Vain videomallissa</string>
     <string name="lora_swap">Vain toisessa videomallissa</string>
     <string name="fields">Kentät</string>
+    <string name="model_and_fields">Malli ja kentät</string>
     <string name="advanced">Lisäasetukset</string>
     <string name="search_fields">Hae kentistä</string>
     <string name="about_group">Mistä tässä on kyse</string>

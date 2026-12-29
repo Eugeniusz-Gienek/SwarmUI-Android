@@ -34,6 +34,7 @@ public class ChoiceTest {
                 Json.of("id", "init", "name", "Init", "priority", -5, "toggles", true),
                 Json.of("id", "refine", "name", "Refine", "priority", -3, "toggles", true),
                 Json.of("id", "overrides", "name", "Overrides", "priority", 50, "advanced", true, "parent", "refine"),
+                Json.of("id", "video", "name", "Video", "priority", 0, "toggles", true),
                 Json.of("id", "starred", "name", "Starred", "priority", -100)));
         JSONArray list = new JSONArray(Arrays.asList(
                 param("prompt", "text", "", "visible", false, "view_type", "prompt"), param("negativeprompt", "text", "", "visible", false),
@@ -48,6 +49,8 @@ public class ChoiceTest {
                 param("initimage", "image", null, "group", "init"), param("initimagecreativity", "decimal", "0.6", "group", "init", "max", 1),
                 param("maskimage", "image", null, "group", "init"), param("maskblur", "integer", "4", "group", "init", "depend_non_default", "maskimage", "max", 64),
                 param("refinersteps", "integer", "40", "group", "overrides", "toggleable", true, "advanced", true, "max", 200),
+                param("refinercfgscale", "decimal", "7", "group", "overrides", "toggleable", true, "advanced", true, "max", 100),
+                param("videomodel", "model", "", "group", "video", "subtype", "Stable-Diffusion"), param("videocfg", "decimal", "7", "group", "video", "toggleable", true, "max", 500),
                 param("vae", "model", "None", "toggleable", true, "advanced", true, "subtype", "VAE"), param("automaticvae", "boolean", "false", "visible", false),
                 param("loras", "list", "", "visible", false, "values", new JSONArray(Arrays.asList("ink", "styles/water"))), param("loraweights", "list", "", "visible", false),
                 param("lorasectionconfinement", "list", "", "visible", false),
@@ -77,7 +80,8 @@ public class ChoiceTest {
         Fields.Section refine = fields.sections.get(4);
         assertEquals("refine", refine.group.id);
         assertEquals("overrides", refine.inside.get(0).group.id);
-        assertEquals(5, fields.sections.size());
+        assertEquals("video", fields.sections.get(5).group.id);
+        assertEquals(6, fields.sections.size());
     }
 
     @Test
@@ -240,5 +244,47 @@ public class ChoiceTest {
         assertEquals("7", choice.get(fields, "cfgscale"));
         assertFalse(choice.on(fields.groups.get("refine")));
         assertTrue(choice.loras.isEmpty());
+    }
+
+    private boolean counts(JSONObject... presets) {
+        return choice.negativeCounts(fields, can, Arrays.asList(presets));
+    }
+
+    /** With a CFG of 1 nothing looks at the negative prompt, unless something else has a CFG of its own. */
+    @Test
+    public void negativePromptAtCfg1() {
+        assertTrue(counts());
+        choice.set(fields, "cfgscale", "1.5");
+        assertTrue(counts());
+        for (String one : new String[]{"1", "1.0"}) {
+            choice.set(fields, "cfgscale", one);
+            assertFalse(counts());
+        }
+        // The refiner uses the same, until it gets its own
+        choice.turn(fields.get("refinersteps").home, true);
+        choice.touch(fields.get("refinersteps"));
+        assertFalse(counts());
+        choice.touch(fields.get("refinercfgscale"));
+        assertTrue(counts());
+        choice.set(fields, "refinercfgscale", "1");
+        assertFalse(counts());
+        // A video takes what's best for its model
+        choice.touch(fields.get("videomodel"));
+        assertFalse(counts());
+        choice.set(fields, "videomodel", "dusk");
+        assertTrue(counts());
+        choice.touch(fields.get("videocfg"));
+        assertTrue(counts());
+        choice.set(fields, "videocfg", "1");
+        assertFalse(counts());
+        // Presets and the prompt can change it as well
+        assertFalse(counts(Json.of("steps", "8")));
+        assertTrue(counts(Json.of("cfgscale", "5")));
+        assertTrue(counts(Json.of("refinercfgscale", "5")));
+        choice.set(fields, "prompt", "a cat <param[cfgscale]:4>");
+        assertTrue(counts());
+        choice.set(fields, "prompt", "a cat");
+        choice.set(fields, "cfgscale", "7");
+        assertFalse(counts(Json.of("cfgscale", "1")));
     }
 }

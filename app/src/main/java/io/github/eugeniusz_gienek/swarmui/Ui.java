@@ -326,7 +326,7 @@ final class Ui {
     }
 
     static SeekBar slider(Context c, int steps, int at, Consumer<Integer> moved, Runnable done) {
-        SeekBar bar = new SeekBar(c);
+        SeekBar bar = new Slider(c, moved, done);
         bar.setMax(Math.max(1, steps));
         bar.setProgress(at);
         bar.setMinimumHeight(dp(c, 40));
@@ -337,6 +337,7 @@ final class Ui {
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar view, int progress, boolean user) {
+                // From keys and TalkBack. What fingers do is up to Slider
                 if (user) moved.accept(progress);
             }
 
@@ -346,7 +347,6 @@ final class Ui {
 
             @Override
             public void onStopTrackingTouch(SeekBar view) {
-                done.run();
             }
         });
         return bar;

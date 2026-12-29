@@ -26,6 +26,8 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
 - **All of SwarmUI's fields.** The app asks the server which ones it has, so a new parameter, or one from an extension, is there without
   an update of the app. Basic and advanced ones, groups, search, and an explanation for each
 - **Live previews** while it generates, several pictures at once, the queue, and a stop button that stops
+- **No accidents while scrolling**: the prompt and everything else fold up separately, down to the picture and the Generate button. Sliders only move when you pull
+  their knob
 - **Prompts on a phone**: tap a word and make it stronger or weaker, suggestions while you type (if SwarmUI has a word list),
   LoRAs, embeddings, wildcards, regions and segments from a menu instead of from memory
 - **Init images and masks**: from the phone, the gallery or another app, and you paint the mask with your finger

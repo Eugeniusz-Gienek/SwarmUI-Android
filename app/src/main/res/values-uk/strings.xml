@@ -6,6 +6,7 @@
     <string name="tab_server">Сервер</string>
     <string name="back">Назад</string>
     <string name="cancel">Скасувати</string>
+    <string name="close">Закрити</string>
     <string name="ok">OK</string>
     <string name="done">Готово</string>
     <string name="next">Далі</string>
@@ -164,6 +165,10 @@
     <string name="negative_prompt">Негативний промпт</string>
     <string name="negative_hint">Чого не має бути?</string>
     <string name="negative_short">Негативний</string>
+    <string name="negative_off">Нічого не робить, поки CFG Scale дорівнює 1</string>
+    <string name="negative_off_title">Негативний промпт зараз нічого не робить</string>
+    <string name="negative_off_words">CFG Scale дорівнює 1, і тоді модель на нього не дивиться. Швидким моделям, як-от Turbo чи Lightning, потрібно саме це, тож усе гаразд. З іншими моделями постав CFG Scale вище, щоб ним скористатися.</string>
+    <string name="show_cfg">Показати CFG Scale</string>
     <string name="clear_prompt">Очистити промпт</string>
     <string name="prompt_cleared">Промпт очищено</string>
     <string name="weaker">Слабше</string>
@@ -205,6 +210,7 @@
     <string name="lora_video">Лише відеомодель</string>
     <string name="lora_swap">Лише друга відеомодель</string>
     <string name="fields">Поля</string>
+    <string name="model_and_fields">Модель і поля</string>
     <string name="advanced">Розширені</string>
     <string name="search_fields">Шукати в полях</string>
     <string name="about_group">Про що це</string>

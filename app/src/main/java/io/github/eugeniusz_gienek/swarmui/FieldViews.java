@@ -220,7 +220,7 @@ final class FieldViews {
         return box;
     }
 
-    private String shown(Param param, String value) {
+    String shown(Param param, String value) {
         try {
             double number = Double.parseDouble(value);
             if (number == Math.rint(number)) return Json.plain(number);

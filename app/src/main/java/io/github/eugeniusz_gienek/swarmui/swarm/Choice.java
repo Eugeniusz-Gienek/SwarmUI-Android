@@ -105,6 +105,34 @@ public final class Choice {
         return supported(param, features) && on(param) && groupsOn(param);
     }
 
+    /**
+     * Whether the negative prompt changes anything. With a CFG of 1 the model doesn't look at it. But the refiner, segments and videos can have
+     * a CFG of their own, and so can presets and the prompt itself, so it only says no when it's certain.
+     *
+     * @param chosen what's in the presets that SwarmUI adds
+     */
+    public boolean negativeCounts(Fields fields, Collection<String> features, Collection<JSONObject> chosen) {
+        Param main = fields.get("cfgscale");
+        String prompt = get(fields, "prompt");
+        if (main == null || prompt.contains("<param[") || prompt.contains("<preset:")) return true;
+        String cfg = get(main);
+        for (JSONObject preset : chosen) {
+            for (Iterator<String> keys = preset.keys(); keys.hasNext(); ) {
+                String id = keys.next();
+                if (id.equals(main.id)) cfg = preset.optString(id);
+                else if (id.contains("cfg") || id.equals("videomodel") || id.equals("prompt")) return true;
+            }
+        }
+        if (decimal(cfg, 7) != 1) return true;
+        for (String id : new String[]{"refinercfgscale", "segmentcfgscale", "videocfg"}) {
+            Param own = fields.get(id);
+            if (own != null && enabled(own, features) && decimal(get(own), 7) != 1) return true;
+        }
+        // Without a CFG of its own the video takes what's best for its model, and only the server knows that
+        Param video = fields.get("videomodel"), its = fields.get("videocfg");
+        return video != null && enabled(video, features) && !get(video).isEmpty() && (its == null || !enabled(its, features));
+    }
+
     /** Whether the user has set it to something of their own. */
     public boolean altered(Param param) {
         if (!groupsOn(param)) return false;
