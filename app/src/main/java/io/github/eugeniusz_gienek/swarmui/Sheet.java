@@ -1,0 +1,193 @@
+package io.github.eugeniusz_gienek.swarmui;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
+import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/** Something that comes up from the bottom edge, where the thumb is: menus, choices, questions. */
+final class Sheet {
+    final Dialog dialog;
+    final LinearLayout content;
+    private final Context c;
+
+    Sheet(Context context) {
+        this(context, true);
+    }
+
+    private Sheet(Context context, boolean scrolls) {
+        c = context;
+        dialog = new Dialog(context, R.style.Theme_SwarmUI_Sheet);
+        content = Ui.column(context);
+        content.setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 14));
+        View inside = content;
+        if (scrolls) {
+            ScrollView scroll = new ScrollView(context);
+            scroll.addView(content);
+            inside = scroll;
+        }
+        LinearLayout frame = Ui.column(context);
+        frame.setBackground(Ui.shape(context, R.color.card, 24));
+        Ui.rounded(frame, 24);
+        frame.addView(inside, new LinearLayout.LayoutParams(Ui.FULL, scrolls ? Ui.WRAP : 0, scrolls ? 0 : 1));
+        // Above the keyboard and the navigation bar, and with a bit of air around it
+        LinearLayout air = Ui.column(context);
+        air.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(Math.min(Ui.dp(c, 560), context.getResources().getDisplayMetrics().widthPixels - Ui.dp(c, 16)), scrolls ? Ui.WRAP : Ui.FULL);
+        air.addView(frame, params);
+        air.setOnClickListener(v -> dialog.dismiss());
+        frame.setClickable(true);
+        air.setOnApplyWindowInsetsListener((view, insets) -> {
+            int[] edges = edges(insets);
+            view.setPadding(0, edges[1] + Ui.dp(c, 24), 0, edges[3] + Ui.dp(c, 8));
+            return insets;
+        });
+        dialog.setContentView(air);
+        Window window = dialog.getWindow();
+        window.setLayout(Ui.FULL, Ui.FULL);
+        window.setGravity(Gravity.BOTTOM);
+        window.setBackgroundDrawable(new ColorDrawable(0));
+        window.setDimAmount(0.45f);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false);
+        else window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+    }
+
+    /** What the bars and the keyboard take from the screen: left, top, right, bottom. */
+    @SuppressWarnings("deprecation") // The old way is the only one before Android 11
+    static int[] edges(WindowInsets insets) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets all = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            return new int[]{all.left, all.top, all.right, all.bottom};
+        }
+        return new int[]{insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom()};
+    }
+
+    Sheet title(CharSequence title) {
+        TextView view = Ui.bold(c, title, 19);
+        view.setPadding(Ui.dp(c, 20), Ui.dp(c, 10), Ui.dp(c, 20), Ui.dp(c, 6));
+        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        content.addView(view);
+        return this;
+    }
+
+    Sheet words(CharSequence words) {
+        TextView view = Ui.text(c, words, 15, R.color.quiet);
+        view.setPadding(Ui.dp(c, 20), Ui.dp(c, 2), Ui.dp(c, 20), Ui.dp(c, 10));
+        content.addView(view);
+        return this;
+    }
+
+    Sheet item(int icon, CharSequence title, CharSequence about, Runnable tap) {
+        content.addView(Ui.item(c, icon, title, about, () -> {
+            dialog.dismiss();
+            tap.run();
+        }));
+        return this;
+    }
+
+    Sheet item(int icon, int title, Runnable tap) {
+        return item(icon, c.getString(title), null, tap);
+    }
+
+    Sheet view(View view) {
+        LinearLayout.LayoutParams params = Ui.wide();
+        params.setMargins(Ui.dp(c, 20), Ui.dp(c, 6), Ui.dp(c, 20), Ui.dp(c, 6));
+        content.addView(view, params);
+        return this;
+    }
+
+    /** Two buttons next to each other, the important one on the right. */
+    Sheet buttons(CharSequence no, CharSequence yes, Runnable then) {
+        LinearLayout row = Ui.row(c);
+        row.setPadding(Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 20), Ui.dp(c, 6));
+        row.addView(Ui.button(c, no, false, dialog::dismiss), Ui.rest());
+        LinearLayout.LayoutParams params = Ui.rest();
+        params.setMarginStart(Ui.dp(c, 12));
+        row.addView(Ui.button(c, yes, true, () -> {
+            dialog.dismiss();
+            then.run();
+        }), params);
+        content.addView(row);
+        return this;
+    }
+
+    Sheet show() {
+        try {
+            dialog.show();
+        } catch (WindowManager.BadTokenException e) {
+            // The app has been closed in the meantime
+        }
+        return this;
+    }
+
+    // ---- Ready-made ones ----
+
+    static void ask(Context c, CharSequence title, CharSequence words, CharSequence yes, Runnable then) {
+        Sheet sheet = new Sheet(c).title(title);
+        if (words != null) sheet.words(words);
+        sheet.buttons(c.getString(R.string.cancel), yes, then).show();
+    }
+
+    static void type(Context c, CharSequence title, CharSequence hint, String text, int type, CharSequence yes, Consumer<String> then) {
+        EditText input = Ui.input(c, hint, text, type);
+        input.setSelection(input.length());
+        Sheet sheet = new Sheet(c).title(title).view(input);
+        sheet.buttons(c.getString(R.string.cancel), yes, () -> then.accept(input.getText().toString().trim())).show();
+        Ui.keyboard(input, true);
+    }
+
+    /**
+     * Lets one of many be chosen. With more than a few there's a search field.
+     *
+     * @param about a few words about each, or null
+     */
+    static void choose(Context c, CharSequence title, Collection<String> values, Function<String, String> name, Function<String, String> about, String current, Consumer<String> then) {
+        List<String> all = new ArrayList<>(values);
+        if (all.size() <= 9) {
+            Sheet sheet = new Sheet(c).title(title);
+            for (String value : all) sheet.item(value.equals(current) ? R.drawable.ic_check : R.drawable.ic_none, name.apply(value), about == null ? null : about.apply(value), () -> then.accept(value));
+            sheet.show();
+            return;
+        }
+        Sheet sheet = new Sheet(c, false).title(title);
+        EditText search = Ui.input(c, c.getString(R.string.search), "", Ui.NAME);
+        sheet.view(search);
+        ListView list = new ListView(c);
+        list.setDivider(null);
+        list.setSelector(new ColorDrawable(0));
+        List<String> found = new ArrayList<>(all);
+        Rows<String> rows = new Rows<>(found, (value, old) -> Ui.item(c, value.equals(current) ? R.drawable.ic_check : R.drawable.ic_none, name.apply(value), about == null ? null : about.apply(value), () -> {
+            sheet.dialog.dismiss();
+            then.accept(value);
+        }));
+        list.setAdapter(rows);
+        sheet.content.addView(list, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
+        int at = all.indexOf(current);
+        if (at > 3) list.setSelection(at - 3);
+        Ui.typed(search, text -> {
+            found.clear();
+            String wanted = text.trim().toLowerCase(Locale.ROOT);
+            for (String value : all) if ((value + " " + name.apply(value)).toLowerCase(Locale.ROOT).contains(wanted)) found.add(value);
+            rows.notifyDataSetChanged();
+        });
+        sheet.show();
+    }
+}

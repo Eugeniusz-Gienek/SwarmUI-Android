@@ -1,0 +1,245 @@
+package io.github.eugeniusz_gienek.swarmui;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import static org.junit.Assume.assumeNotNull;
+
+import io.github.eugeniusz_gienek.swarmui.net.Http;
+import io.github.eugeniusz_gienek.swarmui.net.Site;
+import io.github.eugeniusz_gienek.swarmui.net.Trouble;
+import io.github.eugeniusz_gienek.swarmui.net.Trust;
+import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Choice;
+import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
+import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
+import io.github.eugeniusz_gienek.swarmui.swarm.Json;
+import io.github.eugeniusz_gienek.swarmui.swarm.Meta;
+
+import org.json.JSONObject;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.GZIPOutputStream;
+
+/** The way to a real SwarmUI, through nginx. Only runs where tools/test-server has started one, and TEST_SERVER says where. */
+public class RealServerTest {
+    private static final String KEY = Site.basic("windy", "demo pass");
+    private String folder;
+    private Trust home, nobody;
+
+    @Before
+    public void find() throws Exception {
+        folder = System.getenv("TEST_SERVER");
+        assumeNotNull(folder);
+        home = new Trust(Trust.read(Files.readAllBytes(Paths.get(folder, "ca.pem"))), Collections.emptyList());
+        nobody = new Trust(Collections.emptyList(), Collections.emptyList());
+    }
+
+    private static Trouble.Kind trouble(String typed, String key, Trust trust) {
+        try {
+            Api.connect(Site.read(typed).bases, new Site("", key, null, trust), null);
+            return null;
+        } catch (Trouble e) {
+            return e.kind;
+        }
+    }
+
+    @Test
+    public void findsItsWayIn() throws Exception {
+        assertEquals(Trouble.Kind.UNKNOWN_CA, trouble("localhost:8443", KEY, nobody));
+        assertEquals(Trouble.Kind.PASSWORD, trouble("localhost:8443", null, home));
+        assertEquals(Trouble.Kind.WRONG_PASSWORD, trouble("localhost:8443", Site.basic("windy", "x"), home));
+        assertEquals(Trouble.Kind.WRONG_NAME, trouble("https://localhost:8445", null, home));
+        assertEquals(Trouble.Kind.PLAIN, trouble("https://localhost:7801", null, home));
+        assertEquals(Trouble.Kind.WANTS_TLS, trouble("http://localhost:8443", null, home));
+        assertEquals(Trouble.Kind.REFUSED, trouble("http://localhost:7999", null, home));
+        assertEquals(Trouble.Kind.NOT_SWARM, trouble("http://localhost:8188", null, home));
+        assertEquals(null, trouble("localhost:7801", null, nobody));
+        // From http to https on its own
+        Api api = Api.connect(Site.read("http://localhost:8080").bases, new Site("", KEY, null, home), null);
+        assertEquals("https://localhost:8443", api.site.base);
+        // Only this one certificate, whatever its name is
+        Trust exactly = new Trust(Collections.emptyList(), Trust.read(Files.readAllBytes(Paths.get(folder, "other.pem"))));
+        assertEquals(null, trouble("https://localhost:8445", null, exactly));
+    }
+
+    /** Waits for what a generation says. */
+    private static final class Ear implements Generator.Listener {
+        final List<Generator.Item> done = Collections.synchronizedList(new ArrayList<>());
+        final List<Trouble> troubles = Collections.synchronizedList(new ArrayList<>());
+        final CountDownLatch end = new CountDownLatch(1);
+        volatile int previews, added;
+
+        @Override
+        public void added(Generator.Item item) {
+            added++;
+        }
+
+        @Override
+        public void changed(Generator.Item item) {
+            if (item.preview != null) previews++;
+            if (item.done() && !done.contains(item)) done.add(item);
+        }
+
+        @Override
+        public void removed(Generator.Item item) {
+        }
+
+        @Override
+        public void status(int waiting, int live, int loading, JSONObject backend, List<String> features) {
+        }
+
+        @Override
+        public void trouble(Trouble trouble) {
+            troubles.add(trouble);
+        }
+
+        @Override
+        public void idle() {
+            end.countDown();
+        }
+
+        void end(int seconds) throws InterruptedException {
+            assertTrue("Still busy, " + done.size() + " done, " + troubles, end.await(seconds, TimeUnit.SECONDS));
+        }
+    }
+
+    private static Choice choice(Fields fields, String prompt, String images) {
+        Choice choice = new Choice();
+        choice.modelWidth = choice.modelHeight = 1024;
+        choice.set(fields, "model", "demo/meadow-xl");
+        choice.set(fields, "prompt", prompt);
+        choice.set(fields, "steps", "8");
+        choice.set(fields, "aspectratio", "16:9");
+        choice.set(fields, "images", images);
+        return choice;
+    }
+
+    @Test
+    public void generates() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        JSONObject list = api.call("ListT2IParams");
+        ByteArrayOutputStream packed = new ByteArrayOutputStream();
+        try (GZIPOutputStream out = new GZIPOutputStream(packed)) {
+            out.write(list.toString().getBytes("UTF-8"));
+        }
+        System.out.println("SAYS params " + java.util.Base64.getEncoder().encodeToString(packed.toByteArray()));
+        Fields fields = new Fields(list);
+        JSONObject status = api.call("GetCurrentStatus");
+        Set<String> can = fields.features(Json.texts(status, "supported_features"), fields.kindOf("Stable-Diffusion", "demo/meadow-xl"));
+        System.out.println("SAYS features " + can);
+        assertTrue(can.contains("sdxl"));
+        assertEquals("[demo/meadow-xl, demo/dusk-flux]".length(), fields.modelsOf("Stable-Diffusion").toString().length());
+        System.out.println("SAYS me " + api.call("GetMyUserData"));
+        System.out.println("SAYS model " + api.call("DescribeModel", "modelName", "demo/meadow-xl", "subtype", "Stable-Diffusion").getJSONObject("model").toString().replaceAll("base64,[^\"]+", "…"));
+        System.out.println("SAYS backends " + api.call("ListBackends", "nonreal", false, "full_data", true));
+        System.out.println("SAYS info " + api.call("GetServerResourceInfo"));
+
+        Ear ear = new Ear();
+        Generator generator = new Generator(api, ear);
+        generator.generate(choice(fields, "a meadow in the evening, 50% fog", "2").request(fields, can));
+        ear.end(90);
+        assertEquals(ear.troubles.toString(), 0, ear.troubles.size());
+        assertEquals(2, ear.done.size());
+        assertTrue("previews", ear.previews > 5);
+        Generator.Item item = ear.done.get(0);
+        System.out.println("SAYS picture " + item.src + " " + item.metadata);
+        Meta meta = Meta.read(item.metadata);
+        assertEquals("a meadow in the evening, 50% fog", meta.prompt());
+        assertEquals(1344, meta.params.getInt("width"));
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        Http.Answer answer = Http.get(api.site, api.address(item.src), null, file, null);
+        assertEquals(200, answer.status);
+        assertTrue(file.size() > 10_000);
+        assertEquals(200, Http.get(api.site, api.address(item.src) + "?preview=true", null).status);
+
+        JSONObject history = api.call("ListImages", "path", "", "depth", 10, "sortBy", "Date");
+        System.out.println("SAYS history " + history.toString().substring(0, Math.min(600, history.toString().length())));
+        String path = api.path(item.src);
+        boolean found = false;
+        for (JSONObject one : Json.objects(history.getJSONArray("files"))) found |= path.equals(Json.text(one, "src"));
+        assertTrue(path + " in the history", found);
+
+        // Twice from what's there already
+        choice(fields, "x", "1");
+        ear = new Ear();
+        generator = new Generator(api, ear);
+        JSONObject again = choice(fields, "from another one", "1").request(fields, can);
+        Json.put(again, "initimage", path);
+        Json.put(again, "initimagecreativity", "0.4");
+        generator.generate(again);
+        ear.end(60);
+        assertEquals(ear.troubles.toString(), 1, ear.done.size());
+
+        assertTrue(api.call("ToggleImageStarred", "path", path).getBoolean("new_state"));
+        api.call("DeleteImage", "path", api.path(ear.done.get(0).src));
+        api.call("AddNewPreset", Json.of("title", "Evening", "description", "Warm", "param_map", Json.of("steps", "12")), Http.READ, null);
+        assertEquals("Evening", Json.objects(api.call("GetMyUserData").getJSONArray("presets")).get(0).getString("title"));
+        api.call("DeletePreset", "preset", "Evening");
+        System.out.println("SAYS wildcard " + api.call("DescribeModel", "modelName", "weather", "subtype", "Wildcards"));
+        System.out.println("SAYS log " + api.call("ListRecentLogMessages", Json.of("types", new org.json.JSONArray("[\"Info\"]"), "last_sequence_ids", new JSONObject()), Http.READ, null).toString().substring(0, 700));
+    }
+
+    @Test
+    public void withoutWebsockets() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8444"), new Site("", null, null, home), null);
+        Fields fields = new Fields(api.call("ListT2IParams"));
+        Ear ear = new Ear();
+        Generator generator = new Generator(api, ear);
+        generator.generate(choice(fields, "no websockets", "1").request(fields, Collections.singleton("comfyui")));
+        ear.end(90);
+        assertTrue(generator.blind);
+        assertEquals(1, ear.troubles.size());
+        assertEquals(Trouble.Kind.NO_SOCKET, ear.troubles.get(0).kind);
+        assertEquals(1, ear.done.size());
+        assertNotNull(ear.done.get(0).src);
+    }
+
+    @Test
+    public void interrupts() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        Fields fields = new Fields(api.call("ListT2IParams"));
+        Ear ear = new Ear();
+        Generator generator = new Generator(api, ear);
+        Choice choice = choice(fields, "too long", "3");
+        choice.set(fields, "steps", "200");
+        generator.generate(choice.request(fields, Collections.singleton("comfyui")));
+        for (int i = 0; i < 200 && ear.previews < 3; i++) Thread.sleep(100);
+        assertTrue(ear.previews >= 3);
+        generator.interrupt();
+        ear.end(40);
+        assertEquals(0, ear.done.size());
+        assertEquals(ear.troubles.toString(), 0, ear.troubles.size());
+    }
+
+    @Test
+    public void saysWhatIsWrong() throws Exception {
+        Api api = Api.connect(Collections.singletonList("http://localhost:7801"), new Site("", null, null, nobody), null);
+        Ear ear = new Ear();
+        new Generator(api, ear).generate(Json.of("images", 1, "prompt", "x", "model", "not there"));
+        ear.end(30);
+        assertEquals(1, ear.troubles.size());
+        assertEquals(Trouble.Kind.SWARM, ear.troubles.get(0).kind);
+        System.out.println("SAYS wrong model: " + ear.troubles.get(0).getMessage());
+        try {
+            api.call("DescribeModel", "modelName", "not there");
+            fail();
+        } catch (Trouble e) {
+            assertEquals("Model not found.", e.getMessage());
+        }
+        assertFalse(api.permissions.isEmpty());
+        System.out.println("SAYS permissions " + api.permissions);
+    }
+}

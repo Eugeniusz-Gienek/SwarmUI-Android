@@ -1,0 +1,180 @@
+package io.github.eugeniusz_gienek.swarmui;
+
+import android.text.method.LinkMovementMethod;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import io.github.eugeniusz_gienek.swarmui.net.Trouble;
+import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
+import io.github.eugeniusz_gienek.swarmui.swarm.Json;
+
+import org.json.JSONObject;
+
+import java.util.Set;
+
+/** One model, LoRA or whatever: what it is, what its maker says about it, and what can be done with it. */
+final class ModelPage extends Page {
+    private final String type, name;
+    private LinearLayout inside;
+    private JSONObject model;
+    private boolean loading;
+
+    ModelPage(MainActivity activity, String type, String name) {
+        super(activity);
+        this.type = type;
+        this.name = name;
+    }
+
+    @Override
+    View make() {
+        inside = Ui.column(activity);
+        inside.addView(Ui.quiet(activity, text(R.string.loading)));
+        load();
+        return scrolling(top(Fields.last(name), true), inside);
+    }
+
+    private void load() {
+        Api api = swarm.api;
+        if (api == null) return;
+        Work.run(() -> api.call("DescribeModel", "modelName", name, "subtype", type).optJSONObject("model"), o -> {
+            model = o;
+            fill();
+        }, e -> {
+            inside.removeAllViews();
+            inside.addView(TroubleWords.helpful(activity, e, this::load));
+        });
+    }
+
+    private void fill() {
+        inside.removeAllViews();
+        if (model == null) return;
+        String picture = Json.text(model, "preview_image", "");
+        if (!picture.isEmpty() && !picture.contains("placeholder") && swarm.api != null) {
+            ImageView view = new ImageView(activity);
+            view.setAdjustViewBounds(true);
+            view.setMaxHeight(dp(320));
+            view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            Pictures.get(activity).show(view, swarm.api, Pictures.address(swarm.api, picture), dp(400), null);
+            LinearLayout.LayoutParams params = Ui.wide();
+            params.bottomMargin = dp(12);
+            inside.addView(view, params);
+        }
+        String title = Json.text(model, "title", "");
+        if (!title.isEmpty()) inside.addView(Ui.bold(activity, title, 18));
+        inside.addView(Ui.quiet(activity, name));
+        LinearLayout buttons = Ui.column(activity);
+        if (type.equals("Stable-Diffusion")) {
+            boolean used = swarm.fields != null && Fields.clean(name).equals(swarm.choice.get(swarm.fields, "model"));
+            if (!used) buttons.addView(Ui.button(activity, text(R.string.use_model), true, () -> {
+                swarm.chooseModel(name);
+                activity.go(MainActivity.CREATE);
+            }), Ui.below(activity, 12));
+            if (swarm.may("load_models_now") && !model.optBoolean("loaded")) {
+                buttons.addView(Ui.button(activity, text(loading ? R.string.loading_model : R.string.load_now), false, this::loadNow), Ui.below(activity, 8));
+            }
+        } else if (type.equals("LoRA")) {
+            buttons.addView(Ui.button(activity, text(R.string.use_lora), true, () -> {
+                activity.go(MainActivity.CREATE);
+                activity.create().addLora(name);
+            }), Ui.below(activity, 12));
+        } else if (type.equals("Embedding")) {
+            buttons.addView(Ui.button(activity, text(R.string.add_to_prompt), true, () -> add("<embed:" + Fields.clean(name) + ">")), Ui.below(activity, 12));
+        }
+        inside.addView(buttons);
+
+        String trigger = Json.text(model, "trigger_phrase", "");
+        if (!trigger.isEmpty()) {
+            LinearLayout card = Ui.card(activity);
+            card.addView(Ui.heading(activity, text(R.string.trigger)));
+            TextView words = Ui.body(activity, trigger);
+            words.setTextIsSelectable(true);
+            card.addView(words, Ui.below(activity, 4));
+            TroubleWords.add(card, Ui.button(activity, text(R.string.add_to_prompt), false, () -> add(trigger)));
+            inside.addView(card, Ui.below(activity, 12));
+        }
+        LinearLayout facts = Ui.card(activity);
+        fact(facts, R.string.m_kind, Json.text(model, "class", ""));
+        fact(facts, R.string.m_size, model.optInt("standard_width") > 0 ? model.optInt("standard_width") + "×" + model.optInt("standard_height") : "");
+        fact(facts, R.string.m_hint, Json.text(model, "usage_hint", ""));
+        fact(facts, R.string.m_author, Json.text(model, "author", ""));
+        fact(facts, R.string.m_date, Json.text(model, "date", ""));
+        fact(facts, R.string.m_license, Json.text(model, "license", ""));
+        fact(facts, R.string.m_tags, String.join(", ", Json.texts(model, "tags")));
+        fact(facts, R.string.m_merged, Json.text(model, "merged_from", ""));
+        long changed = (long) Json.number(model, "time_modified", 0);
+        fact(facts, R.string.m_changed, changed > 0 ? Ui.when(activity, changed) : "");
+        if (facts.getChildCount() > 0) inside.addView(facts, Ui.below(activity, 12));
+        String description = Json.text(model, "description", "");
+        if (!description.isEmpty()) {
+            LinearLayout card = Ui.card(activity);
+            card.addView(Ui.heading(activity, text(R.string.description)));
+            TextView words = Ui.body(activity, FieldViews.html(description));
+            words.setMovementMethod(LinkMovementMethod.getInstance());
+            words.setLinkTextColor(activity.getColor(R.color.accent_ink));
+            card.addView(words, Ui.below(activity, 4));
+            inside.addView(card, Ui.below(activity, 12));
+        }
+        Set<String> stars = swarm.starred.get(type);
+        boolean on = stars != null && stars.contains(name);
+        inside.addView(Ui.withIcon(Ui.button(activity, text(on ? R.string.unstar : R.string.star), false, () -> {
+            swarm.star(type, name);
+            fill();
+        }), on ? R.drawable.ic_star_on : R.drawable.ic_star, R.color.accent_ink), Ui.below(activity, 12));
+        if (swarm.may("delete_models")) {
+            inside.addView(Ui.button(activity, text(R.string.delete_model), false, () -> Sheet.ask(activity, text(R.string.delete_model_ask, Fields.last(name)), text(R.string.delete_model_words), text(R.string.delete), () -> {
+                Api api = swarm.api;
+                Work.run(() -> api.call("DeleteModel", "modelName", name, "subtype", type), o -> {
+                    activity.close(this);
+                    swarm.refresh(true, () -> { });
+                }, this::say);
+            })), Ui.below(activity, 8));
+        }
+    }
+
+    private void fact(LinearLayout to, int title, String value) {
+        if (value.trim().isEmpty()) return;
+        to.addView(Ui.quiet(activity, text(title)), Ui.below(activity, to.getChildCount() == 0 ? 0 : 8));
+        TextView view = Ui.body(activity, value);
+        view.setTextIsSelectable(true);
+        to.addView(view);
+    }
+
+    private void add(String words) {
+        if (swarm.fields == null) return;
+        String prompt = swarm.choice.get(swarm.fields, "prompt");
+        activity.go(MainActivity.CREATE);
+        activity.create().prompt(prompt.isEmpty() ? words : prompt.replaceAll("[,\\s]+$", "") + ", " + words);
+    }
+
+    private void loadNow() {
+        Api api = swarm.api;
+        if (loading || api == null) return;
+        loading = true;
+        fill();
+        Work.run(() -> {
+            // Over a websocket, since large models take longer than a proxy likes to wait
+            try (Api.Line line = api.line("SelectModelWS", Json.of("model", name))) {
+                for (JSONObject o; (o = line.next()) != null; ) {
+                    if (o.has("error")) throw new Trouble(Trouble.Kind.SWARM, Json.text(o, "error"));
+                    if (o.has("success")) return true;
+                }
+            }
+            return true;
+        }, o -> {
+            loading = false;
+            Ui.say(activity, R.string.model_loaded);
+            load();
+        }, e -> {
+            loading = false;
+            fill();
+            say(e);
+        });
+    }
+
+    private void say(Trouble e) {
+        new Sheet(activity).title(TroubleWords.title(activity, e)).words(TroubleWords.advice(activity, e)).show();
+    }
+}

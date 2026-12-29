@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#F6F2EA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="raised">#EFE8DA</color>
+    <color name="raised_soft">#F7F3EA</color>
+    <color name="bar">#FCFAF5</color>
+    <color name="line">#E3DBCB</color>
+    <color name="ink">#211C14</color>
+    <color name="quiet">#665D4E</color>
+    <color name="faint">#8C8373</color>
+    <!-- Honey. As a ground for dark letters it can be bright, as a letter it has to be darker -->
+    <color name="accent">#F2AE2E</color>
+    <color name="on_accent">#241A06</color>
+    <color name="accent_ink">#875200</color>
+    <color name="ripple">#33875200</color>
+    <color name="good">#1E7A46</color>
+    <color name="warn">#D98A12</color>
+    <color name="warn_ink">#875200</color>
+    <color name="bad">#B3261E</color>
+    <color name="bad_soft">#FBE4DF</color>
+    <!-- Over pictures, the same by day and by night -->
+    <color name="shade">#99000000</color>
+    <color name="on_dark">#FFFFFF</color>
+    <color name="icon_ground">#1C1710</color>
+</resources>

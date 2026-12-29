@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#14110C</color>
+    <color name="card">#201C15</color>
+    <color name="raised">#302A20</color>
+    <color name="raised_soft">#28231A</color>
+    <color name="bar">#1A1711</color>
+    <color name="line">#3A3327</color>
+    <color name="ink">#F1EADD</color>
+    <color name="quiet">#B5AB99</color>
+    <color name="faint">#8C8373</color>
+    <color name="accent">#F5B335</color>
+    <color name="on_accent">#241A06</color>
+    <color name="accent_ink">#F7BE52</color>
+    <color name="ripple">#33F5B335</color>
+    <color name="good">#6CC58F</color>
+    <color name="warn">#F5B335</color>
+    <color name="warn_ink">#F7BE52</color>
+    <color name="bad">#F2998F</color>
+    <color name="bad_soft">#3D211C</color>
+</resources>

@@ -1,0 +1,335 @@
+package io.github.eugeniusz_gienek.swarmui.swarm;
+
+import io.github.eugeniusz_gienek.swarmui.net.Http;
+import io.github.eugeniusz_gienek.swarmui.net.Site;
+import io.github.eugeniusz_gienek.swarmui.net.Trouble;
+import io.github.eugeniusz_gienek.swarmui.net.WebSocket;
+
+import org.json.JSONObject;
+
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/** One SwarmUI, once it has let us in. All calls block, so not on the main thread. */
+public final class Api {
+    private static final String SESSION = "/API/GetNewSession";
+
+    public final Site site;
+    private volatile String session;
+    public volatile String user = "", version = "";
+    private volatile boolean appendUser = true;
+    public volatile Set<String> permissions = new HashSet<>();
+
+    private Api(Site site) {
+        this.site = site;
+    }
+
+    /**
+     * Finds SwarmUI behind one of these addresses.
+     *
+     * @throws Trouble the one that says most, if there were several
+     */
+    public static Api connect(List<String> bases, Site site, Http.Call call) throws Trouble {
+        Trouble best = null;
+        for (String base : bases) {
+            try {
+                return connect(site.at(base), call, 0);
+            } catch (Trouble e) {
+                if (e.kind == Trouble.Kind.CANCELLED) throw e;
+                if (best == null || telling(e) > telling(best)) best = e;
+            }
+        }
+        if (best == null) throw new Trouble(Trouble.Kind.ADDRESS, "");
+        throw best;
+    }
+
+    /** "Wrong password" is worth more than "nobody on that port". */
+    private static int telling(Trouble trouble) {
+        switch (trouble.kind) {
+            case LOGIN: return 9;
+            case PASSWORD:
+            case WRONG_PASSWORD: return 8;
+            case UNKNOWN_CA:
+            case WRONG_NAME:
+            case EXPIRED: return 7;
+            case GATEWAY:
+            case GATEWAY_TIMEOUT:
+            case FORBIDDEN: return 6;
+            case NOT_SWARM:
+            case NOT_FOUND:
+            case WANTS_TLS: return 4;
+            case TLS:
+            case PLAIN: return 3;
+            case TIMEOUT:
+            case UNREACHABLE: return 2;
+            default: return 1;
+        }
+    }
+
+    private static Api connect(Site site, Http.Call call, int moved) throws Trouble {
+        Api api = new Api(site);
+        try {
+            api.renew(call);
+            return api;
+        } catch (Moved e) {
+            if (moved > 3) throw new Trouble(Trouble.Kind.NOT_SWARM, e.to);
+            return connect(site.at(e.to), call, moved + 1);
+        }
+    }
+
+    private static final class Moved extends Exception {
+        final String to;
+
+        Moved(String to) {
+            super(to, null, false, false);
+            this.to = to;
+        }
+    }
+
+    private synchronized void renew(Http.Call call) throws Trouble, Moved {
+        Http.Answer answer = Http.post(site, SESSION, "{}".getBytes(StandardCharsets.UTF_8), Http.READ, call);
+        if (answer.status >= 300 && answer.status < 400 && answer.location != null) {
+            // Mostly nginx sending http to https. Only to the same machine: the password isn't for anybody else
+            String to = answer.location;
+            int at = to.indexOf(SESSION);
+            if (at > 0 && new Site(to.substring(0, at), null, null, null).host().equalsIgnoreCase(site.host()) && !to.startsWith(site.base + "/")) {
+                throw new Moved(to.substring(0, at));
+            }
+            throw new Trouble(Trouble.Kind.NOT_SWARM, "→ " + to).status(answer.status);
+        }
+        JSONObject o = open(answer);
+        String id = Json.text(o, "session_id");
+        if (id == null) throw new Trouble(o.has("error") ? Trouble.Kind.LOGIN : Trouble.Kind.NOT_SWARM, Json.text(o, "error", ""));
+        session = id;
+        user = Json.text(o, "user_id", "local");
+        version = Json.text(o, "version", "");
+        appendUser = Json.flag(o, "output_append_user", true);
+        permissions = new HashSet<>(Json.texts(o, "permissions"));
+    }
+
+    /** The JSON in an answer. Whatever isn't JSON didn't come from SwarmUI but from something in front of it. */
+    private JSONObject open(Http.Answer answer) throws Trouble {
+        JSONObject o = answer.body.length > 0 && answer.body[0] == '{' ? Json.read(answer.text()) : null;
+        if (o != null && (answer.status < 300 || o.has("error") || o.has("error_id"))) return o;
+        Trouble trouble = Http.judge(site, answer);
+        throw trouble != null ? trouble : new Trouble(Trouble.Kind.NOT_SWARM, answer.server);
+    }
+
+    public boolean may(String permission) {
+        // Very old servers don't tell, so let them decide themselves
+        return permissions.isEmpty() || permissions.contains("*") || permissions.contains(permission);
+    }
+
+    public JSONObject call(String route, Object... input) throws Trouble {
+        return call(route, Json.of(input), Http.READ, null);
+    }
+
+    public JSONObject call(String route, JSONObject input, int timeout, Http.Call call) throws Trouble {
+        for (int attempt = 0; ; attempt++) {
+            String used = session;
+            Json.put(input, "session_id", used);
+            JSONObject o = open(Http.post(site, "/API/" + route, input.toString().getBytes(StandardCharsets.UTF_8), timeout, call));
+            if (expired(o) && attempt == 0) {
+                again(used, call);
+                continue;
+            }
+            complain(o);
+            return o;
+        }
+    }
+
+    private static boolean expired(JSONObject o) {
+        return "invalid_session_id".equals(Json.text(o, "error_id"));
+    }
+
+    /** SwarmUI has been restarted, or it's been a long time. */
+    private synchronized void again(String used, Http.Call call) throws Trouble {
+        if (!used.equals(session)) return;
+        try {
+            renew(call);
+        } catch (Moved e) {
+            throw new Trouble(Trouble.Kind.NOT_SWARM, e.to);
+        }
+    }
+
+    static void complain(JSONObject o) throws Trouble {
+        if (!o.has("error") && !o.has("error_id")) return;
+        String id = Json.text(o, "error_id");
+        Trouble trouble = new Trouble("bad_permissions".equals(id) ? Trouble.Kind.FORBIDDEN : Trouble.Kind.SWARM, Json.text(o, "error", id));
+        trouble.id = id;
+        throw trouble;
+    }
+
+    /** Gets told about every message of a websocket. */
+    public interface Listener {
+        /** @return false to stop listening */
+        boolean on(JSONObject message) throws Trouble;
+    }
+
+    /** Opens a websocket route and sends the input. The first message is looked at already, so an old session is no trouble. */
+    public Line line(String route, JSONObject input) throws Trouble {
+        for (int attempt = 0; ; attempt++) {
+            String used = session;
+            Json.put(input, "session_id", used);
+            WebSocket socket = WebSocket.open(site, "/API/" + route);
+            boolean fine = false;
+            try {
+                socket.send(input.toString());
+                String first = socket.next();
+                JSONObject o = first == null ? null : Json.read(first);
+                if (o != null && expired(o) && attempt == 0) {
+                    again(used, null);
+                    continue;
+                }
+                fine = true;
+                return new Line(this, socket, o);
+            } finally {
+                if (!fine) socket.close();
+            }
+        }
+    }
+
+    /** An open websocket route. */
+    public static final class Line implements AutoCloseable {
+        private final Api api;
+        private final WebSocket socket;
+        private JSONObject first;
+
+        Line(Api api, WebSocket socket, JSONObject first) {
+            this.api = api;
+            this.socket = socket;
+            this.first = first;
+        }
+
+        /** The next message, or null at the end. */
+        public JSONObject next() throws Trouble {
+            if (first != null) {
+                JSONObject o = first;
+                first = null;
+                return o;
+            }
+            while (true) {
+                String text = socket.next();
+                if (text == null) return null;
+                JSONObject o = Json.read(text);
+                if (o != null) return o;
+            }
+        }
+
+        public void send(JSONObject o) throws Trouble {
+            Json.put(o, "session_id", api.session);
+            socket.send(o.toString());
+        }
+
+        public boolean open() {
+            return socket.open();
+        }
+
+        @Override
+        public void close() {
+            socket.close();
+        }
+    }
+
+    /** Logs in to a SwarmUI with accounts. Gives back the token that stands for the login from then on. */
+    public static String login(Site site, String user, String password) throws Trouble {
+        byte[] input = Json.of("username", user, "password", password).toString().getBytes(StandardCharsets.UTF_8);
+        Http.Answer answer = Http.post(site, "/API/Login", input, Http.READ, null);
+        JSONObject o = answer.body.length > 0 && answer.body[0] == '{' ? Json.read(answer.text()) : null;
+        if (o == null) {
+            Trouble trouble = Http.judge(site, answer);
+            throw trouble != null ? trouble : new Trouble(Trouble.Kind.NOT_SWARM, answer.server);
+        }
+        complain(o);
+        for (Map.Entry<String, List<String>> header : answer.headers.entrySet()) {
+            if (header.getKey() == null || !header.getKey().equalsIgnoreCase("Set-Cookie")) continue;
+            for (String cookie : header.getValue()) {
+                if (!cookie.startsWith("swarm_token=")) continue;
+                String token = cookie.substring("swarm_token=".length()).split(";", 2)[0];
+                if (!token.isEmpty()) return decode(token);
+            }
+        }
+        throw new Trouble(Trouble.Kind.LOGIN, "No token");
+    }
+
+    // ---- Addresses of files ----
+
+    /** Where a file from the history can be fetched. path is relative to the user's folder: raw/2026-12-29/1.png */
+    public String view(String path) {
+        return (appendUser ? "/View/" + escape(user) : "/Output") + "/" + escape(path);
+    }
+
+    /** The same as SwarmUI itself writes it, not escaped. */
+    public String view(String path, boolean raw) {
+        return raw ? (appendUser ? "View/" + user : "Output") + "/" + path : view(path);
+    }
+
+    /** Where to fetch what a generation or a model list calls src. SwarmUI doesn't escape anything there. */
+    public String address(String src) {
+        String path = src.startsWith("/") ? src.substring(1) : src;
+        String query = "";
+        int at = path.indexOf('?');
+        if (path.startsWith("ViewSpecial/") && at > 0) {
+            query = path.substring(at);
+            path = path.substring(0, at);
+        }
+        return "/" + escape(path) + query;
+    }
+
+    /** The way back: "View/local/raw/x.png" is raw/x.png in the history. Null if it's something else. */
+    public String path(String src) {
+        String path = src.startsWith("/") ? src.substring(1) : src;
+        String own = appendUser ? "View/" + user + "/" : "Output/";
+        if (path.startsWith(own)) return path.substring(own.length());
+        return path.startsWith("View/") && !appendUser ? path.substring(5) : null;
+    }
+
+    static String escape(String path) {
+        StringBuilder all = new StringBuilder();
+        for (String part : path.split("/", -1)) {
+            if (all.length() > 0 || part.isEmpty()) all.append('/');
+            try {
+                all.append(URLEncoder.encode(part, "UTF-8").replace("+", "%20"));
+            } catch (UnsupportedEncodingException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return all.toString();
+    }
+
+    private static String decode(String text) {
+        if (text.indexOf('%') < 0) return text;
+        try {
+            return URLDecoder.decode(text.replace("+", "%2B"), "UTF-8");
+        } catch (UnsupportedEncodingException | IllegalArgumentException e) {
+            return text;
+        }
+    }
+
+    /** What kind of file it is, by its name: "image", "video", "audio", "html". */
+    public static String sort(String name) {
+        String low = name.toLowerCase(Locale.ROOT);
+        if (low.startsWith("data:")) return low.substring(5).split("/", 2)[0];
+        int query = low.indexOf('?');
+        if (query > 0) low = low.substring(0, query);
+        switch (low.substring(low.lastIndexOf('.') + 1)) {
+            case "webm":
+            case "mp4":
+            case "mov": return "video";
+            case "mp3":
+            case "aac":
+            case "wav":
+            case "ogg":
+            case "flac": return "audio";
+            case "html": return "html";
+            default: return "image";
+        }
+    }
+}

@@ -1,0 +1,77 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.eugeniusz_gienek.swarmui'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "io.github.eugeniusz_gienek.swarmui"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    signingConfigs {
+        release {
+            if (System.getenv("SWARMUI_STORE_FILE") != null) {
+                storeFile file(System.getenv("SWARMUI_STORE_FILE"))
+                storePassword System.getenv("SWARMUI_STORE_PASSWORD")
+                keyAlias System.getenv("SWARMUI_KEY_ALIAS")
+                keyPassword System.getenv("SWARMUI_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (System.getenv("SWARMUI_STORE_FILE") != null) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            vcsInfo.include = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        textReport true
+        // A word that's missing in one language is a mistake, not a detail
+        error 'MissingTranslation', 'ExtraTranslation', 'StringFormatMatches'
+    }
+
+    // Encrypted with a key of Google's, nobody else can read it
+    dependenciesInfo {
+        includeInApk = false
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+// The app itself needs nothing but Android
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // On the phone it's part of Android
+    testImplementation 'org.json:json:20250517'
+
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SwarmUI.Base" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.SwarmUI" parent="Theme.SwarmUI.Base">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">@color/accent_ink</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+
+    <!-- For screens that switch black points off -->
+    <style name="Theme.SwarmUI.Black">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
+    <style name="Theme.SwarmUI.Sheet">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@style/Sheet</item>
+    </style>
+
+    <style name="Sheet">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
+</resources>
