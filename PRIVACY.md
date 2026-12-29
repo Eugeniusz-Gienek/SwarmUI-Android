@@ -1,0 +1,41 @@
+# Privacy
+
+The app talks to the SwarmUI servers that you enter, and to nothing else. There's no account with me, no tracking, no crash
+reports, no ads, and no library that could do something like that behind your back. I don't get anything, not even that you use it.
+
+## What stays on the phone
+
+In the app's own storage, where other apps can't look:
+
+- your servers: name, address, user name, certificates. Passwords, keys and tokens are encrypted with a key from Android's key store
+- what you've set on the Create page **without** the prompt, the negative prompt, other free text and pictures: which model, size, steps, LoRAs and so on.
+  It's encrypted the same way
+- the app's own settings
+
+## What stays only if you want it
+
+- **Prompts and init images**: Settings → Privacy → "Remember prompts and init images", off at first. Prompts are encrypted. Init images are copies
+  in the app's own storage
+- **Pictures you've looked at**: "Keep pictures I've looked at", off at first. Without it they're cleared when the app closes, or at the next start if Android has closed it
+- **Finished pictures in the phone's gallery**: only when you tap Save, or switch on "Save to the phone". There, other apps with access to your
+  photos can see them, and some upload them to their cloud. "Save without the prompt" leaves out the prompt and the settings, which SwarmUI writes into the
+  files
+
+If Android closes the app in the background to make room, it hands the app back what was written, from the phone's memory. It isn't put into the storage.
+
+None of it goes into Android's cloud backup or to a new phone. Uninstalling the app removes everything, except the pictures that you've saved to the phone.
+
+## What other apps get
+
+- The **keyboard** is asked not to learn from prompts. If it does it anyway, the app can't know that
+- **Notifications** say how far it is and when it's done, without the prompt. The picture is in there only with "With the picture"
+- When you **share** a picture, the chosen app gets this one picture. "Only the picture" leaves out the prompt
+- What you **copy** is in Android's clipboard, like everything you copy. Prompts are marked as sensitive there, so Android doesn't show them in its little preview
+- "Open in the browser" gives the browser the address of your server, not the password
+
+## What happens on the server
+
+That's not up to the app. SwarmUI saves pictures with their prompts in its output folder, writes a log, and whoever runs the server can see both.
+"Don't keep new pictures on the server" in Settings → Privacy asks SwarmUI not to save new ones.
+
+A model that you download with the app is fetched by the server, from the address that you've entered.

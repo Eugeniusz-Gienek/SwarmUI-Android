@@ -148,7 +148,7 @@ public class SwarmTest {
         SystemClock.sleep(1000);
         Phone.picture("08-picture");
         Phone.tap(words(R.string.details));
-        Phone.see("Meadow", 5);
+        Phone.see("demo/meadow-xl", 5);
         Phone.picture("09-details");
         Phone.back();
         Phone.tap(words(R.string.more_short));
@@ -403,16 +403,46 @@ public class SwarmTest {
     }
 
     @Test
-    public void m_languagesAndTurning() {
+    public void m_turning() {
         MainActivity activity = Phone.open();
         ready();
         Phone.see("Core Parameters");
+        Phone.on(() -> swarm().choice.set(swarm().fields, "prompt", "a lake"));
+        Phone.tapBegins(words(R.string.generate));
+        Phone.wait("a picture", 60, () -> Phone.get(() -> !swarm().generating() && !swarm().items.isEmpty() && swarm().items.get(0).done()));
         TestTurn.turn(true);
         SystemClock.sleep(2500);
         Phone.picture("27-turned");
+        Phone.comfortable(activity, "turned");
+        Phone.tap(words(R.string.finished_picture));
+        SystemClock.sleep(1500);
+        Phone.picture("28-turned-picture");
+        Phone.back();
         TestTurn.turn(false);
         SystemClock.sleep(1500);
         assertNotNull(activity);
+    }
+
+    @Test
+    public void n_lock() {
+        Phone.shell("locksettings set-pin 1234");
+        try {
+            SystemClock.sleep(1000);
+            Phone.on(() -> {
+                swarm().store.set(Store.LOCK, true);
+                Lock.lastOpen = -Lock.PATIENCE;
+            });
+            Phone.open();
+            Phone.see(words(R.string.unlock));
+            SystemClock.sleep(2000);
+            Phone.picture("29-locked");
+            Phone.shell("input text 1234");
+            Phone.shell("input keyevent 66");
+            Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees("Core Parameters"));
+        } finally {
+            Phone.on(() -> swarm().store.set(Store.LOCK, false));
+            Phone.shell("locksettings clear --old 1234");
+        }
     }
 
     @Test

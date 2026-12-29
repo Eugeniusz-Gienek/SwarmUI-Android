@@ -68,6 +68,11 @@ final class PicturePage extends Page {
         return true;
     }
 
+    @Override
+    boolean dark() {
+        return true;
+    }
+
     private Shot shot() {
         return shots.get(at);
     }

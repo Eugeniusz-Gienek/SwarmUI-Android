@@ -1,4 +1,143 @@
+[![Build](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/actions/workflows/build.yml/badge.svg)](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/actions/workflows/build.yml)
+
 # SwarmUI Android
 
-A native Android app for [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI), the AI image and video generation server.
-Unofficial, not made by the SwarmUI project. Work in progress.
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="96" align="right" alt="icon">
+
+A native Android app for [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI), the server that generates images and videos on
+your own graphics card. It's not the web page in a frame: every button, field and list is Android's own.
+
+**This is an unofficial app.** It's not made, checked or supported by the SwarmUI project. If something in the app doesn't work,
+please tell [me](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/issues) and not them.
+
+You need a SwarmUI that's running somewhere, on your computer or on a server. The app doesn't generate anything on the phone.
+
+## What it does
+
+- **All of SwarmUI's fields.** The app asks the server which ones it has, so a new parameter, or one from an extension, is there without
+  an update of the app. Basic and advanced ones, groups, search, and an explanation for each
+- **Live previews** while it generates, several pictures at once, the queue, and a stop button that stops
+- **Prompts on a phone**: tap a word and make it stronger or weaker, suggestions while you type (if SwarmUI has a word list),
+  LoRAs, embeddings, wildcards, regions and segments from a menu instead of from memory
+- **Init images and masks**: from the phone, the gallery or another app, and you paint the mask with your finger
+- **Gallery** of everything on the server, with search, folders and stars. Take over the settings of any picture, with one tap, also from a file
+- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, downloading new ones to the server
+- **Presets**, the same ones as in the browser
+- **The server**: memory, graphics cards, backends, the log live
+- Generating goes on when you leave the app, and it tells you when it's done. If the phone loses the connection in the middle, the app
+  gets the pictures afterwards
+- Several servers, light, dark and black
+
+## Behind a proxy
+
+Most people who reach their SwarmUI from outside have something in front of it, so that's not an afterthought here:
+
+- **https with your own root CA.** Choose the CA's file in the app and that's it. If it's already installed in Android, that works too.
+  Or trust exactly one certificate by its fingerprint
+- **User name and password** of the proxy (basic auth), or any other `Authorization` header
+- **SwarmUI's own accounts**
+- **Addresses in a folder**, like `https://home.example/swarm`
+
+If something doesn't work, the app says what it is (the CA is unknown, the certificate has another name, the proxy is there and SwarmUI
+isn't...) and what helps, instead of "network error".
+
+For nginx, these lines belong into the `location`. Without the first three there are no live previews, SwarmUI sends them over a websocket.
+Pictures still get made.
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:7801;
+
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+
+    proxy_set_header Host $host;
+    proxy_read_timeout 1h;
+    client_max_body_size 200m;
+}
+```
+
+## Your prompts are yours
+
+- The app talks to your servers and to **nobody else**. No tracking, no crash reports, no ads, no library of anybody's in it. The whole network
+  code is in [one folder](app/src/main/java/io/github/eugeniusz_gienek/swarmui/net), if you'd like to check
+- **Prompts and init images aren't kept on the phone.** There's a switch to remember them, it's off, and if you turn it on, prompts are
+  encrypted with a key that never leaves the phone's key store. What stays without it are the numbers and choices: steps, size, model
+- Pictures you've looked at are cleared when the app closes. That's a switch, too
+- The keyboard is asked not to learn from what you write (it's up to the keyboard if it listens), and the autofill service doesn't get to see it
+- The notification doesn't show the picture or the prompt, unless you want the picture there
+- Sharing a picture offers "only the picture" first. SwarmUI writes the prompt and all settings into its files, so whoever gets the full file
+  gets the prompt
+- App lock with the phone's fingerprint or PIN, if you want one. It also hides the app in the app switcher
+- Nothing goes into Android's cloud backup
+
+**What the app can't do anything about:** SwarmUI itself saves every picture on the server, with the prompt inside, and often a part of it in the file's name.
+Whoever can get at that folder can read it. If you don't want that, there's a switch in Settings → Privacy ("Don't keep new pictures on
+the server"). Then only what you save yourself stays. And if you connect over plain http, everybody on the way can read along. The app shows
+if it's encrypted or not.
+
+More in [PRIVACY.md](PRIVACY.md).
+
+## What it can't do
+
+- Install SwarmUI, add backends or change the server's configuration. There's a button that opens it in the browser for that
+- ComfyUI's node editor. A finger is the wrong tool
+- The grid generator and other tools from the Tools tab. Their results open from the gallery
+
+## Download
+
+APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/releases), for Android 8 and newer.
+[Obtainium](https://github.com/ImranR98/Obtainium) can follow them for you:
+
+[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.swarmui%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2FSwarmUI-Android%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22SwarmUI%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72">](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=REPO_FINGERPRINT)
+
+There's also an F-Droid repository with the same APKs, for F-Droid and the other apps that read F-Droid repos.
+[Open it on your phone](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=REPO_FINGERPRINT), or add it in the app under
+Settings → Repositories:
+
+```
+https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=REPO_FINGERPRINT
+```
+
+It gets a new version a few minutes after the release is out.
+
+## Permissions - just these
+
+- **Network**, to talk to your server, and to see if it's Wi-Fi
+- **Notifications**, for the progress and for when it's done. It works without
+- **Running in the background** while something is being generated, only then
+- **Fingerprint or PIN**, only if you switch the app lock on. The app only hears yes or no from Android
+- **Storage**, only up to Android 9, and only when you save a picture
+
+## Checking the APK
+
+All APKs from here are signed with the same key. To check one with [AppVerifier](https://github.com/soupslurpr/AppVerifier), copy
+this:
+
+```
+io.github.eugeniusz_gienek.swarmui
+AC:7E:8C:83:60:54:20:4E:C2:68:5D:34:C6:4A:86:1A:31:1D:43:CE:5C:05:BE:E0:A3:CD:D3:A1:79:B5:0F:BD
+```
+
+Or on a computer: `apksigner verify --print-certs swarmui-android-*.apk` should show the SHA-256 digest
+`ac7e8c836054204ec2685d34c64a861a311d43ce5c05bee0a3cdd3a179b50fbd`.
+
+## Building
+
+JDK 17 and the Android SDK, then `./gradlew assembleDebug`. The app uses nothing but Android itself, no libraries.
+
+Every push gets tried on emulated phones, Android 8 and 16, with a real SwarmUI behind a real nginx, with https from its own root CA and a password.
+Only the graphics card is missing there: [tools/test-server](tools/test-server) has a script that pretends to be ComfyUI and paints hills
+instead of asking a model. That's also where the pictures in the screenshots come from. You can start it on your computer to try something without
+waiting for a real model.
+
+## Thanks
+
+To mcmonkey and everybody who works on [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) (MIT). This app would be an empty window without it. "SwarmUI" in the name
+only says what the app is for.
+
+## License
+
+[GPL-3.0](LICENSE)

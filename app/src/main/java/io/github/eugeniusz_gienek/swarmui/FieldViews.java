@@ -62,6 +62,8 @@ final class FieldViews {
         head.setMinimumHeight(dp(44));
         TextView name = Ui.body(activity, param.name);
         name.setPadding(0, dp(6), dp(8), dp(6));
+        name.setMinHeight(dp(44));
+        name.setGravity(android.view.Gravity.CENTER_VERTICAL);
         name.setOnClickListener(v -> explain(param));
         head.addView(name, Ui.rest());
         field.addView(head);

@@ -36,6 +36,7 @@ final class ConnectPage extends Page {
     private EditText address;
     private LinearLayout help, details;
     private TextView connect;
+    private View connectRow;
     private View waiting;
 
     /** server is null for a new one. trouble is what has just happened with it, or null. */
@@ -68,12 +69,16 @@ final class ConnectPage extends Page {
             go();
             return true;
         });
+        Ui.typed(address, text -> {
+            if (connectRow != null) Ui.show(connectRow, true);
+        });
         page.addView(address, Ui.below(activity, 12));
         help = Ui.column(activity);
         page.addView(help, Ui.wide());
         details = Ui.column(activity);
         page.addView(details, Ui.wide());
         LinearLayout row = Ui.row(activity);
+        connectRow = row;
         connect = Ui.button(activity, text(R.string.connect), true, () -> {
             if (call != null) stop();
             else go();
@@ -432,6 +437,7 @@ final class ConnectPage extends Page {
     private void busy(boolean now) {
         if (!now) call = null;
         Ui.show(waiting, now);
+        if (now) Ui.show(connectRow, true);
         connect.setText(now && call != null ? R.string.cancel : now ? R.string.connecting : R.string.connect);
         if (now) connect.post(() -> connect.setText(call != null ? R.string.cancel : R.string.connecting));
     }
@@ -442,6 +448,8 @@ final class ConnectPage extends Page {
         trouble = e;
         // What was found out about the address stays, what was typed isn't thrown away
         fill();
+        // The button that goes on is next to the password then, and one of them is enough
+        Ui.show(connectRow, e.kind != Trouble.Kind.PASSWORD && e.kind != Trouble.Kind.WRONG_PASSWORD && e.kind != Trouble.Kind.LOGIN);
         help.requestFocus();
         help.post(() -> help.requestRectangleOnScreen(new android.graphics.Rect(0, 0, help.getWidth(), Math.min(help.getHeight(), dp(420))), false));
         help.announceForAccessibility(TroubleWords.title(activity, e));

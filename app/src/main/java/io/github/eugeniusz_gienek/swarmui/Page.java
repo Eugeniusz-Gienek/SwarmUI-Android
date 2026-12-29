@@ -51,6 +51,11 @@ abstract class Page implements Swarm.Watcher {
         return false;
     }
 
+    /** Whether it's dark in any case, so that the clock and the buttons at the edges have to be light. */
+    boolean dark() {
+        return false;
+    }
+
     /** The phone has been turned, or the window has another size. */
     void resized() {
     }

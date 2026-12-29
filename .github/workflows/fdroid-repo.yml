@@ -68,6 +68,7 @@ jobs:
           echo "::notice title=Repository fingerprint::$FINGERPRINT"
 
       - name: Download the APKs of the newest releases
+        id: apks
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -78,19 +79,24 @@ jobs:
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir fdroid/repo
           done
           ls -l fdroid/repo
+          if ls fdroid/repo/*.apk > /dev/null 2>&1; then echo "there=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::There's no release yet, so there's nothing to put into the repository"; fi
 
       - name: Build the repository
+        if: steps.apks.outputs.there
         env:
           FDROID_REPO_KEYSTORE: ${{ secrets.FDROID_REPO_KEYSTORE }}
           FDROID_REPO_PASSWORD: ${{ secrets.FDROID_REPO_PASSWORD }}
         run: fdroid/build-repo.sh site
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.apks.outputs.there
         with:
           path: site
 
       # GitHub sometimes doesn't see right away what has just been uploaded ("Found 0 artifacts"). So there's a second try
       - id: deploy
+        if: steps.apks.outputs.there
         continue-on-error: true
         uses: actions/deploy-pages@v4
 

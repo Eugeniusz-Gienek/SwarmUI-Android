@@ -1,0 +1,10 @@
+Categories:
+  - Graphics
+License: GPL-3.0-or-later
+AuthorName: Eugeniusz-Gienek
+SourceCode: https://github.com/Eugeniusz-Gienek/SwarmUI-Android
+IssueTracker: https://github.com/Eugeniusz-Gienek/SwarmUI-Android/issues
+Changelog: https://github.com/Eugeniusz-Gienek/SwarmUI-Android/releases
+
+AutoName: SwarmUI
+AllowedAPKSigningKeys: ac7e8c836054204ec2685d34c64a861a311d43ce5c05bee0a3cdd3a179b50fbd

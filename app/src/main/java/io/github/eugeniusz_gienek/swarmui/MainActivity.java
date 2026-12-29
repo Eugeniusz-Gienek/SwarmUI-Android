@@ -77,12 +77,10 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         super.onCreate(saved);
         swarm = Swarm.get(this);
         edgeToEdge();
-        root = Ui.column(this);
+        root = new LinearLayout(this);
         frame = new FrameLayout(this);
-        root.addView(frame, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
-        bar = Ui.row(this);
+        bar = new LinearLayout(this);
         bar.setBackgroundColor(Store.get(this).text(Store.THEME, "").equals("black") ? Color.BLACK : getColor(R.color.bar));
-        root.addView(bar, Ui.wide());
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             edges = Sheet.edges(insets);
             boolean typing = Build.VERSION.SDK_INT >= 30 ? insets.isVisible(WindowInsets.Type.ime()) : edges[3] > Ui.dp(this, 120);
@@ -101,25 +99,50 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         tab = saved == null ? CREATE : saved.getInt("tab", CREATE);
         if (saved != null) swarm.restore(saved.getString("server"), saved.getString("written"));
         swarm.watch(this);
-        bar();
+        arrange();
         show();
         if (swarm.store.servers().isEmpty()) open(new ConnectPage(this, null, null));
         if (saved == null) arrived(getIntent());
     }
 
+    /** A phone that lies on its side has no height to give away, so the buttons go to the side. */
+    private boolean low() {
+        return getResources().getConfiguration().screenHeightDp < 480;
+    }
+
+    private void arrange() {
+        boolean low = low();
+        root.removeAllViews();
+        root.setOrientation(low ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        bar.setOrientation(low ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        if (low) {
+            root.addView(bar, new LinearLayout.LayoutParams(Ui.WRAP, Ui.FULL));
+            root.addView(frame, new LinearLayout.LayoutParams(0, Ui.FULL, 1));
+        } else {
+            root.addView(frame, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
+            root.addView(bar, Ui.wide());
+        }
+        bar();
+    }
+
     private void edgeToEdge() {
-        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+        edgeColors(false);
+    }
+
+    /** Dark or light clock and buttons, to match what's behind them. */
+    private void edgeColors(boolean dark) {
+        boolean night = dark || (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         if (Build.VERSION.SDK_INT >= 30) {
-            getWindow().setDecorFitsSystemWindows(false);
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             WindowInsetsController controller = getWindow().getDecorView().getWindowInsetsController();
             if (controller != null) controller.setSystemBarsAppearance(night ? 0 : light, light);
         } else {
             old(night);
         }
-        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
     }
 
     @SuppressWarnings("deprecation") // Before Android 11 there's no other way
@@ -134,8 +157,11 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         boolean whole = current != null && current.whole();
         boolean withBar = stack.isEmpty() && !typing;
         Ui.show(bar, withBar);
-        bar.setPadding(edges[0], 0, edges[2], edges[3]);
+        boolean low = low();
+        if (low) bar.setPadding(edges[0], edges[1], 0, edges[3]);
+        else bar.setPadding(edges[0], 0, edges[2], edges[3]);
         if (whole) frame.setPadding(0, 0, 0, 0);
+        else if (low) frame.setPadding(withBar ? 0 : edges[0], edges[1], edges[2], edges[3]);
         else frame.setPadding(edges[0], edges[1], edges[2], withBar ? 0 : edges[3]);
     }
 
@@ -166,7 +192,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
             button.setContentDescription(getString(names[i]));
             Ui.role(button);
             button.setOnClickListener(v -> go(which));
-            bar.addView(button, new LinearLayout.LayoutParams(0, Ui.WRAP, 1));
+            bar.addView(button, low() ? new LinearLayout.LayoutParams(Ui.dp(this, 88), 0, 1) : new LinearLayout.LayoutParams(0, Ui.WRAP, 1));
         }
     }
 
@@ -223,6 +249,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         frame.removeAllViews();
         frame.addView(view, new FrameLayout.LayoutParams(Ui.FULL, Ui.FULL));
         pad(false);
+        edgeColors(next.dark());
         root.requestApplyInsets();
         backing(!stack.isEmpty() || tab != CREATE);
         next.shown();
@@ -306,6 +333,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         super.onConfigurationChanged(now);
         for (Page page : tabs) page.resized();
         for (Page page : stack) page.resized();
+        arrange();
         show();
     }
 

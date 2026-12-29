@@ -1,0 +1,29 @@
+A native Android app for SwarmUI, the server that generates images and videos on your own graphics card. Not the web page in a frame: every button, field and list is Android's own.
+
+This is an unofficial app, not made by the SwarmUI project. You need a SwarmUI that's running somewhere, on your computer or on a server.
+
+What it does:
+
+* All of SwarmUI's fields, basic and advanced. The app asks the server which ones it has, so new ones and those from extensions are there without an update
+* Live previews, several pictures at once, the queue, and a stop button that stops
+* Tap a word in the prompt to make it stronger or weaker. LoRAs, embeddings, wildcards, regions from a menu
+* Init images and masks that you paint with your finger
+* The gallery of everything on the server, with search, folders and stars. Take over the settings of any picture
+* Models: what they are, what fits, trigger words, loading, downloading new ones to the server
+* Presets, memory, backends, the live log
+* Goes on in the background and tells you when it's done
+
+Behind a proxy:
+
+* https with your own root CA, chosen in the app or installed in Android
+* User name and password of the proxy (basic auth), or another Authorization header
+* SwarmUI's own accounts
+* If something doesn't work, it says what it is and what helps
+
+Your prompts are yours:
+
+* Talks to your servers and to nobody else. No tracking, no ads, no libraries
+* Prompts and init images aren't kept on the phone, unless you switch that on. Then prompts are encrypted
+* Pictures you've looked at are cleared when the app closes
+* Can share and save pictures without the prompt inside
+* App lock with the phone's fingerprint or PIN

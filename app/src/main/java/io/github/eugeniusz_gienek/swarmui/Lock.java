@@ -21,9 +21,9 @@ import android.widget.LinearLayout;
 final class Lock {
     static final int REQUEST = 7;
     /** Whoever just looks something up elsewhere doesn't have to unlock again. */
-    private static final long PATIENCE = 60_000;
+    static final long PATIENCE = 60_000;
     /** When it was last open, for as long as the app lives. Not kept anywhere, so a new start always asks. */
-    private static long lastOpen = -PATIENCE;
+    static long lastOpen = -PATIENCE;
 
     private final MainActivity activity;
     private final FrameLayout over;

@@ -56,6 +56,32 @@ done
 adb exec-out screencap -p > pictures/release.png
 [ "$found" = yes ] || failed "The release build doesn't get to SwarmUI's fields"
 echo "The release build has SwarmUI's fields"
+
+# What's written survives when Android closes the app in the background, and doesn't get into the storage for that
+place() { adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1; adb shell cat /sdcard/window.xml | tr '>' '\n' | grep "$1" | grep -o 'bounds="[^"]*"' | head -n 1 | grep -o '[0-9]*' | tr '\n' ' '; }
+read -r left top right bottom <<< "$(place 'What should it look like')"
+adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
+sleep 1
+adb shell input text "zebrafinches"
+sleep 1
+adb shell input keyevent 3
+sleep 3
+before=$(adb shell pidof $app)
+adb shell am kill $app
+sleep 2
+[ "$before" != "$(adb shell pidof $app)" ] || echo "::warning::Android didn't close the app"
+adb root > /dev/null 2>&1; sleep 2; adb wait-for-device
+adb shell "ls /data/data/$app/shared_prefs" || failed "Can't look into the app's storage"
+if adb shell "grep -rl zebrafinches /data/data/$app /sdcard/Android/data/$app 2> /dev/null" | grep -q .; then failed "The prompt is in the storage"; fi
+adb shell am start -W -n $app/.MainActivity | grep Status
+found=""
+for try in $(seq 1 30); do
+    sleep 1
+    [ -n "$(place zebrafinches)" ] && found=yes && break
+done
+[ "$found" = yes ] || { adb exec-out screencap -p > pictures/release.png; failed "The prompt is lost when Android closes the app in the background"; }
+echo "The prompt is still there after Android has closed the app, and it isn't in the storage"
+
 adb shell monkey -p $app -s 7 --throttle 120 --pct-syskeys 0 --pct-anyevent 0 --pct-appswitch 0 600 | tail -n 3
 if adb logcat -d -v time AndroidRuntime:E '*:S' | grep -q "Process: $app"; then failed "The release build crashes"; fi
 exit 0

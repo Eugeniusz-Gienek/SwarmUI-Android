@@ -162,8 +162,8 @@ final class PresetsPage extends Page {
             if (param.visible && !param.media() && !candidates.contains(param) && swarm.choice.altered(param) && !param.id.startsWith("lora")) candidates.add(param);
         }
         for (Param param : candidates) {
-            // What one usually wants to keep is on from the start. The prompt isn't
-            boolean on = !param.id.equals("prompt") && !param.id.equals("negativeprompt") && !param.id.equals("model");
+            // What one usually wants to keep is on from the start. The prompt isn't, and a seed only makes the same picture again
+            boolean on = !param.id.equals("prompt") && !param.id.equals("negativeprompt") && !param.id.equals("model") && !param.id.equals("seed");
             if (on) chosen.add(param.id);
             String value = param.nameOf(swarm.choice.get(param));
             sheet.view(Ui.switchRow(activity, param.name, value.length() > 80 ? value.substring(0, 80) + "…" : value, on, now -> {

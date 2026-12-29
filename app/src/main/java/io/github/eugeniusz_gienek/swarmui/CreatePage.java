@@ -72,7 +72,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(content);
         notes = Ui.column(activity);
-        LinearLayout stageBox = Ui.column(activity);
+        LinearLayout stageBox = Ui.column(activity), under = page;
         stage = new StageView(activity);
         stage.setOnClickListener(v -> openShown());
         stageBox.addView(stage, Ui.wide());
@@ -86,7 +86,10 @@ final class CreatePage extends Page implements FieldViews.Changes {
             both.setGravity(Gravity.TOP);
             stageBox.setPadding(dp(12), 0, 0, dp(12));
             both.addView(stageBox, new LinearLayout.LayoutParams(0, Ui.FULL, 1));
-            both.addView(scroll, new LinearLayout.LayoutParams(0, Ui.FULL, 1));
+            LinearLayout right = Ui.column(activity);
+            right.addView(scroll, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
+            both.addView(right, new LinearLayout.LayoutParams(0, Ui.FULL, 1));
+            under = right;
             page.addView(both, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
             content.addView(notes);
         } else {
@@ -119,7 +122,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         params.setMarginStart(dp(10));
         bottom.addView(stopButton, params);
         stop = stopButton;
-        page.addView(bottom);
+        under.addView(bottom);
         fillAll();
         return page;
     }
@@ -532,6 +535,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
         head.addView(title, Ui.rest());
         boolean advanced = swarm.store.is(Store.ADVANCED, false);
         TextView label = Ui.quiet(activity, text(R.string.advanced));
+        label.setMinHeight(dp(44));
+        label.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(label);
         Switch toggle = Ui.toggle(activity, advanced, now -> {
             swarm.store.set(Store.ADVANCED, now);
@@ -573,6 +578,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
             "lorasectionconfinement", "promptimages", "promptaudios", "promptvideos"));
 
     private boolean section(LinearLayout to, Fields.Section section, boolean advanced, String wanted) {
+        // Like in the browser: without a picture in the prompt there's nothing to set about it
+        if (section.group != null && section.group.id.equals("imageprompting") && swarm.choice.promptImages.isEmpty() && wanted.isEmpty() && !swarm.choice.on(section.group)) return false;
         List<Param> shown = new ArrayList<>();
         for (Param param : section.params) if (!ELSEWHERE.contains(param.id) && swarm.choice.shown(swarm.fields, param, swarm.features, advanced, wanted)) shown.add(param);
         LinearLayout inside = Ui.column(activity);
