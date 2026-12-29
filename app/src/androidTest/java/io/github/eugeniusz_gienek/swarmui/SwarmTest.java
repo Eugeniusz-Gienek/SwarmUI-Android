@@ -350,7 +350,7 @@ public class SwarmTest {
         assertTrue("a place wide enough for a finger: " + by, by >= 2 && by <= 5);
         // Four places further, waiting there, and then rolling over to the next one while it's lifted
         int[] at = place(steps);
-        float wide = Phone.get(() -> (float) (steps.line() * by / 50)), start = at[0] + Ui.dp(activity, 24), there = start + 4 * wide;
+        float wide = Phone.get(() -> (float) (steps.line() * by / 50)), start = at[0] + android.view.ViewConfiguration.get(activity).getScaledTouchSlop(), there = start + 4 * wide;
         Phone.finger(MotionEvent.ACTION_DOWN, at[0], at[1]);
         Phone.finger(MotionEvent.ACTION_MOVE, start, at[1]);
         for (int i = 1; i <= 8; i++) {
@@ -710,8 +710,8 @@ public class SwarmTest {
     }
 
     /** A camera, a time, a place and how the picture lies, the way a phone writes it into a photo. The last one is the byte at 49. */
-    private static final String EXIF = "RXhpZgAATU0AKgAAAAgABQEPAAIAAAANAAAASgEQAAIAAAANAAAAWAESAAMAAAABAAYAAAEyAAIAAAAUAAAAZoglAAQAAAABAAAAegAAAABTZWNyZXQgTWFrZXIAAFNlY3JldCBQ"
-            + "aG9uZQAAMjAyNjoxMjoyOSAxNTo0NjowMAAABAABAAIAAAACTgAAAAACAAUAAAADAAAAsAADAAIAAAACRQAAAAAEAAUAAAADAAAAyAAAAAAAAAAyAAAAAQAAAAMAAAABAAAAKQAAAAEAAAATAAAAAQAAADgAAAABAAAAEgAAAAE=";
+    private static final String EXIF = "RXhpZgAATU0AKgAAAAgABQEPAAIAAAANAAAASgEQAAIAAAANAAAAWAESAAMAAAABAAYAAAEyAAIAAAAUAAAAZoglAAQAAAABAAAAegAAAABTZWNyZXQgTWFrZXIAAFNlY3JldCBQaG9uZQAAMjAyNj"
+            + "oxMjoyOSAxNTo0NjowMAAABAABAAIAAAACTgAAAAACAAUAAAADAAAAsAADAAIAAAACRQAAAAAEAAUAAAADAAAAyAAAAAAAAAAyAAAAAQAAAAMAAAABAAAAKQAAAAEAAAATAAAAAQAAADgAAAABAAAAEgAAAAE=";
 
     /** What a phone writes into its photos and videos stays on the phone. */
     @Test
@@ -729,6 +729,9 @@ public class SwarmTest {
             photo.write(new byte[]{-1, -31, 0, (byte) (exif.length + 2)}, 0, 4);
             photo.write(exif, 0, exif.length);
             photo.write(plain.toByteArray(), 2, plain.size() - 2);
+            // Like a "motion photo". Android 8 also doesn't look into files that are smaller than this
+            photo.write(new byte[6000], 0, 6000);
+            photo.write("Secret Video".getBytes(StandardCharsets.ISO_8859_1), 0, 12);
             File file = Inputs.fresh(Phone.CONTEXT, "in");
             Files.write(file.toPath(), photo.toByteArray());
             android.media.ExifInterface before = new android.media.ExifInterface(file.getPath());
@@ -739,7 +742,8 @@ public class SwarmTest {
             assertNull(after.getAttribute(android.media.ExifInterface.TAG_MODEL));
             assertNull(after.getAttribute(android.media.ExifInterface.TAG_DATETIME));
             assertFalse(after.getLatLong(new float[2]));
-            assertFalse(new String(Files.readAllBytes(media.file.toPath()), StandardCharsets.ISO_8859_1).contains("Exif"));
+            String left = new String(Files.readAllBytes(media.file.toPath()), StandardCharsets.ISO_8859_1);
+            assertFalse(left.contains("Exif") || left.contains("Secret"));
             assertFalse(file.exists());
             android.graphics.Bitmap upright = android.graphics.BitmapFactory.decodeFile(media.file.getPath());
             assertEquals("" + way[0], way[1], upright.getWidth());
@@ -759,7 +763,26 @@ public class SwarmTest {
         } catch (Inputs.Telling e) {
             assertTrue(e.media.file.exists());
         }
-        assertTrue(film.delete() && song.delete());
+        assertTrue(film.delete());
+        // The clean-up after the start is for the last time, not for what has just come in
+        File shared = new File(Phone.CONTEXT.getCacheDir(), "shared.png");
+        try (java.io.OutputStream out = Files.newOutputStream(shared.toPath())) {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+        }
+        File old = new File(new File(Phone.CONTEXT.getFilesDir(), "inputs"), "old.in");
+        Files.write(old.toPath(), new byte[1]);
+        // Android ends the old window a while after the new one is there, and that isn't the end of the app
+        Phone.open();
+        Phone.open();
+        Media media = Inputs.take(Phone.CONTEXT, android.net.Uri.fromFile(shared));
+        SystemClock.sleep(4000);
+        assertTrue(media.file.exists());
+        Inputs.tidy(Phone.CONTEXT, java.util.Collections.emptyList(), false);
+        assertTrue(media.file.exists());
+        assertFalse(old.exists());
+        Inputs.tidy(Phone.CONTEXT, java.util.Collections.emptyList(), true);
+        assertFalse(media.file.exists());
+        assertTrue(shared.delete() && song.delete());
     }
 
     @Test

@@ -49,16 +49,25 @@ final class Inputs {
         return folder;
     }
 
+    /** What was picked since the app was started. */
+    private static final Set<String> NEW = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     static File fresh(Context context, String ending) throws IOException {
-        return new File(folder(context), UUID.randomUUID() + "." + ending);
+        String name = UUID.randomUUID() + "." + ending;
+        NEW.add(name);
+        return new File(folder(context), name);
     }
 
-    /** Throws away the copies of what was picked, except for what should be there again the next time. Blocks. */
-    static void tidy(Context context, Collection<Choice> kept) {
+    /**
+     * Throws away the copies of what was picked, except for what should be there again the next time. Blocks.
+     *
+     * @param all false for only what the last time has left behind. Somebody may have sent a picture here already
+     */
+    static void tidy(Context context, Collection<Choice> kept, boolean all) {
         Set<File> used = new HashSet<>();
         for (Choice choice : kept) for (Media media : choice.allMedia()) if (media.file != null) used.add(media.file);
         File[] files = new File(context.getFilesDir(), "inputs").listFiles();
-        if (files != null) for (File file : files) if (!used.contains(file) && !file.delete()) return;
+        if (files != null) for (File file : files) if (!used.contains(file) && (all || !NEW.contains(file.getName())) && !file.delete()) return;
     }
 
     /** The file could only go with everything that's written into it. That's for the user to decide. */

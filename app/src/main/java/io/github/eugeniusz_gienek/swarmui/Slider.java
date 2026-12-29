@@ -158,25 +158,17 @@ final class Slider extends SeekBar {
                     if (Math.abs(x - fromX) < slop || Math.abs(x - fromX) < Math.abs(event.getY() - fromY)) return true;
                     pulling = true;
                     getParent().requestDisallowInterceptTouchEvent(true);
-                    // It starts from here, so the knob doesn't jump
-                    fromX = x;
-                    moments.add(new Moment(event.getEventTime(), x, value));
-                    return true;
+                    // Only what it took to be sure is left out, so the knob doesn't jump, and a quick finger doesn't lose it either
+                    fromX += Math.copySign(slop, x - fromX);
+                    moments.add(new Moment(event.getEventTime(), fromX, value));
                 }
-                double wanted = start + (x - fromX) / line() * (scale.high() - scale.low()), by = by(), near = scale.near(wanted, by);
-                // On the border between two values it would go back and forth
-                if (Math.abs(wanted - value) > by * 0.65 || near == scale.low() || near == scale.high()) {
-                    if (near != value) Ui.tick(this);
-                    move(near);
-                }
-                moments.add(new Moment(event.getEventTime(), x, value));
-                // One that's older than the lifting is enough
-                while (moments.size() > 2 && second().time < event.getEventTime() - LIFT) moments.removeFirst();
+                follow(x, event.getEventTime());
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 setPressed(false);
                 if (pulling) {
+                    follow(x, event.getEventTime());
                     while (moments.size() > 1 && second().time <= event.getEventTime() - LIFT) moments.removeFirst();
                     Moment calm = moments.getFirst();
                     if (Math.abs(x - calm.x) < Ui.dp(getContext(), ROLL)) move(calm.value);
@@ -188,6 +180,18 @@ final class Slider extends SeekBar {
             default:
                 return true;
         }
+    }
+
+    private void follow(float x, long time) {
+        double wanted = start + (x - fromX) / line() * (scale.high() - scale.low()), by = by(), near = scale.near(wanted, by);
+        // On the border between two values it would go back and forth
+        if (near != value && (Math.abs(wanted - value) > by * 0.65 || near == scale.low() || near == scale.high())) {
+            Ui.tick(this);
+            move(near);
+        }
+        moments.add(new Moment(time, x, value));
+        // One that's older than the lifting is enough
+        while (moments.size() > 2 && second().time < time - LIFT) moments.removeFirst();
     }
 
     private Moment second() {

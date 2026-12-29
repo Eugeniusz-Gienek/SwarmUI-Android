@@ -64,16 +64,21 @@ final class Pictures {
         };
         // Whatever the last time has left behind, because Android has ended the app without asking
         if (Store.get(context).is(Store.KEEP_PICTURES, false)) Work.quietly(this::tidy);
-        else forget();
+        else forget(false);
+    }
+
+    /** The app was closed. If it's open again already, or still, it needs all of that. */
+    void closed() {
+        if (MainActivity.alive == 0) forget(true);
     }
 
     /** Removes everything that was looked at, sent to other apps, or picked for a generation and isn't wanted any more. */
-    void forget() {
+    private void forget(boolean all) {
         Store store = Store.get(context);
         List<Choice> kept = new ArrayList<>();
         if (store.is(Store.REMEMBER, false)) for (Server server : store.servers()) kept.add(Choice.read(store.choice(server.id)));
         clear();
-        Inputs.tidy(context, kept);
+        Inputs.tidy(context, kept, all);
         File[] shared = new File(context.getCacheDir(), "shared").listFiles();
         if (shared != null) for (File file : shared) if (!file.delete()) return;
     }

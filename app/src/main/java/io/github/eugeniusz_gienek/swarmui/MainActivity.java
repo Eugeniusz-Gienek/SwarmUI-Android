@@ -76,10 +76,14 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         return tag.isEmpty() ? null : new LocaleList(Locale.forLanguageTag(tag));
     }
 
+    /** How many of these there are. Android sometimes ends the old one only when the new one is there already. */
+    static volatile int alive;
+
     @Override
     protected void onCreate(Bundle saved) {
         if (Store.get(this).text(Store.THEME, "").equals("black")) setTheme(R.style.Theme_SwarmUI_Black);
         super.onCreate(saved);
+        alive++;
         swarm = Swarm.get(this);
         edgeToEdge();
         root = new LinearLayout(this);
@@ -313,11 +317,12 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        alive--;
         swarm.unwatch(this);
         if (current != null) current.hidden();
         current = null;
         // Closed for good, so nothing of what was looked at stays behind
-        if (isFinishing() && !swarm.generating() && !swarm.store.is(Store.KEEP_PICTURES, false)) Work.quietly(Pictures.get(this)::forget);
+        if (isFinishing() && !swarm.generating() && !swarm.store.is(Store.KEEP_PICTURES, false)) Work.quietly(Pictures.get(this)::closed);
     }
 
     @Override
