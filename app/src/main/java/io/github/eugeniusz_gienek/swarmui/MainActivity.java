@@ -1,6 +1,7 @@
 package io.github.eugeniusz_gienek.swarmui;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.LocaleManager;
 import android.content.ActivityNotFoundException;
@@ -98,6 +99,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         tabs[MODELS] = new ModelsPage(this, null, null);
         tabs[SERVER] = new ServerPage(this);
         tab = saved == null ? CREATE : saved.getInt("tab", CREATE);
+        if (saved != null) swarm.restore(saved.getString("server"), saved.getString("written"));
         swarm.watch(this);
         bar();
         show();
@@ -250,7 +252,8 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     }
 
     @Override
-    @SuppressWarnings("deprecation") // For Android 12 and older
+    @SuppressWarnings("deprecation")
+    @SuppressLint("GestureBackNavigation") // Only for Android 12 and older, the newer ones have the callback above
     public void onBackPressed() {
         pressedBack();
     }
@@ -288,6 +291,14 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt("tab", tab);
+        // This stays in the phone's memory, Android doesn't write it anywhere
+        if (swarm.server != null && swarm.fields != null) {
+            String written = swarm.choice.write(swarm.fields, true).toString();
+            if (written.length() < 200_000) {
+                out.putString("server", swarm.server.id);
+                out.putString("written", written);
+            }
+        }
     }
 
     @Override

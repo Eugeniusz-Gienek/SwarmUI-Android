@@ -84,6 +84,12 @@ async def say(client, data):
         await socket.send_str(json.dumps(data))
 
 
+async def tell_everybody():
+    """ComfyUI does this whenever its queue changes, and SwarmUI relies on it: after a stop it leaves one message unread."""
+    for client in list(sockets):
+        await say(client, {"type": "status", "data": {"status": {"exec_info": {"queue_remaining": queue.qsize() + (running is not None)}}}})
+
+
 async def work():
     global running
     while True:
@@ -118,6 +124,7 @@ async def work():
                 await say(client, struct.pack(">II", 1, 2) + encoded(picture, "PNG"))
         await say(client, {"type": "executing", "data": {"node": None, "prompt_id": prompt}})
         running = None
+        await tell_everybody()
 
 
 def choice(values):
@@ -165,6 +172,7 @@ async def prompt(request):
     data = await request.json()
     number = str(uuid.uuid4())
     await queue.put((number, data.get("client_id"), data["prompt"]))
+    await tell_everybody()
     return web.json_response({"prompt_id": number, "number": random.randint(1, 1000), "node_errors": {}})
 
 
@@ -179,6 +187,7 @@ async def interrupt(request):
 async def dequeue(request):
     data = json.loads(await request.text() or "{}")
     stopped.update(data.get("delete", []))
+    await tell_everybody()
     return web.json_response({})
 
 

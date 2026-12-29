@@ -104,7 +104,14 @@ public final class Api {
             }
             throw new Trouble(Trouble.Kind.NOT_SWARM, "→ " + to).status(answer.status);
         }
-        JSONObject o = open(answer);
+        JSONObject o;
+        try {
+            o = open(answer);
+        } catch (Trouble e) {
+            // Something answers there, it only has no idea of sessions
+            if (e.kind == Trouble.Kind.NOT_FOUND) throw new Trouble(Trouble.Kind.NOT_SWARM, e.getMessage()).status(e.status);
+            throw e;
+        }
         String id = Json.text(o, "session_id");
         if (id == null) throw new Trouble(o.has("error") ? Trouble.Kind.LOGIN : Trouble.Kind.NOT_SWARM, Json.text(o, "error", ""));
         session = id;

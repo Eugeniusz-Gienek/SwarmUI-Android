@@ -199,7 +199,7 @@ final class Ui {
         button.setBackground(tappable(c, 0, 24));
         button.setScaleType(ImageView.ScaleType.CENTER);
         button.setContentDescription(c.getString(says));
-        if (Build.VERSION.SDK_INT >= 26) button.setTooltipText(c.getString(says));
+        button.setTooltipText(c.getString(says));
         button.setLayoutParams(square(c, 48));
         button.setOnClickListener(v -> tap.run());
         return button;

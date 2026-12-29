@@ -72,6 +72,7 @@ final class Swarm implements Generator.Listener {
     private int requested;
     private long started;
     private int attempt, turn;
+    private String restored, restoredFor, asked = "";
     private boolean polling;
 
     static Swarm get(Context context) {
@@ -113,6 +114,23 @@ final class Swarm implements Generator.Listener {
         }
     }
 
+    /**
+     * Android has closed the app in the background to make room, and now it's back. What was written until then comes from Android's
+     * memory, never from the storage.
+     */
+    void restore(String id, String written) {
+        if (server != null || id == null || written == null) return;
+        restoredFor = id;
+        restored = written;
+    }
+
+    private JSONObject kept(String id) {
+        String written = id.equals(restoredFor) ? restored : null;
+        restored = restoredFor = null;
+        JSONObject o = written == null ? null : Json.read(written);
+        return o == null ? store.choice(id) : o;
+    }
+
     void connect(Server to) {
         boolean other = server == null || !server.id.equals(to.id);
         if (other) {
@@ -120,7 +138,7 @@ final class Swarm implements Generator.Listener {
             items.clear();
             shown = null;
             fields = null;
-            choice = Choice.read(store.choice(to.id));
+            choice = Choice.read(kept(to.id));
         }
         server = to;
         store.choose(to);
@@ -156,7 +174,7 @@ final class Swarm implements Generator.Listener {
             leave();
             items.clear();
             shown = null;
-            choice = Choice.read(store.choice(to.id));
+            choice = Choice.read(kept(to.id));
         }
         server = to;
         store.choose(to);
@@ -423,6 +441,7 @@ final class Swarm implements Generator.Listener {
             return request;
         }, request -> {
             requested += Math.max(1, request.optInt("images", 1)) * Math.max(1, request.optInt("batchsize", 1));
+            asked = Json.text(request, "prompt", "");
             now.generate(request);
             tell(STATUS | PROBLEM);
         }, e -> {
@@ -537,7 +556,7 @@ final class Swarm implements Generator.Listener {
         Api now = api;
         long since = started;
         int missing = requested;
-        String prompt = choice.get(fields, "prompt");
+        String prompt = asked;
         Work.run(() -> {
             long end = System.currentTimeMillis() + 60 * 60_000L;
             while (System.currentTimeMillis() < end && recovering && now == api) {
