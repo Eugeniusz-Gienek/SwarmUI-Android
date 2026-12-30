@@ -507,6 +507,37 @@ public class SwarmTest {
         Phone.see("Quick " + Build.VERSION.SDK_INT, 20);
         Phone.picture("19-presets");
         Phone.comfortable(activity, "presets");
+        // Seeing what's in there, for every picture from now on, and then into the fields
+        String quick = "Quick " + Build.VERSION.SDK_INT;
+        Phone.tap(quick);
+        Phone.see(words(R.string.apply_preset));
+        Phone.see("1152");
+        SystemClock.sleep(500);
+        Phone.picture("19b-preset");
+        Phone.tap(words(R.string.preset_always));
+        assertEquals(java.util.Collections.singletonList(quick), Phone.get(() -> new java.util.ArrayList<>(swarm().choice.presets)));
+        Phone.back();
+        Phone.see(quick + "  ×");
+        Phone.scrollTo(quick + "  ×");
+        Phone.picture("19c-preset-on");
+        Phone.comfortable(activity, "preset on");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "aspectratio", "1:1");
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        Phone.on(() -> activity.open(new PresetsPage(activity)));
+        Phone.tap(quick);
+        Phone.tap(words(R.string.apply_preset));
+        Phone.see(words(R.string.settings_taken));
+        assertEquals("4:3", Phone.get(() -> swarm().choice.get(swarm().fields, "aspectratio")));
+        assertTrue(Phone.get(() -> swarm().choice.presets.isEmpty()));
+        Phone.tap(words(R.string.undo));
+        assertEquals("1:1", Phone.get(() -> swarm().choice.get(swarm().fields, "aspectratio")));
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "aspectratio", "4:3");
+            swarm().choice.presets.clear();
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
         Phone.on(() -> {
             for (org.json.JSONObject preset : swarm().presets) {
                 String title = Json.text(preset, "title");
@@ -908,13 +939,15 @@ public class SwarmTest {
             int[] at = box(prompt);
             int x = at[0] + at[2] / 2, low = at[1] + at[3] * 3 / 4, high = at[1] + at[3] / 4;
             assertEquals(0, prompt.getScrollY());
+            // Older Androids give the focus back to the first field
+            boolean focused = Phone.get(prompt::hasFocus);
             // Up: the text moves and goes on for a while, the page doesn't
             Phone.swipe(x, low, x, high);
             SystemClock.sleep(700);
             int moved = Phone.get(prompt::getScrollY);
             assertTrue("moved by " + moved + " of " + (low - high), moved > (low - high) * 0.8);
             assertEquals(at[1], box(prompt)[1]);
-            assertFalse("only looking at it isn't typing", Phone.get(prompt::hasFocus));
+            assertEquals("only looking at it isn't typing", focused, Phone.get(prompt::hasFocus));
             Phone.picture("06b-long-prompt");
             for (int i = 0; i < 12 && Phone.get(() -> prompt.canScrollVertically(1)); i++) Phone.swipe(x, low, x, high);
             assertFalse("the end", Phone.get(() -> prompt.canScrollVertically(1)));

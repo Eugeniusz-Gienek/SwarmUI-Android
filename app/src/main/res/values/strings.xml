@@ -244,8 +244,8 @@
     <string name="channel_progress">While generating</string>
     <string name="channel_done">When it’s done</string>
     <string name="presets">Presets</string>
-    <string name="no_presets">There are no presets yet. A preset keeps what you’ve set, like the size, the steps and the LoRAs, so that you can use it again.</string>
-    <string name="presets_words">Ticked ones are applied by SwarmUI on top of what you’ve set.</string>
+    <string name="no_presets">There are no presets yet. A preset keeps what you’ve set, like the size, the steps and the LoRAs. Save one, and it’s in this list to be used again. Those from the browser are here, too.</string>
+    <string name="presets_words">Tap one to see what’s in it and to use it. Ticked ones are added by SwarmUI to every picture.</string>
     <string name="save_preset">Save as a preset</string>
     <string name="preset_what">What should go into it?</string>
     <string name="preset_not_saved">The preset wasn’t saved</string>
@@ -505,6 +505,10 @@
     <string name="is_new">new</string>
     <string name="prompt_all">Show the whole prompt</string>
     <string name="prompt_less">Show less</string>
+    <string name="presets_menu">Use one, look into it, or save what’s set now</string>
+    <string name="preset_always">Use it for every picture</string>
+    <string name="preset_always_words">SwarmUI adds it on top of the fields, until you take it out again</string>
+    <string name="preset_no_more">Don’t use it any more</string>
     <plurals name="altered">
         <item quantity="one">%1$d changed</item>
         <item quantity="other">%1$d changed</item>

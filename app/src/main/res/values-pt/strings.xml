@@ -242,8 +242,8 @@
     <string name="channel_progress">Enquanto gera</string>
     <string name="channel_done">Quando acaba</string>
     <string name="presets">Predefinições</string>
-    <string name="no_presets">Ainda não há predefinições. Uma predefinição guarda o que definiste, como o tamanho, os passos e as LoRA, para poderes voltar a usá-lo.</string>
-    <string name="presets_words">O SwarmUI aplica as marcadas por cima do que definiste.</string>
+    <string name="no_presets">Ainda não há presets. Um preset guarda o que definiste, como o tamanho, os passos e os LoRA. Guarda um e ele fica nesta lista para usares outra vez. Os do navegador também estão aqui.</string>
+    <string name="presets_words">Toca num para ver o que contém e usá-lo. O SwarmUI junta os marcados a cada imagem.</string>
     <string name="save_preset">Guardar como predefinição</string>
     <string name="preset_what">O que deve incluir?</string>
     <string name="preset_not_saved">A predefinição não foi guardada</string>
@@ -502,6 +502,10 @@
     <string name="is_new">novo</string>
     <string name="prompt_all">Mostrar o prompt todo</string>
     <string name="prompt_less">Mostrar menos</string>
+    <string name="presets_menu">Usa um, vê o que contém ou guarda o que está definido</string>
+    <string name="preset_always">Usá-lo em cada imagem</string>
+    <string name="preset_always_words">O SwarmUI junta-o aos campos até o tirares</string>
+    <string name="preset_no_more">Deixar de o usar</string>
     <plurals name="altered">
         <item quantity="one">%1$d alterado</item>
         <item quantity="many">%1$d alterados</item>

@@ -242,8 +242,8 @@
     <string name="channel_progress">Pendant la génération</string>
     <string name="channel_done">Quand c’est fini</string>
     <string name="presets">Préréglages</string>
-    <string name="no_presets">Il n’y a pas encore de préréglages. Un préréglage garde ce que tu as réglé, comme la taille, les étapes et les LoRA, pour pouvoir le réutiliser.</string>
-    <string name="presets_words">SwarmUI applique ceux qui sont cochés en plus de tes réglages.</string>
+    <string name="no_presets">Il n’y a pas encore de presets. Un preset garde ce que tu as réglé, comme la taille, les étapes et les LoRA. Enregistres-en un, et il sera dans cette liste pour resservir. Ceux du navigateur sont ici aussi.</string>
+    <string name="presets_words">Touche un preset pour voir ce qu’il contient et l’utiliser. SwarmUI ajoute ceux qui sont cochés à chaque image.</string>
     <string name="save_preset">Enregistrer comme préréglage</string>
     <string name="preset_what">Que doit-il contenir ?</string>
     <string name="preset_not_saved">Le préréglage n’a pas été enregistré</string>
@@ -502,6 +502,10 @@
     <string name="is_new">nouveau</string>
     <string name="prompt_all">Afficher tout le prompt</string>
     <string name="prompt_less">Afficher moins</string>
+    <string name="presets_menu">Utilise-en un, regarde dedans ou enregistre les réglages actuels</string>
+    <string name="preset_always">L’utiliser pour chaque image</string>
+    <string name="preset_always_words">SwarmUI l’ajoute aux champs jusqu’à ce que tu l’enlèves</string>
+    <string name="preset_no_more">Ne plus l’utiliser</string>
     <plurals name="altered">
         <item quantity="one">%1$d modifié</item>
         <item quantity="many">%1$d modifiés</item>

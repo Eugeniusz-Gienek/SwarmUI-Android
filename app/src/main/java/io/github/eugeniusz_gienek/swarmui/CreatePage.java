@@ -287,7 +287,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
                 refill();
                 undo(before, R.string.reset_done);
             });
-            sheet.item(R.drawable.ic_preset, text(R.string.save_preset), null, () -> PresetsPage.save(activity));
+            sheet.item(R.drawable.ic_preset, text(R.string.presets), text(R.string.presets_menu), () -> activity.open(new PresetsPage(activity)));
             sheet.item(R.drawable.ic_refresh, text(R.string.refresh_lists), text(R.string.refresh_lists_words), () -> ModelsPage.lookFor(activity));
         }
         if (!swarm.items.isEmpty()) {
@@ -629,6 +629,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
                 activity.back();
             }))), R.drawable.ic_add, R.color.ink));
         }
+        Ui.addChip(chips, Ui.withIcon(Ui.chip(activity, text(R.string.presets), false, () -> activity.open(new PresetsPage(activity))), R.drawable.ic_preset, R.color.ink));
         for (String preset : new ArrayList<>(swarm.choice.presets)) {
             Ui.addChip(chips, Ui.chip(activity, preset + "  ×", true, () -> {
                 swarm.choice.presets.remove(preset);
@@ -1247,6 +1248,21 @@ final class CreatePage extends Page implements FieldViews.Changes {
         swarm.changed();
         refill();
         Ui.say(activity, R.string.init_taken);
+    }
+
+    /** Puts what's in a preset into the fields, so that it can be seen and changed. */
+    void apply(JSONObject preset, String title) {
+        JSONObject values = preset.optJSONObject("param_map");
+        activity.go(MainActivity.CREATE);
+        if (swarm.fields == null || values == null) return;
+        Map<String, Object> before = before();
+        swarm.choice.apply(swarm.fields, values);
+        // Not a second time on top of it
+        swarm.choice.presets.remove(title);
+        swarm.chooseModel(swarm.choice.get(swarm.fields, "model"));
+        swarm.changed();
+        refill();
+        undo(before, R.string.settings_taken);
     }
 
     void attach(Media media) {

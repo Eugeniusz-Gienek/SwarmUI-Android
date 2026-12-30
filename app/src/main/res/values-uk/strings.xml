@@ -242,8 +242,8 @@
     <string name="channel_progress">Під час генерування</string>
     <string name="channel_done">Коли готово</string>
     <string name="presets">Пресети</string>
-    <string name="no_presets">Пресетів ще немає. Пресет запам’ятовує налаштування, наприклад розмір, кроки та LoRA, щоб використати їх знову.</string>
-    <string name="presets_words">Позначені SwarmUI застосовує поверх твоїх налаштувань.</string>
+    <string name="no_presets">Пресетів ще немає. Пресет зберігає те, що встановлено: розмір, кроки, LoRA тощо. Збережи один, і він буде в цьому списку, щоб використати його знову. Ті, що з браузера, теж тут.</string>
+    <string name="presets_words">Торкнися пресету, щоб побачити, що в ньому, і скористатися ним. Позначені SwarmUI додає до кожного зображення.</string>
     <string name="save_preset">Зберегти як пресет</string>
     <string name="preset_what">Що має туди ввійти?</string>
     <string name="preset_not_saved">Пресет не збережено</string>
@@ -502,6 +502,10 @@
     <string name="is_new">нове</string>
     <string name="prompt_all">Показати весь промпт</string>
     <string name="prompt_less">Показати менше</string>
+    <string name="presets_menu">Скористатися, зазирнути всередину або зберегти поточні налаштування</string>
+    <string name="preset_always">Використовувати для кожного зображення</string>
+    <string name="preset_always_words">SwarmUI додає його до встановлених полів, доки ти його не прибереш</string>
+    <string name="preset_no_more">Більше не використовувати</string>
     <plurals name="altered">
         <item quantity="one">%1$d змінено</item>
         <item quantity="few">%1$d змінено</item>

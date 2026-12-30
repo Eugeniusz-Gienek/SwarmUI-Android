@@ -3,5 +3,6 @@
 - Edit the details of models and LoRAs
 - New models and LoRAs on the server show up by themselves, and it says if a chosen one is gone
 - Long prompts scroll well, or show them whole
+- Presets are easier to find, look into and use
 - A small open lock if the connection isn't encrypted
 - Settings say truthfully whether the server keeps new pictures

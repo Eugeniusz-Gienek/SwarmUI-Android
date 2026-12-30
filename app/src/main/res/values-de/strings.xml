@@ -242,8 +242,8 @@
     <string name="channel_progress">Während generiert wird</string>
     <string name="channel_done">Wenn es fertig ist</string>
     <string name="presets">Presets</string>
-    <string name="no_presets">Es gibt noch keine Presets. Ein Preset merkt sich, was du eingestellt hast, zum Beispiel Größe, Schritte und LoRAs, damit du es wieder verwenden kannst.</string>
-    <string name="presets_words">Angehakte wendet SwarmUI zusätzlich zu deinen Einstellungen an.</string>
+    <string name="no_presets">Es gibt noch keine Presets. Ein Preset merkt sich, was du eingestellt hast, etwa Größe, Schritte und LoRAs. Speichere eins, dann steht es in dieser Liste und lässt sich wieder verwenden. Die aus dem Browser sind auch hier.</string>
+    <string name="presets_words">Tipp auf eins, um zu sehen, was drin ist, und um es zu verwenden. Angekreuzte fügt SwarmUI jedem Bild hinzu.</string>
     <string name="save_preset">Als Preset speichern</string>
     <string name="preset_what">Was soll hinein?</string>
     <string name="preset_not_saved">Das Preset wurde nicht gespeichert</string>
@@ -502,6 +502,10 @@
     <string name="is_new">neu</string>
     <string name="prompt_all">Ganzen Prompt zeigen</string>
     <string name="prompt_less">Weniger zeigen</string>
+    <string name="presets_menu">Eins verwenden, hineinsehen oder das Eingestellte speichern</string>
+    <string name="preset_always">Für jedes Bild verwenden</string>
+    <string name="preset_always_words">SwarmUI legt es über die Felder, bis du es wieder herausnimmst</string>
+    <string name="preset_no_more">Nicht mehr verwenden</string>
     <plurals name="altered">
         <item quantity="one">%1$d geändert</item>
         <item quantity="other">%1$d geändert</item>

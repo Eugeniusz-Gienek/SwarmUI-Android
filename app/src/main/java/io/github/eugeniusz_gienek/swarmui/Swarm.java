@@ -285,6 +285,10 @@ final class Swarm implements Generator.Listener {
 
     private void user(JSONObject me) {
         presets = Json.objects(me.optJSONArray("presets"));
+        Set<String> titles = new HashSet<>();
+        for (JSONObject preset : presets) titles.add(Json.text(preset, "title", ""));
+        // What's deleted in the browser can't be added to a picture any more
+        if (choice != null) choice.presets.retainAll(titles);
         starred.clear();
         JSONObject stars = me.optJSONObject("starred_models");
         if (stars != null) for (java.util.Iterator<String> types = stars.keys(); types.hasNext(); ) {

@@ -70,20 +70,24 @@ final class PresetsPage extends Page {
         String about = Json.text(preset, "description", "");
         words.addView(Ui.oneLine(Ui.quiet(activity, about.isEmpty() ? contents(preset, ", ") : about)));
         row.addView(words, Ui.rest());
+        // The quick way. The whole one, with what's in there, is a tap on the row
         CheckBox check = new CheckBox(activity);
         check.setMinHeight(dp(48));
         check.setMinWidth(dp(48));
         check.setChecked(swarm.choice.presets.contains(title));
-        check.setContentDescription(title);
-        check.setOnCheckedChangeListener((v, now) -> {
-            swarm.choice.presets.remove(title);
-            if (now) swarm.choice.presets.add(title);
-            swarm.changed();
-        });
+        check.setContentDescription(title + ": " + text(R.string.preset_always));
+        check.setOnCheckedChangeListener((v, now) -> always(title, now));
         row.addView(check);
-        row.addView(Ui.iconButton(activity, R.drawable.ic_more, R.string.more_actions, () -> menu(preset, title)));
-        row.setOnClickListener(v -> check.toggle());
+        row.setOnClickListener(v -> open(preset, title));
+        Ui.role(row);
+        row.setContentDescription(title);
         return row;
+    }
+
+    private void always(String title, boolean now) {
+        swarm.choice.presets.remove(title);
+        if (now) swarm.choice.presets.add(title);
+        swarm.changed();
     }
 
     /** What's in there, in words. */
@@ -99,17 +103,19 @@ final class PresetsPage extends Page {
         return String.join(between, all);
     }
 
-    private void menu(JSONObject preset, String title) {
+    private void open(JSONObject preset, String title) {
         Sheet sheet = new Sheet(activity).title(title);
         String about = Json.text(preset, "description", "");
         sheet.words((about.isEmpty() ? "" : about + "\n\n") + contents(preset, "\n"));
-        sheet.item(R.drawable.ic_reuse, text(R.string.apply_preset), text(R.string.apply_preset_words), () -> {
-            if (swarm.fields == null || preset.optJSONObject("param_map") == null) return;
-            swarm.choice.apply(swarm.fields, preset.optJSONObject("param_map"));
-            swarm.choice.presets.remove(title);
-            swarm.chooseModel(swarm.choice.get(swarm.fields, "model"));
-            swarm.changed();
-            activity.go(MainActivity.CREATE);
+        sheet.item(R.drawable.ic_reuse, text(R.string.apply_preset), text(R.string.apply_preset_words), () -> activity.create().apply(preset, title));
+        boolean on = swarm.choice.presets.contains(title);
+        if (on) sheet.item(R.drawable.ic_close, R.string.preset_no_more, () -> {
+            always(title, false);
+            fill();
+        });
+        else sheet.item(R.drawable.ic_check, text(R.string.preset_always), text(R.string.preset_always_words), () -> {
+            always(title, true);
+            fill();
         });
         if (swarm.may("manage_presets")) {
             sheet.item(preset.optBoolean("is_starred") ? R.drawable.ic_star_on : R.drawable.ic_star, preset.optBoolean("is_starred") ? R.string.unstar : R.string.star, () -> send(Json.of(
@@ -138,6 +144,12 @@ final class PresetsPage extends Page {
             else Ui.say(activity, R.string.saved_server);
             swarm.refreshUser();
         }, e -> new Sheet(activity).title(TroubleWords.title(activity, e)).words(TroubleWords.advice(activity, e)).show());
+    }
+
+    @Override
+    void shown() {
+        // Somebody may have made one in the browser in the meantime
+        swarm.refreshUser();
     }
 
     @Override
