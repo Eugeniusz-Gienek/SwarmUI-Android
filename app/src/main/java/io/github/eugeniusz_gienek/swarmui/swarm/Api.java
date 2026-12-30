@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** One SwarmUI, once it has let us in. All calls block, so not on the main thread. */
 public final class Api {
@@ -243,6 +244,11 @@ public final class Api {
 
     /** Opens a websocket route and sends the input. The first message is looked at already, so an old session is no trouble. */
     public Line line(String route, JSONObject input) throws Trouble {
+        return line(route, input, line -> { });
+    }
+
+    /** @param early gets the line as soon as the input is sent. The first message can take a while, and somebody may want to stop it before */
+    public Line line(String route, JSONObject input, Consumer<Line> early) throws Trouble {
         for (int attempt = 0; ; attempt++) {
             String used = session;
             Json.put(input, "session_id", used);
@@ -250,6 +256,7 @@ public final class Api {
             boolean fine = false;
             try {
                 socket.send(input.toString());
+                early.accept(new Line(this, socket, null));
                 String first = socket.next();
                 JSONObject o = first == null ? null : Json.read(first);
                 if (o != null && expired(o) && attempt == 0) {

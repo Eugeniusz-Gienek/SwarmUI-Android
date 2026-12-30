@@ -38,7 +38,8 @@ final class Downloads {
         /** What the server calls it in its lists, once it's there. */
         String model;
         private volatile Api.Line line;
-        private boolean begun, stopped;
+        private volatile boolean begun;
+        private boolean stopped;
 
         One(String server, String type, String name, String url, JSONObject about, Bitmap picture) {
             this.server = server;
@@ -91,14 +92,16 @@ final class Downloads {
         swarm.tell(Swarm.DOWNLOADS);
         Work.run(() -> {
             JSONObject input = Json.of("url", one.url, "type", one.type, "name", one.name, "metadata", one.about == null ? null : one.about.toString());
-            try (Api.Line line = api.line("DoModelDownloadWS", input)) {
-                one.line = line;
+            // From here on the server has it. It only says something for every 5 MB
+            try (Api.Line line = api.line("DoModelDownloadWS", input, early -> {
+                one.line = early;
+                one.begun = true;
+            })) {
                 for (JSONObject o; (o = line.next()) != null; ) {
                     if (o.has("error")) throw new Trouble(Trouble.Kind.SWARM, Json.text(o, "error"));
                     if (o.has("success")) return true;
                     double part = Json.number(o, "current_percent", -1), speed = Json.number(o, "per_second", 0);
                     Work.MAIN.post(() -> {
-                        one.begun = true;
                         one.part = part;
                         one.speed = speed;
                         // It comes many times a second

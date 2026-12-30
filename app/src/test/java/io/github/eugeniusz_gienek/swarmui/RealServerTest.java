@@ -365,7 +365,7 @@ public class RealServerTest {
                 assertTrue(e.getMessage(), e.getMessage().contains("403"));
             }
             // The phone goes away in the middle
-            assertFalse(download(api, here + "slow/new-lora.safetensors", "got/alone", null, 3));
+            assertFalse(download(api, here + "slow/new-lora.safetensors", "got/alone", null, 1));
             boolean there = false;
             for (int i = 0; i < 40 && !there; i++) {
                 Thread.sleep(1000);

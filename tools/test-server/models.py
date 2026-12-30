@@ -36,4 +36,4 @@ cards.mkdir(parents=True, exist_ok=True)
 (cards / "weather.txt").write_text("sunny\nfoggy\nafter the rain\nfirst snow\n")
 
 # Somewhere on the internet, to be downloaded from there. At port 8083, see nginx.conf
-model("new-lora.safetensors", 21, folder=Path(sys.argv[1]).parent / "files", size=1_400_000, architecture="stable-diffusion-xl-v1-base/lora")
+model("new-lora.safetensors", 21, folder=Path(sys.argv[1]).parent / "files", size=16_000_000, architecture="stable-diffusion-xl-v1-base/lora")
