@@ -1278,7 +1278,8 @@ public class SwarmTest {
         Phone.type(words(R.string.file_name), "new-model-" + Build.VERSION.SDK_INT + "-1.5");
         try {
             Phone.tap(words(R.string.download));
-            Phone.see(words(R.string.download_finishing), 20);
+            // A small file can be there before anybody has seen this
+            Phone.wait("the last step", 20, () -> Phone.sees(words(R.string.download_finishing)) || Phone.get(() -> swarm().downloads.here().get(0).state == Downloads.State.DONE));
             Phone.picture("17n-finishing");
             Phone.wait("it's there", 60, () -> Phone.get(() -> swarm().downloads.here().get(0).state == Downloads.State.DONE));
             Phone.tap(words(R.string.use));
@@ -1664,8 +1665,19 @@ public class SwarmTest {
         comeBack();
     }
 
-    private static void unlocks(String then) {
-        Phone.wait("the lock", 15, () -> Phone.sees(words(R.string.unlock)));
+    private static void locked(MainActivity activity) {
+        // Up to Android 10 the question for the PIN is a page of Android's own that covers the app and its lock
+        Phone.wait("the lock", 15, () -> Build.VERSION.SDK_INT < 30 ? Phone.get(activity::locked) && "com.android.settings".contentEquals(top()) : Phone.sees(words(R.string.unlock)));
+    }
+
+    /** The app that's in front. */
+    private static CharSequence top() {
+        android.view.accessibility.AccessibilityNodeInfo root = Phone.TEST.getUiAutomation().getRootInActiveWindow();
+        return root == null ? "" : String.valueOf(root.getPackageName());
+    }
+
+    private static void unlocks(MainActivity activity, String then) {
+        locked(activity);
         assertFalse(Phone.words(), Phone.sees(then));
         pin();
         Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees(then));
@@ -1701,10 +1713,17 @@ public class SwarmTest {
             Phone.comfortable(activity, "lock settings");
             // Only a moment in another app
             leaveAndComeBack();
-            Phone.see(words(R.string.unlock));
+            locked(activity);
             SystemClock.sleep(1500);
             Phone.picture("29-locked");
-            unlocks(words(R.string.privacy));
+            if (Build.VERSION.SDK_INT >= 30) {
+                // Not now. Then there's a button to go on with
+                Phone.shell("input keyevent 4");
+                SystemClock.sleep(1200);
+                Phone.picture("29d-lock");
+                Phone.tap(words(R.string.unlock));
+            }
+            unlocks(activity, words(R.string.privacy));
             // The phone was locked while the app was there
             Phone.shell("input keyevent 223");
             SystemClock.sleep(2500);
@@ -1713,22 +1732,22 @@ public class SwarmTest {
             Phone.shell("wm dismiss-keyguard");
             pin();
             Phone.wait("the phone", 15, () -> !Phone.CONTEXT.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked());
-            unlocks(words(R.string.privacy));
+            unlocks(activity, words(R.string.privacy));
             // A menu is a window of its own, and it mustn't stay above the lock
             Phone.on(() -> new Sheet(activity).title("Between us").words("Nobody else reads this").show());
             Phone.see("Between us");
             leaveAndComeBack();
-            unlocks("Between us");
+            unlocks(activity, "Between us");
             Phone.on(() -> Sheet.forget(activity));
             // Another app shares something while it's locked
             Phone.shell("input keyevent 3");
             SystemClock.sleep(1500);
             comeBack();
-            Phone.see(words(R.string.unlock));
+            locked(activity);
             Phone.on(() -> new Sheet(activity).title("From elsewhere").show());
             SystemClock.sleep(500);
             assertFalse(Phone.sees("From elsewhere"));
-            unlocks("From elsewhere");
+            unlocks(activity, "From elsewhere");
             Phone.on(() -> Sheet.forget(activity));
             // Back from picking a picture, nobody has to unlock
             Phone.on(() -> activity.pick("image/*", uri -> { }));
@@ -1752,7 +1771,7 @@ public class SwarmTest {
             Phone.shell("wm dismiss-keyguard");
             pin();
             comeBack();
-            unlocks(words(R.string.privacy));
+            unlocks(activity, words(R.string.privacy));
             // Another theme is no reason to ask
             Phone.on(activity::recreate);
             SystemClock.sleep(2500);
