@@ -944,6 +944,7 @@ public class SwarmTest {
             Phone.tap(words(R.string.no_fit));
             SystemClock.sleep(600);
             Phone.picture("15g-why-not");
+            Phone.see(words(R.string.no_fit_words, "flux-grain", "Flux", "SDXL"));
             Phone.comfortable(activity, "doesn't fit");
             Phone.tap(words(R.string.remove));
             SystemClock.sleep(500);

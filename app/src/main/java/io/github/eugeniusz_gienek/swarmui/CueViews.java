@@ -132,7 +132,9 @@ final class CueViews {
             chip.setAlpha(counts ? 1 : 0.45f);
             // At CFG 1 nobody looks at the negative prompt. Then a tap says why, and what to do about it
             if (!counts) chip.setOnClickListener(v -> activity.create().explainNegative());
-            flow.addView(chip, new ViewGroup.LayoutParams(Ui.WRAP, Ui.WRAP));
+            ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(Ui.WRAP, Ui.WRAP);
+            params.setMarginEnd(Ui.dp(activity, 8));
+            flow.addView(chip, params);
         }
 
         private void tap(String word) {
@@ -168,7 +170,10 @@ final class CueViews {
         if (swarm.fields == null) return;
         Fields.Kind its = swarm.fields.kindOf(type, name), main = swarm.fields.kindOf("Stable-Diffusion", swarm.choice.get(swarm.fields, "model"));
         if (its == null || main == null) return;
-        Sheet sheet = new Sheet(activity).title(activity.getString(R.string.no_fit)).words(activity.getString(R.string.no_fit_words, Fields.last(name), its.name, main.name));
+        // The short names say more here: "Flux" and "SDXL"
+        String one = its.compat == null ? "" : its.compat.code, other = main.compat == null ? "" : main.compat.code;
+        boolean brief = !one.isEmpty() && !other.isEmpty() && !one.equals(other);
+        Sheet sheet = new Sheet(activity).title(activity.getString(R.string.no_fit)).words(activity.getString(R.string.no_fit_words, Fields.last(name), brief ? one : its.name, brief ? other : main.name));
         sheet.item(R.drawable.ic_models, R.string.choose_other_model, () -> activity.create().chooseModel());
         if (remove != null) sheet.item(R.drawable.ic_delete, R.string.remove, remove);
         sheet.show();
