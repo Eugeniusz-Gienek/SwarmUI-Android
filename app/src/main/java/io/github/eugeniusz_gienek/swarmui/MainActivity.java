@@ -100,7 +100,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         swarm.speak(swarm.store.is(Store.ENGLISH_FIELDS, false) ? Words.NONE : fields(this));
     }
 
-    /** How many of these there are. Android sometimes ends the old one only when the new one is there already. */
+    /** Those that are there. Android sometimes ends the old one only when the new one is there already. */
     static final java.util.Set<Object> ALIVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @Override
@@ -400,7 +400,6 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     protected void onDestroy() {
         super.onDestroy();
         ALIVE.remove(this);
-        if (BuildConfig.DEBUG) android.util.Log.d("SwarmUI", "Destroyed, finishing: " + isFinishing() + ", left: " + ALIVE.size());
         Sheet.forget(this);
         swarm.unwatch(this);
         if (current != null) current.hidden();

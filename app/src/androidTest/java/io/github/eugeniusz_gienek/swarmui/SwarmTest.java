@@ -637,7 +637,10 @@ public class SwarmTest {
 
     /** Like swiping it away, only that the test and so the app live on. */
     private static void closes(MainActivity activity) {
-        Phone.on(activity::finishAndRemoveTask);
+        Phone.on(() -> {
+            MainActivity.ALIVE.remove(Phone.TEST);
+            activity.finishAndRemoveTask();
+        });
         Phone.wait("the app to be closed", 15, () -> Phone.get(() -> swarm().server == null));
     }
 
