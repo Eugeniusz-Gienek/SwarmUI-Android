@@ -117,8 +117,11 @@ your phone believes.
 
 - The app talks to your servers and to **nobody else**. No tracking, no crash reports, no ads, no library of anybody's in it. The whole network
   code is in [one folder](app/src/main/java/io/github/eugeniusz_gienek/swarmui/net), if you'd like to check
-- **Prompts and init images aren't kept on the phone.** There's a switch to remember them, it's off, and if you turn it on, prompts are
-  encrypted with a key that never leaves the phone's key store. What stays without it are the numbers and choices: steps, size, model
+- **Prompts and init images aren't kept on the phone.** Swipe the app away and they're gone. There's a switch to have the last ones back the next
+  time, it's off, and if you turn it on, prompts are encrypted with a key that never leaves the phone's key store. What stays without it are the
+  numbers and choices: steps, size, model
+- **A history of your prompts**, positive and negative, if you turn it on. It's off, too. It's a file of its own, encrypted with a key of its own, without the
+  pictures. Clean up what's older than a week, or everything: then the key is thrown away with it
 - Pictures you've looked at are cleared when the app closes. That's a switch, too
 - The keyboard is asked not to learn from what you write (it's up to the keyboard if it listens), and the autofill service doesn't get to see it
 - The notification doesn't show the picture or the prompt, unless you want the picture there

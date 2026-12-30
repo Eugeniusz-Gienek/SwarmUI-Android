@@ -14,18 +14,35 @@ import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Encrypts passwords with a key that never leaves the phone's key store. */
+/** Encrypts passwords and prompts with a key that never leaves the phone's key store. */
 final class Safe {
-    private static final String NAME = "passwords", STORE = "AndroidKeyStore", HOW = "AES/GCM/NoPadding";
+    private static final String STORE = "AndroidKeyStore", HOW = "AES/GCM/NoPadding";
     private static final int NONCE = 12;
+    private final String name;
+
+    /** @param name of the key. Whatever should be possible to throw away by itself has one of its own */
+    Safe(String name) {
+        this.name = name;
+    }
+
+    /** Throws the key away. Whatever was encrypted with it can't be read by anybody any more, wherever a copy of it may lie. */
+    synchronized void forget() {
+        try {
+            KeyStore store = KeyStore.getInstance(STORE);
+            store.load(null);
+            store.deleteEntry(name);
+        } catch (GeneralSecurityException | IOException e) {
+            android.util.Log.w("SwarmUI", "The key store doesn't work", e);
+        }
+    }
 
     private Key key() throws GeneralSecurityException, IOException {
         KeyStore store = KeyStore.getInstance(STORE);
         store.load(null);
-        Key key = store.getKey(NAME, null);
+        Key key = store.getKey(name, null);
         if (key != null) return key;
         KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, STORE);
-        generator.init(new KeyGenParameterSpec.Builder(NAME, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+        generator.init(new KeyGenParameterSpec.Builder(name, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
         return generator.generateKey();
     }

@@ -400,8 +400,8 @@
     <string name="lock_too">Auch die App sperren?</string>
     <string name="lock_too_words">Dann kann niemand, der das entsperrte Telefon in die Hand bekommt, hier deine Prompts lesen.</string>
     <string name="lock_yes">Sperren</string>
-    <string name="remember">Prompts und Ausgangsbilder merken</string>
-    <string name="remember_words">Aus: Sie sind weg, wenn die App geschlossen wird. An: Sie bleiben, nur auf diesem Telefon, die Prompts verschlüsselt.</string>
+    <string name="remember">Letzten Prompt und letztes Ausgangsbild merken</string>
+    <string name="remember_words">Aus: Sie sind weg, wenn du die App wegwischst. An: Beim nächsten Mal sind sie wieder da. Nur auf diesem Telefon, der Prompt verschlüsselt.</string>
     <string name="keep_pictures">Angesehene Bilder aufheben</string>
     <string name="keep_pictures_words">Aus: gelöscht, wenn die App geschlossen wird. An: Die Galerie ist schneller da und braucht weniger Daten, bis zu 500 MB.</string>
     <string name="save_bare">Ohne den Prompt speichern</string>
@@ -594,6 +594,22 @@
     <string name="lock_minutes">Nach 5 Minuten</string>
     <string name="lock_after_words">War der Bildschirm aus, fragt sie immer. Schickt dich die App selbst woandershin, etwa um ein Bild auszuwählen, hast du eine Minute.</string>
     <string name="lock_confirm">Bestätige, dass du es bist</string>
+    <string name="history">Prompt-Verlauf</string>
+    <string name="history_words">Hebt die letzten %1$d Prompts auf, mit denen du generiert hast, auch die negativen, aber keine Bilder. Nur auf diesem Telefon, verschlüsselt.</string>
+    <string name="history_off">Er ist aus, also wird nichts aufgehoben. Wenn du ihn einschaltest, bleiben die Prompts, mit denen du generierst, hier, bis du sie löschst: nur auf diesem Telefon, verschlüsselt und ohne die Bilder.</string>
+    <string name="history_on">Einschalten</string>
+    <string name="history_empty">Hier ist noch nichts. Der nächste Prompt, mit dem du generierst, ist der erste.</string>
+    <string name="history_menu">Womit du schon generiert hast</string>
+    <string name="history_taken">Übernommen</string>
+    <string name="history_both">Beide verwenden</string>
+    <string name="history_use">Verwenden</string>
+    <string name="history_prompt">Nur den Prompt</string>
+    <string name="history_negative">Nur den negativen Prompt</string>
+    <string name="history_clean">Aufräumen</string>
+    <string name="history_month">Älter als ein Monat</string>
+    <string name="history_week">Älter als eine Woche</string>
+    <string name="history_all">Alles</string>
+    <string name="history_off_ask">Ausschalten und den Verlauf löschen?</string>
     <plurals name="altered">
         <item quantity="one">%1$d geändert</item>
         <item quantity="other">%1$d geändert</item>
@@ -621,5 +637,9 @@
     <plurals name="pictures">
         <item quantity="one">%1$d Bild</item>
         <item quantity="other">%1$d Bilder</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d Prompt</item>
+        <item quantity="other">%1$d Prompts</item>
     </plurals>
 </resources>

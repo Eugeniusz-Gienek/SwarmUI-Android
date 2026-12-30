@@ -400,8 +400,8 @@
     <string name="lock_too">¿Bloquear también la app?</string>
     <string name="lock_too_words">Así nadie que coja el teléfono desbloqueado podrá leer aquí tus prompts.</string>
     <string name="lock_yes">Bloquear</string>
-    <string name="remember">Recordar prompts e imágenes iniciales</string>
-    <string name="remember_words">Desactivado: desaparecen al cerrar la app. Activado: se quedan solo en este teléfono, los prompts cifrados.</string>
+    <string name="remember">Recordar el último prompt y la última imagen inicial</string>
+    <string name="remember_words">Desactivado: desaparecen al cerrar la app deslizándola. Activado: la próxima vez vuelven a estar. Solo en este teléfono, el prompt cifrado.</string>
     <string name="keep_pictures">Conservar las imágenes que he visto</string>
     <string name="keep_pictures_words">Desactivado: se borran al cerrar la app. Activado: la galería aparece antes y gasta menos datos, hasta 500 MB.</string>
     <string name="save_bare">Guardar sin el prompt</string>
@@ -594,6 +594,22 @@
     <string name="lock_minutes">Después de 5 minutos</string>
     <string name="lock_after_words">Siempre pregunta si la pantalla ha estado apagada. Si la propia app te manda a otro sitio, por ejemplo a elegir una imagen, tienes un minuto.</string>
     <string name="lock_confirm">Confirma que eres tú</string>
+    <string name="history">Historial de prompts</string>
+    <string name="history_words">Guarda los últimos %1$d prompts con los que has generado, también los negativos, pero sin imágenes. Solo en este teléfono, cifrados.</string>
+    <string name="history_off">Está desactivado, así que no se guarda nada. Si lo activas, los prompts con los que generes se quedan aquí hasta que los borres: solo en este teléfono, cifrados y sin las imágenes.</string>
+    <string name="history_on">Activar</string>
+    <string name="history_empty">Aquí aún no hay nada. El próximo prompt con el que generes será el primero.</string>
+    <string name="history_menu">Con qué has generado antes</string>
+    <string name="history_taken">Puesto en el prompt</string>
+    <string name="history_both">Usar los dos</string>
+    <string name="history_use">Usar</string>
+    <string name="history_prompt">Solo el prompt</string>
+    <string name="history_negative">Solo el prompt negativo</string>
+    <string name="history_clean">Hacer limpieza</string>
+    <string name="history_month">De hace más de un mes</string>
+    <string name="history_week">De hace más de una semana</string>
+    <string name="history_all">Todo</string>
+    <string name="history_off_ask">¿Desactivarlo y borrar el historial?</string>
     <plurals name="altered">
         <item quantity="one">%1$d cambiado</item>
         <item quantity="many">%1$d cambiados</item>
@@ -628,5 +644,10 @@
         <item quantity="one">%1$d imagen</item>
         <item quantity="many">%1$d imágenes</item>
         <item quantity="other">%1$d imágenes</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="many">%1$d prompts</item>
+        <item quantity="other">%1$d prompts</item>
     </plurals>
 </resources>

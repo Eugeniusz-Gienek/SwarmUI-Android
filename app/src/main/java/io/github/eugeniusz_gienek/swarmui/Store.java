@@ -15,11 +15,11 @@ import java.util.UUID;
 /** What stays on the phone: the servers, the settings, and what was last set for each server. */
 final class Store {
     static final String THEME = "theme", LANGUAGE = "language", AUTO_SAVE = "autoSave", KEEP_ON = "keepOn", ADVANCED = "advanced", SHOW_PROMPT = "showPrompt", SHOW_REST = "showRest",
-            NOTIFY = "notify", NOTIFY_PICTURE = "notifyPicture", REMEMBER = "remember", KEEP_PICTURES = "keepPictures", LOCK = "lock", SAVE_BARE = "saveBare", ENGLISH_FIELDS = "englishFields";
+            NOTIFY = "notify", NOTIFY_PICTURE = "notifyPicture", REMEMBER = "remember", KEEP_PICTURES = "keepPictures", LOCK = "lock", SAVE_BARE = "saveBare", ENGLISH_FIELDS = "englishFields", HISTORY = "history";
     private static Store only;
 
     final SharedPreferences prefs;
-    private final Safe safe = new Safe();
+    private final Safe safe = new Safe("passwords");
     private final List<Server> servers = new ArrayList<>();
 
     static synchronized Store get(Context context) {

@@ -78,6 +78,12 @@ final class Downloads {
     }
 
     /** Those of the server that's connected now, the newest first. */
+    /** Whether something is on its way. */
+    boolean busy() {
+        for (One one : here()) if (one.state == State.RUNNING || one.state == State.FINISHING) return true;
+        return false;
+    }
+
     List<One> here() {
         List<One> here = new ArrayList<>();
         for (One one : all) if (swarm.server != null && one.server.equals(swarm.server.id)) here.add(0, one);

@@ -400,8 +400,8 @@
     <string name="lock_too">Zablokować też aplikację?</string>
     <string name="lock_too_words">Wtedy nikt, komu wpadnie w ręce odblokowany telefon, nie przeczyta tu Twoich promptów.</string>
     <string name="lock_yes">Zablokuj</string>
-    <string name="remember">Zapamiętuj prompty i obrazy początkowe</string>
-    <string name="remember_words">Wyłączone: znikają po zamknięciu aplikacji. Włączone: zostają tylko na tym telefonie, prompty zaszyfrowane.</string>
+    <string name="remember">Zapamiętuj ostatni prompt i obraz początkowy</string>
+    <string name="remember_words">Wyłączone: znikają, gdy zamkniesz aplikację gestem na liście ostatnich. Włączone: następnym razem znowu będą. Tylko na tym telefonie, prompt zaszyfrowany.</string>
     <string name="keep_pictures">Zachowuj obejrzane obrazy</string>
     <string name="keep_pictures_words">Wyłączone: usuwane po zamknięciu aplikacji. Włączone: galeria pojawia się szybciej i zużywa mniej danych, do 500 MB.</string>
     <string name="save_bare">Zapisuj bez promptu</string>
@@ -594,6 +594,22 @@
     <string name="lock_minutes">Po 5 minutach</string>
     <string name="lock_after_words">Zawsze pyta, gdy ekran był wyłączony. Jeśli aplikacja sama gdzieś cię odsyła, na przykład żeby wybrać obraz, masz minutę.</string>
     <string name="lock_confirm">Potwierdź, że to ty</string>
+    <string name="history">Historia promptów</string>
+    <string name="history_words">Zachowuje %1$d ostatnich promptów użytych do generowania, także negatywne, ale bez obrazów. Tylko na tym telefonie, zaszyfrowane.</string>
+    <string name="history_off">Jest wyłączona, więc nic się nie zapisuje. Po włączeniu prompty, których użyjesz do generowania, zostaną tutaj, aż je usuniesz: tylko na tym telefonie, zaszyfrowane i bez obrazów.</string>
+    <string name="history_on">Włącz</string>
+    <string name="history_empty">Jeszcze nic tu nie ma. Następny prompt użyty do generowania będzie pierwszy.</string>
+    <string name="history_menu">Czego używano wcześniej do generowania</string>
+    <string name="history_taken">Wstawiono</string>
+    <string name="history_both">Użyj obu</string>
+    <string name="history_use">Użyj</string>
+    <string name="history_prompt">Tylko prompt</string>
+    <string name="history_negative">Tylko negatywny prompt</string>
+    <string name="history_clean">Posprzątaj</string>
+    <string name="history_month">Starsze niż miesiąc</string>
+    <string name="history_week">Starsze niż tydzień</string>
+    <string name="history_all">Wszystko</string>
+    <string name="history_off_ask">Wyłączyć i usunąć historię?</string>
     <plurals name="altered">
         <item quantity="one">%1$d zmienione</item>
         <item quantity="few">%1$d zmienione</item>
@@ -635,5 +651,11 @@
         <item quantity="few">%1$d obrazy</item>
         <item quantity="many">%1$d obrazów</item>
         <item quantity="other">%1$d obrazu</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="few">%1$d prompty</item>
+        <item quantity="many">%1$d promptów</item>
+        <item quantity="other">%1$d promptu</item>
     </plurals>
 </resources>

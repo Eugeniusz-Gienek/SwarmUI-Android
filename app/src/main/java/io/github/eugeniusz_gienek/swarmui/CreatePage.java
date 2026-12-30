@@ -114,6 +114,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
         promptCard.setPadding(dp(8), dp(8), dp(8), dp(4));
         promptPart = new Part(Store.SHOW_PROMPT, R.string.prompt);
         promptPart.inside.addView(promptCard, Ui.wide());
+        promptPart.extra = Ui.iconButton(activity, R.drawable.ic_history, R.string.history, () -> activity.open(new HistoryPage(activity)));
+        promptPart.head.addView(promptPart.extra, 1);
         fillPrompt();
         restPart = new Part(Store.SHOW_REST, R.string.model_and_fields);
         modelCard = Ui.column(activity);
@@ -149,6 +151,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
      * for the pictures.
      */
     private final class Part {
+        /** Something to tap next to the title, or null. */
+        View extra;
         final LinearLayout inside = Ui.column(activity);
         private final LinearLayout head = Ui.row(activity);
         private final TextView name, about = Ui.quiet(activity, "");
@@ -185,6 +189,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             boolean open = open();
             Ui.show(head, there);
             Ui.show(inside, there && open);
+            if (extra != null) Ui.show(extra, swarm.store.is(Store.HISTORY, false));
             about.setText(open ? "" : says);
             Ui.show(about, !open);
             name.setTextSize(open ? 13 : 15.5f);
@@ -290,6 +295,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
                 undo(before, R.string.reset_done);
             });
             sheet.item(R.drawable.ic_preset, text(R.string.presets), text(R.string.presets_menu), () -> activity.open(new PresetsPage(activity)));
+            sheet.item(R.drawable.ic_history, text(R.string.history), text(R.string.history_menu), () -> activity.open(new HistoryPage(activity)));
             sheet.item(R.drawable.ic_refresh, text(R.string.refresh_lists), text(R.string.refresh_lists_words), () -> ModelsPage.lookFor(activity));
         }
         if (!swarm.items.isEmpty()) {
@@ -1360,6 +1366,28 @@ final class CreatePage extends Page implements FieldViews.Changes {
         swarm.choice.set(swarm.fields, "prompt", text);
         swarm.changed();
         refill();
+    }
+
+    /** Takes over a prompt, a negative one or both. Null leaves what's there. */
+    void ideas(String plus, String minus) {
+        view();
+        if (swarm.fields == null) {
+            if (plus != null) waitingPrompt = plus;
+            return;
+        }
+        Map<String, Object> before = before();
+        if (plus != null) swarm.choice.set(swarm.fields, "prompt", plus);
+        if (minus != null) swarm.choice.set(swarm.fields, "negativeprompt", minus);
+        swarm.changed();
+        if (minus != null) showNegative = null;
+        refill();
+        undo(before, R.string.history_taken);
+        // The prompt is what this is about, so it should be in sight
+        if (promptPart.open()) scroll.post(() -> {
+            android.graphics.Rect at = new android.graphics.Rect();
+            scroll.offsetDescendantRectToMyCoords(promptCard, at);
+            scroll.scrollTo(0, Math.max(0, at.top - dp(52)));
+        });
     }
 
     private String waitingPrompt;

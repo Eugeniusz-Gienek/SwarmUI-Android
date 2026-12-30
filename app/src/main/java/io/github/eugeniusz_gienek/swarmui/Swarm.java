@@ -304,6 +304,25 @@ final class Swarm implements Generator.Listener {
         turn++;
     }
 
+    /**
+     * The app was swiped away. Android may let it live on for a while, but what was written should be gone then, unless it's meant to stay.
+     * While something is still being made, somebody will want to see it.
+     */
+    void closed() {
+        if (server == null || generating() || downloads.busy()) return;
+        leave();
+        server = null;
+        fields = null;
+        state = State.NONE;
+        trouble = null;
+        items.clear();
+        shown = null;
+        asked = "";
+        choice = new Choice();
+        restored = restoredFor = null;
+        History.get(context).closed();
+    }
+
     void forget(Server gone) {
         store.forget(gone);
         if (server == null || !server.id.equals(gone.id)) return;
@@ -623,6 +642,8 @@ final class Swarm implements Generator.Listener {
     }
 
     void generate() {
+        // Only if somebody has asked for it
+        if (state == State.READY && store.is(Store.HISTORY, false)) History.get(context).add(choice.get(fields, "prompt"), choice.get(fields, "negativeprompt"));
         generate(choice.copy(), Collections.emptyMap());
     }
 

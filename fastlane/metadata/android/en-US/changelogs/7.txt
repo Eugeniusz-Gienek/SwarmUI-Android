@@ -1,0 +1,3 @@
+- A history of your prompts, positive and negative, right next to the prompt. It's off until you turn it on in the settings, encrypted, only on this phone, and quickly cleaned up
+- Swiping the app away now always forgets the prompt, unless you want it to be remembered
+- The settings say more clearly what stays on the phone

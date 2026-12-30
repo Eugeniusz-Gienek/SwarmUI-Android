@@ -14,8 +14,11 @@ In the app's own storage, where other apps can't look:
 
 ## What stays only if you want it
 
-- **Prompts and init images**: Settings → Privacy → "Remember prompts and init images", off at first. Prompts are encrypted. Init images are copies
-  in the app's own storage
+- **The last prompt and init image**: Settings → Privacy → "Remember the last prompt and init image", off at first. Without it they're gone when you swipe the
+  app away. The prompt is encrypted. Init images are copies in the app's own storage
+- **A history of your prompts**: Settings → Privacy → "Prompt history", off at first. The last 300 prompts you've generated with and their negative prompts, with
+  the time, without pictures. They're in one file, encrypted with a key of its own. If you switch it off or clean up everything, the file is deleted and the key with
+  it, so nobody can read what may be left of it on the storage chip
 - **Pictures you've looked at**: "Keep pictures I've looked at", off at first. Without it they're cleared when the app closes, or at the next start if Android has closed it
 - **Finished pictures in the phone's gallery**: only when you tap Save, or switch on "Save to the phone". There, other apps with access to your
   photos can see them, and some upload them to their cloud. "Save without the prompt" leaves out the prompt and the settings, which SwarmUI writes into the
@@ -24,6 +27,7 @@ In the app's own storage, where other apps can't look:
   Whoever sees the charging phone sees them, also while it's locked
 
 If Android closes the app in the background to make room, it hands the app back what was written, from the phone's memory. It isn't put into the storage.
+If you swipe the app away while a picture is still being made, it goes on until that's done, and the prompt stays in the phone's memory until Android ends the app.
 
 None of it goes into Android's cloud backup or to a new phone. Uninstalling the app removes everything, except the pictures that you've saved to the phone.
 

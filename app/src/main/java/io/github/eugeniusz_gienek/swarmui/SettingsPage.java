@@ -125,6 +125,21 @@ final class SettingsPage extends Page {
             swarm.save();
             if (now && !store.is(Store.LOCK, false) && Lock.possible(activity)) Sheet.ask(activity, text(R.string.lock_too), text(R.string.lock_too_words), text(R.string.lock_yes), () -> activity.lock(true, this::fill));
         }));
+        card.addView(Ui.switchRow(activity, text(R.string.history), text(R.string.history_words, History.MOST), store.is(Store.HISTORY, false), now -> {
+            if (now) {
+                HistoryPage.on(activity, this::fill);
+                return;
+            }
+            HistoryPage.off(activity, this::fill);
+            // Until that's answered it's still on
+            if (store.is(Store.HISTORY, false)) fill();
+        }));
+        LinearLayout history = Ui.column(activity);
+        card.addView(history);
+        if (store.is(Store.HISTORY, false)) History.get(activity).read(all -> {
+            history.removeAllViews();
+            if (!all.isEmpty()) history.addView(pick(R.string.history_clean, activity.getResources().getQuantityString(R.plurals.prompts, all.size(), all.size()), () -> HistoryPage.clean(activity, this::fill)));
+        });
         card.addView(Ui.switchRow(activity, text(R.string.keep_pictures), text(R.string.keep_pictures_words), store.is(Store.KEEP_PICTURES, false), now -> store.set(Store.KEEP_PICTURES, now)));
         card.addView(Ui.switchRow(activity, text(R.string.save_bare), text(R.string.save_bare_words), store.is(Store.SAVE_BARE, false), now -> store.set(Store.SAVE_BARE, now)));
         LinearLayout stored = Ui.column(activity);

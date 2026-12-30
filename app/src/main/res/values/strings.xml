@@ -403,8 +403,8 @@
     <string name="lock_too">Lock the app, too?</string>
     <string name="lock_too_words">Then nobody who gets hold of the unlocked phone can read your prompts here.</string>
     <string name="lock_yes">Lock it</string>
-    <string name="remember">Remember prompts and init images</string>
-    <string name="remember_words">Off: they’re gone when the app closes. On: they’re kept on this phone only, prompts encrypted.</string>
+    <string name="remember">Remember the last prompt and init image</string>
+    <string name="remember_words">Off: they’re gone when you swipe the app away. On: they’re there again the next time. On this phone only, the prompt encrypted.</string>
     <string name="keep_pictures">Keep pictures I’ve looked at</string>
     <string name="keep_pictures_words">Off: cleared when the app closes. On: the gallery is there faster and uses less data, up to 500 MB.</string>
     <string name="save_bare">Save without the prompt</string>
@@ -597,6 +597,22 @@
     <string name="lock_minutes">After 5 minutes</string>
     <string name="lock_after_words">It always asks when the screen has been off. If the app itself sends you somewhere, for example to pick a picture, you have a minute.</string>
     <string name="lock_confirm">Confirm that it’s you</string>
+    <string name="history">Prompt history</string>
+    <string name="history_words">Keeps the last %1$d prompts you’ve generated with, and the negative ones, but no pictures. On this phone only, encrypted.</string>
+    <string name="history_off">It’s off, so nothing is kept. If you turn it on, the prompts you generate with stay here until you delete them: on this phone only, encrypted, and without the pictures.</string>
+    <string name="history_on">Turn it on</string>
+    <string name="history_empty">Nothing here yet. The next prompt you generate with will be the first.</string>
+    <string name="history_menu">What you’ve generated with before</string>
+    <string name="history_taken">Taken over</string>
+    <string name="history_both">Use both</string>
+    <string name="history_use">Use it</string>
+    <string name="history_prompt">Only the prompt</string>
+    <string name="history_negative">Only the negative prompt</string>
+    <string name="history_clean">Clean up</string>
+    <string name="history_month">Older than a month</string>
+    <string name="history_week">Older than a week</string>
+    <string name="history_all">Everything</string>
+    <string name="history_off_ask">Turn it off and delete the history?</string>
     <plurals name="altered">
         <item quantity="one">%1$d changed</item>
         <item quantity="other">%1$d changed</item>
@@ -624,5 +640,9 @@
     <plurals name="pictures">
         <item quantity="one">%1$d picture</item>
         <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="other">%1$d prompts</item>
     </plurals>
 </resources>

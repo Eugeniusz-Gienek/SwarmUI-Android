@@ -400,8 +400,8 @@
     <string name="lock_too">Lukitaanko myös sovellus?</string>
     <string name="lock_too_words">Silloin kukaan, joka saa käsiinsä avatun puhelimen, ei voi lukea täällä promptejasi.</string>
     <string name="lock_yes">Lukitse</string>
-    <string name="remember">Muista promptit ja lähtökuvat</string>
-    <string name="remember_words">Pois: ne katoavat, kun sovellus suljetaan. Päällä: ne jäävät vain tähän puhelimeen, promptit salattuina.</string>
+    <string name="remember">Muista viimeisin prompti ja lähtökuva</string>
+    <string name="remember_words">Pois: ne katoavat, kun pyyhkäiset sovelluksen pois. Päällä: ne ovat seuraavalla kerralla taas paikallaan. Vain tässä puhelimessa, prompti salattuna.</string>
     <string name="keep_pictures">Säilytä katsomani kuvat</string>
     <string name="keep_pictures_words">Pois: poistetaan, kun sovellus suljetaan. Päällä: galleria aukeaa nopeammin ja kuluttaa vähemmän dataa, enintään 500 Mt.</string>
     <string name="save_bare">Tallenna ilman promptia</string>
@@ -594,6 +594,22 @@
     <string name="lock_minutes">5 minuutin kuluttua</string>
     <string name="lock_after_words">Se kysyy aina, jos näyttö on ollut sammuksissa. Jos sovellus itse lähettää sinut muualle, esimerkiksi valitsemaan kuvan, sinulla on minuutti aikaa.</string>
     <string name="lock_confirm">Vahvista, että se olet sinä</string>
+    <string name="history">Promptihistoria</string>
+    <string name="history_words">Säilyttää viimeiset %1$d promptia, joilla olet luonut kuvia, myös negatiiviset, mutta ei kuvia. Vain tässä puhelimessa, salattuina.</string>
+    <string name="history_off">Se on pois päältä, joten mitään ei säilytetä. Jos otat sen käyttöön, promptit, joilla luot kuvia, pysyvät täällä, kunnes poistat ne: vain tässä puhelimessa, salattuina ja ilman kuvia.</string>
+    <string name="history_on">Ota käyttöön</string>
+    <string name="history_empty">Täällä ei ole vielä mitään. Seuraava prompti, jolla luot kuvan, on ensimmäinen.</string>
+    <string name="history_menu">Millä olet luonut aiemmin</string>
+    <string name="history_taken">Otettu käyttöön</string>
+    <string name="history_both">Käytä molempia</string>
+    <string name="history_use">Käytä</string>
+    <string name="history_prompt">Vain prompti</string>
+    <string name="history_negative">Vain negatiivinen prompti</string>
+    <string name="history_clean">Siivoa</string>
+    <string name="history_month">Yli kuukauden vanhat</string>
+    <string name="history_week">Yli viikon vanhat</string>
+    <string name="history_all">Kaikki</string>
+    <string name="history_off_ask">Poistetaanko käytöstä ja poistetaan historia?</string>
     <plurals name="altered">
         <item quantity="one">%1$d muutettu</item>
         <item quantity="other">%1$d muutettu</item>
@@ -621,5 +637,9 @@
     <plurals name="pictures">
         <item quantity="one">%1$d kuva</item>
         <item quantity="other">%1$d kuvaa</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d prompti</item>
+        <item quantity="other">%1$d promptia</item>
     </plurals>
 </resources>

@@ -339,7 +339,8 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         if (current != null && current.back()) return;
         if (!stack.isEmpty()) back();
         else if (tab != CREATE) go(CREATE);
-        else finish();
+        // As newer Android versions do it by themselves. Closing it would forget the prompt, and that's for swiping it away
+        else moveTaskToBack(true);
     }
 
     @Override
@@ -404,6 +405,10 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         if (current != null) current.hidden();
         current = null;
         // Closed for good, so nothing of what was looked at stays behind
+        // A moment later, because when it's opened anew the old one can go before the new one comes
+        if (isFinishing()) Work.MAIN.postDelayed(() -> {
+            if (alive == 0) swarm.closed();
+        }, 1000);
         if (isFinishing() && !swarm.generating() && !swarm.store.is(Store.KEEP_PICTURES, false)) Work.quietly(Pictures.get(this)::closed);
     }
 

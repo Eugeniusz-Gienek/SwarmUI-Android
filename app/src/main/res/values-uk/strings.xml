@@ -400,8 +400,8 @@
     <string name="lock_too">Заблокувати й застосунок?</string>
     <string name="lock_too_words">Тоді ніхто, кому до рук потрапить розблокований телефон, не прочитає тут твоїх промптів.</string>
     <string name="lock_yes">Заблокувати</string>
-    <string name="remember">Пам’ятати промпти та початкові зображення</string>
-    <string name="remember_words">Вимкнено: вони зникають, коли застосунок закривається. Увімкнено: залишаються лише на цьому телефоні, промпти зашифровані.</string>
+    <string name="remember">Пам’ятати останній промпт і початкове зображення</string>
+    <string name="remember_words">Вимкнено: зникають, коли змахуєш застосунок зі списку недавніх. Увімкнено: наступного разу вони знову тут. Лише на цьому телефоні, промпт зашифрований.</string>
     <string name="keep_pictures">Зберігати переглянуті зображення</string>
     <string name="keep_pictures_words">Вимкнено: очищуються, коли застосунок закривається. Увімкнено: галерея з’являється швидше й витрачає менше даних, до 500 МБ.</string>
     <string name="save_bare">Зберігати без промпту</string>
@@ -594,6 +594,22 @@
     <string name="lock_minutes">Через 5 хвилин</string>
     <string name="lock_after_words">Завжди питає, якщо екран вимикався. Якщо застосунок сам кудись тебе відсилає, наприклад вибрати зображення, маєш хвилину.</string>
     <string name="lock_confirm">Підтвердь, що це ти</string>
+    <string name="history">Історія промптів</string>
+    <string name="history_words">Зберігає останні %1$d промптів, з якими генерувалося, і негативні теж, але без зображень. Лише на цьому телефоні, зашифровано.</string>
+    <string name="history_off">Вона вимкнена, тож нічого не зберігається. Якщо її ввімкнути, промпти, з якими ти генеруєш, залишатимуться тут, доки їх не видалиш: лише на цьому телефоні, зашифровані й без зображень.</string>
+    <string name="history_on">Увімкнути</string>
+    <string name="history_empty">Тут ще нічого немає. Наступний промпт, з яким генеруватимеш, буде першим.</string>
+    <string name="history_menu">З чим генерувалося раніше</string>
+    <string name="history_taken">Вставлено</string>
+    <string name="history_both">Використати обидва</string>
+    <string name="history_use">Використати</string>
+    <string name="history_prompt">Лише промпт</string>
+    <string name="history_negative">Лише негативний промпт</string>
+    <string name="history_clean">Прибрати</string>
+    <string name="history_month">Старші за місяць</string>
+    <string name="history_week">Старші за тиждень</string>
+    <string name="history_all">Усе</string>
+    <string name="history_off_ask">Вимкнути й видалити історію?</string>
     <plurals name="altered">
         <item quantity="one">%1$d змінено</item>
         <item quantity="few">%1$d змінено</item>
@@ -635,5 +651,11 @@
         <item quantity="few">%1$d зображення</item>
         <item quantity="many">%1$d зображень</item>
         <item quantity="other">%1$d зображення</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d промпт</item>
+        <item quantity="few">%1$d промпти</item>
+        <item quantity="many">%1$d промптів</item>
+        <item quantity="other">%1$d промпту</item>
     </plurals>
 </resources>

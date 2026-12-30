@@ -30,7 +30,9 @@ import org.junit.runners.MethodSorters;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /** From the first start to the finished picture, with the SwarmUI that runs next to the emulator. Each test goes on where the one before has stopped. */
 @RunWith(AndroidJUnit4.class)
@@ -606,21 +608,185 @@ public class SwarmTest {
         assertFalse(Phone.get(() -> swarm().choice.write(swarm().fields, false).toString()).contains("quiet valley"));
         assertFalse(Phone.get(() -> String.valueOf(swarm().store.choice(swarm().server.id))).contains("quiet valley"));
         assertTrue(Phone.get(() -> String.valueOf(swarm().store.choice(swarm().server.id))).contains("meadow-xl"));
-        Phone.on(activity::finish);
+        closes(activity);
         Phone.wait("an empty cache", 15, () -> count(new File(Phone.CONTEXT.getCacheDir(), "pictures")) == 0 && count(new File(Phone.CONTEXT.getFilesDir(), "inputs")) == 0);
         lookThrough(Phone.CONTEXT.getDataDir());
+        // Even if Android lets the app live on, it has forgotten
+        MainActivity anew = Phone.open();
+        ready();
+        assertEquals("", set("prompt"));
+        assertTrue(Phone.get(() -> swarm().items.isEmpty()));
         // And with the switch it does stay, but not readable
         Phone.on(() -> {
             swarm().store.set(Store.REMEMBER, true);
+            anew.create().write(false, IDEA);
             swarm().save();
         });
         assertTrue(Phone.get(() -> String.valueOf(swarm().store.choice(swarm().server.id))).contains("quiet valley"));
         SystemClock.sleep(500);
         lookThrough(Phone.CONTEXT.getDataDir());
+        closes(anew);
+        Phone.open();
+        ready();
+        assertEquals(IDEA, set("prompt"));
         Phone.on(() -> {
             swarm().store.set(Store.REMEMBER, false);
             swarm().save();
         });
+    }
+
+    /** Like swiping it away, only that the test and so the app live on. */
+    private static void closes(MainActivity activity) {
+        Phone.on(activity::finishAndRemoveTask);
+        Phone.wait("the app to be closed", 15, () -> Phone.get(() -> swarm().server == null));
+    }
+
+    private static void history(Consumer<List<History.One>> then) {
+        java.util.concurrent.CountDownLatch there = new java.util.concurrent.CountDownLatch(1);
+        List<History.One> all = new java.util.ArrayList<>();
+        Phone.on(() -> History.get(Phone.CONTEXT).read(now -> {
+            all.addAll(now);
+            there.countDown();
+        }));
+        try {
+            assertTrue(there.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+        then.accept(all);
+    }
+
+    @Test
+    public void ka_history() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        File kept = new File(Phone.CONTEXT.getFilesDir(), "history");
+        Phone.on(() -> {
+            Ui.keyboard(activity.getWindow().getDecorView(), false);
+            swarm().choice.set(swarm().fields, "steps", "4");
+            swarm().choice.set(swarm().fields, "images", "1");
+            activity.create().write(false, "nobody should keep this");
+        });
+        // Off, so there's nothing, and no button for it
+        makesPicture();
+        history(all -> assertTrue(all.isEmpty()));
+        assertFalse(kept.exists());
+        assertFalse(Phone.has(words(R.string.history)));
+        Phone.on(() -> activity.open(new HistoryPage(activity)));
+        Phone.see(words(R.string.history_off));
+        SystemClock.sleep(400);
+        Phone.picture("37-history-off");
+        Phone.comfortable(activity, "history off");
+        Phone.tap(words(R.string.history_on));
+        Phone.see(words(R.string.history_empty));
+        Phone.on(() -> activity.go(MainActivity.CREATE));
+        // Two of them, and the first one once more
+        String fox = "a fox in the snow, a quiet valley behind it", owl = "an owl at night";
+        for (String[] one : new String[][]{{fox, "blurry, text"}, {owl, ""}, {fox, "blurry, text"}}) {
+            Phone.on(() -> {
+                activity.create().write(false, one[0]);
+                activity.create().write(true, one[1]);
+            });
+            makesPicture();
+        }
+        history(all -> {
+            assertEquals(2, all.size());
+            assertEquals(fox, all.get(0).prompt);
+            assertEquals("blurry, text", all.get(0).negative);
+            assertEquals(owl, all.get(1).prompt);
+        });
+        Phone.wait("the file", 10, kept::exists);
+        SystemClock.sleep(500);
+        lookThrough(Phone.CONTEXT.getDataDir());
+        // It's right next to the prompt
+        Phone.scrollTo(words(R.string.history));
+        Phone.picture("37b-history-button");
+        Phone.comfortable(activity, "history button");
+        Phone.tap(words(R.string.history));
+        Phone.see(fox);
+        Phone.see(owl);
+        Phone.see(words(R.string.negative_short) + ": blurry, text");
+        SystemClock.sleep(600);
+        Phone.picture("37c-history");
+        Phone.comfortable(activity, "history");
+        // A tap takes both, the empty negative one as well, and there's a way back
+        Phone.tap(owl);
+        Phone.see(words(R.string.history_taken));
+        assertEquals(owl, set("prompt"));
+        assertEquals("", set("negativeprompt"));
+        SystemClock.sleep(500);
+        Phone.picture("37d-taken-over");
+        Phone.tap(words(R.string.undo));
+        assertEquals(fox, set("prompt"));
+        assertEquals("blurry, text", set("negativeprompt"));
+        // Closed and opened again: the prompt is gone, the history isn't
+        closes(activity);
+        MainActivity anew = Phone.open();
+        ready();
+        assertEquals("", set("prompt"));
+        Phone.tap(words(R.string.history));
+        Phone.see(fox);
+        // Only one half of it
+        Phone.tap(words(R.string.more_actions));
+        Phone.see(words(R.string.history_both));
+        SystemClock.sleep(500);
+        Phone.picture("37e-history-more");
+        Phone.comfortable(anew, "history more");
+        Phone.tap(words(R.string.history_negative));
+        assertEquals("", set("prompt"));
+        assertEquals("blurry, text", set("negativeprompt"));
+        // Away with one of them
+        Phone.tap(words(R.string.history));
+        Phone.tap(words(R.string.more_actions));
+        Phone.tap(words(R.string.delete));
+        Phone.wait("one less", 10, () -> !Phone.sees(fox) && Phone.sees(owl));
+        // Something old, to see that only that goes
+        Phone.on(() -> {
+            java.lang.reflect.Field all;
+            try {
+                all = History.class.getDeclaredField("all");
+                all.setAccessible(true);
+                @SuppressWarnings("unchecked") List<History.One> now = (List<History.One>) all.get(History.get(Phone.CONTEXT));
+                now.add(new History.One("from long ago", "", System.currentTimeMillis() - 10 * 24 * 60 * 60_000L));
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
+        Phone.tap(words(R.string.history_clean));
+        Phone.see(words(R.string.history_week));
+        assertFalse(Phone.sees(words(R.string.history_month)));
+        SystemClock.sleep(500);
+        Phone.picture("37f-clean-up");
+        Phone.comfortable(anew, "clean up");
+        Phone.tap(words(R.string.history_week));
+        history(all -> assertEquals(1, all.size()));
+        // The settings know about it, too, and don't throw anything away by a wrong tap
+        Phone.on(() -> anew.open(new SettingsPage(anew)));
+        Phone.tap(words(R.string.history));
+        Phone.see(words(R.string.history_off_ask));
+        Phone.tap(words(R.string.cancel));
+        assertTrue(Phone.get(() -> swarm().store.is(Store.HISTORY, false)));
+        Phone.scrollTo(words(R.string.history_clean));
+        SystemClock.sleep(400);
+        Phone.picture("37g-history-settings");
+        Phone.tap(words(R.string.history_clean));
+        Phone.tap(words(R.string.history_all));
+        // Then the file is gone, and the key with it
+        Phone.wait("no file", 10, () -> !kept.exists());
+        SystemClock.sleep(300);
+        java.security.KeyStore keys = java.security.KeyStore.getInstance("AndroidKeyStore");
+        keys.load(null);
+        assertFalse(keys.containsAlias("history"));
+        assertTrue("the passwords have another one", keys.containsAlias("passwords"));
+        Phone.tap(words(R.string.history));
+        Phone.wait("off", 10, () -> Phone.get(() -> !swarm().store.is(Store.HISTORY, false)));
+        Phone.on(() -> {
+            anew.go(MainActivity.CREATE);
+            anew.create().write(false, IDEA);
+            anew.create().write(true, "");
+        });
+        SystemClock.sleep(300);
+        assertFalse(Phone.has(words(R.string.history)));
     }
 
     private static int count(File folder) {

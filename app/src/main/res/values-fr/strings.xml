@@ -400,8 +400,8 @@
     <string name="lock_too">Verrouiller aussi l’appli ?</string>
     <string name="lock_too_words">Ainsi, personne ayant en main le téléphone déverrouillé ne pourra lire tes prompts ici.</string>
     <string name="lock_yes">Verrouiller</string>
-    <string name="remember">Retenir les prompts et les images de départ</string>
-    <string name="remember_words">Désactivé : ils disparaissent quand l’appli se ferme. Activé : ils restent sur ce téléphone seulement, les prompts chiffrés.</string>
+    <string name="remember">Retenir le dernier prompt et la dernière image de départ</string>
+    <string name="remember_words">Désactivé : ils disparaissent quand tu fermes l’appli en la balayant. Activé : ils sont là la prochaine fois. Sur ce téléphone seulement, le prompt chiffré.</string>
     <string name="keep_pictures">Garder les images que j’ai regardées</string>
     <string name="keep_pictures_words">Désactivé : effacées quand l’appli se ferme. Activé : la galerie apparaît plus vite et consomme moins de données, jusqu’à 500 Mo.</string>
     <string name="save_bare">Enregistrer sans le prompt</string>
@@ -594,6 +594,22 @@
     <string name="lock_minutes">Après 5 minutes</string>
     <string name="lock_after_words">Elle demande toujours si l’écran a été éteint. Si l’appli elle-même t’envoie ailleurs, par exemple pour choisir une image, tu as une minute.</string>
     <string name="lock_confirm">Confirme que c’est toi</string>
+    <string name="history">Historique des prompts</string>
+    <string name="history_words">Garde les %1$d derniers prompts avec lesquels tu as généré, les négatifs aussi, mais pas les images. Sur ce téléphone seulement, chiffrés.</string>
+    <string name="history_off">Il est désactivé, donc rien n’est gardé. Si tu l’actives, les prompts avec lesquels tu génères restent ici jusqu’à ce que tu les supprimes : sur ce téléphone seulement, chiffrés et sans les images.</string>
+    <string name="history_on">Activer</string>
+    <string name="history_empty">Rien ici pour l’instant. Le prochain prompt avec lequel tu génères sera le premier.</string>
+    <string name="history_menu">Ce avec quoi tu as déjà généré</string>
+    <string name="history_taken">Repris</string>
+    <string name="history_both">Utiliser les deux</string>
+    <string name="history_use">Utiliser</string>
+    <string name="history_prompt">Seulement le prompt</string>
+    <string name="history_negative">Seulement le prompt négatif</string>
+    <string name="history_clean">Faire le ménage</string>
+    <string name="history_month">De plus d’un mois</string>
+    <string name="history_week">De plus d’une semaine</string>
+    <string name="history_all">Tout</string>
+    <string name="history_off_ask">Désactiver et supprimer l’historique ?</string>
     <plurals name="altered">
         <item quantity="one">%1$d modifié</item>
         <item quantity="many">%1$d modifiés</item>
@@ -628,5 +644,10 @@
         <item quantity="one">%1$d image</item>
         <item quantity="many">%1$d images</item>
         <item quantity="other">%1$d images</item>
+    </plurals>
+    <plurals name="prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="many">%1$d prompts</item>
+        <item quantity="other">%1$d prompts</item>
     </plurals>
 </resources>
