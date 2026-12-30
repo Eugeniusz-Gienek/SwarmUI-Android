@@ -1,0 +1,4 @@
+- The app lock asks every time you come back. Before, it waited for a minute without saying so. If you want that, you can choose it
+- It always asks when the screen has been off
+- Menus that were open are hidden while the app is locked
+- Switching the lock on or off needs the fingerprint or PIN, too

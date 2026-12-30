@@ -110,18 +110,20 @@ final class SettingsPage extends Page {
                 fill();
                 return;
             }
-            store.set(Store.LOCK, now);
-            activity.hide();
+            activity.lock(now, this::fill);
         }));
+        if (store.is(Store.LOCK, false)) {
+            card.addView(pick(R.string.lock_after, lockAfter(String.valueOf(Lock.after(activity))), () -> Sheet.choose(activity, text(R.string.lock_after), Lock.CHOICES, this::lockAfter, null, String.valueOf(Lock.after(activity)), after -> {
+                store.set(Lock.AFTER, after);
+                fill();
+            })));
+            card.addView(Ui.quiet(activity, text(R.string.lock_after_words)), Ui.below(activity, 2));
+        }
         card.addView(Ui.switchRow(activity, text(R.string.remember), text(R.string.remember_words), store.is(Store.REMEMBER, false), now -> {
             store.set(Store.REMEMBER, now);
             // Off means off: what was kept so far goes right away
             swarm.save();
-            if (now && !store.is(Store.LOCK, false) && Lock.possible(activity)) Sheet.ask(activity, text(R.string.lock_too), text(R.string.lock_too_words), text(R.string.lock_yes), () -> {
-                store.set(Store.LOCK, true);
-                activity.hide();
-                fill();
-            });
+            if (now && !store.is(Store.LOCK, false) && Lock.possible(activity)) Sheet.ask(activity, text(R.string.lock_too), text(R.string.lock_too_words), text(R.string.lock_yes), () -> activity.lock(true, this::fill));
         }));
         card.addView(Ui.switchRow(activity, text(R.string.keep_pictures), text(R.string.keep_pictures_words), store.is(Store.KEEP_PICTURES, false), now -> store.set(Store.KEEP_PICTURES, now)));
         card.addView(Ui.switchRow(activity, text(R.string.save_bare), text(R.string.save_bare_words), store.is(Store.SAVE_BARE, false), now -> store.set(Store.SAVE_BARE, now)));
@@ -186,6 +188,10 @@ final class SettingsPage extends Page {
         row.setPadding(0, dp(6), 0, dp(6));
         row.addView(Ui.icon(activity, R.drawable.ic_next, R.color.quiet), Ui.square(activity, 24));
         return row;
+    }
+
+    private String lockAfter(String seconds) {
+        return text(seconds.equals("0") ? R.string.lock_now : seconds.equals("60") ? R.string.lock_minute : R.string.lock_minutes);
     }
 
     private String themeName(String theme) {

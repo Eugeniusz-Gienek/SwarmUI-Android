@@ -331,6 +331,11 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     }
 
     private void pressedBack() {
+        if (lock.closed()) {
+            // What's under the lock stays as it is
+            moveTaskToBack(true);
+            return;
+        }
         if (current != null && current.back()) return;
         if (!stack.isEmpty()) back();
         else if (tab != CREATE) go(CREATE);
@@ -355,18 +360,40 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        lock.resumed();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // When it's closed, Android can take its time until it's stopped, and somebody could open it anew before that
+        if (isFinishing()) lock.stopped();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         GenerateService.seen = false;
         swarm.visible(false);
         swarm.save();
-        lock.stopped();
+        // Another theme or language only makes everything anew
+        if (!isChangingConfigurations()) lock.stopped();
+    }
+
+    @Override
+    public void startActivityForResult(Intent intent, int request, Bundle options) {
+        super.startActivityForResult(intent, request, options);
+        // Not before, there may be no app for it
+        if (request != Lock.REQUEST && lock != null) lock.sends();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         alive--;
+        Sheet.forget(this);
         swarm.unwatch(this);
         if (current != null) current.hidden();
         current = null;
@@ -469,9 +496,19 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         }
     }
 
-    /** The settings about what others may see have changed. */
-    void hide() {
-        lock.hide();
+    /** Switches the app lock on or off, once the phone knows that it's its owner. */
+    void lock(boolean on, Runnable then) {
+        lock.confirm(good -> {
+            if (good) {
+                swarm.store.set(Store.LOCK, on);
+                lock.hide();
+            }
+            then.run();
+        });
+    }
+
+    boolean locked() {
+        return lock != null && lock.closed();
     }
 
     @Override

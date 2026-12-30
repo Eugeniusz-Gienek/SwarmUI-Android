@@ -591,6 +591,12 @@
     <string name="choose_other_model">Choose another model</string>
     <string name="trigger_about">If there are several, put a ; between them.</string>
     <string name="negative_words_about">SwarmUI has no field for these. So the app keeps them in the hint, in a line that begins with “Negative:”.</string>
+    <string name="lock_after">Ask again</string>
+    <string name="lock_now">Every time I come back</string>
+    <string name="lock_minute">After a minute</string>
+    <string name="lock_minutes">After 5 minutes</string>
+    <string name="lock_after_words">It always asks when the screen has been off. If the app itself sends you somewhere, for example to pick a picture, you have a minute.</string>
+    <string name="lock_confirm">Confirm that it’s you</string>
     <plurals name="altered">
         <item quantity="one">%1$d changed</item>
         <item quantity="other">%1$d changed</item>

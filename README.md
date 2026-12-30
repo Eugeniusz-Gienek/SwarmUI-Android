@@ -127,7 +127,8 @@ your phone believes.
   instead of pretending
 - Photos, videos and sounds from the phone go to the server without the place, the time and the camera that phones write into them
 - A password never goes out without encryption, unless you've typed `http://` or said yes when the app asks
-- App lock with the phone's fingerprint or PIN, if you want one. It also hides the app in the app switcher
+- App lock with the phone's fingerprint or PIN, if you want one. It asks every time you come back, or only after a few minutes if you prefer, and always
+  when the screen has been off. It also hides the app in the app switcher
 - Nothing goes into Android's cloud backup
 
 **What's up to the server:** SwarmUI saves every picture there, with the prompt inside, and often a part of it in the file's name, unless "Save Files" is off

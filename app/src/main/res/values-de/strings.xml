@@ -588,6 +588,12 @@
     <string name="choose_other_model">Anderes Modell wählen</string>
     <string name="trigger_about">Wenn es mehrere sind, setz ein ; dazwischen.</string>
     <string name="negative_words_about">SwarmUI hat dafür kein Feld. Die App schreibt sie deshalb in den Hinweis, in eine Zeile, die mit „Negative:“ beginnt.</string>
+    <string name="lock_after">Erneut fragen</string>
+    <string name="lock_now">Jedes Mal, wenn ich zurückkomme</string>
+    <string name="lock_minute">Nach einer Minute</string>
+    <string name="lock_minutes">Nach 5 Minuten</string>
+    <string name="lock_after_words">War der Bildschirm aus, fragt sie immer. Schickt dich die App selbst woandershin, etwa um ein Bild auszuwählen, hast du eine Minute.</string>
+    <string name="lock_confirm">Bestätige, dass du es bist</string>
     <plurals name="altered">
         <item quantity="one">%1$d geändert</item>
         <item quantity="other">%1$d geändert</item>

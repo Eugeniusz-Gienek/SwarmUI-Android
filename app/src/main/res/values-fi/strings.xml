@@ -588,6 +588,12 @@
     <string name="choose_other_model">Valitse toinen malli</string>
     <string name="trigger_about">Jos niitä on useita, laita väliin ;</string>
     <string name="negative_words_about">SwarmUIssa ei ole näille omaa kenttää. Siksi sovellus säilyttää ne vihjeessä, rivillä joka alkaa ”Negative:”.</string>
+    <string name="lock_after">Kysy uudelleen</string>
+    <string name="lock_now">Aina kun palaan</string>
+    <string name="lock_minute">Minuutin kuluttua</string>
+    <string name="lock_minutes">5 minuutin kuluttua</string>
+    <string name="lock_after_words">Se kysyy aina, jos näyttö on ollut sammuksissa. Jos sovellus itse lähettää sinut muualle, esimerkiksi valitsemaan kuvan, sinulla on minuutti aikaa.</string>
+    <string name="lock_confirm">Vahvista, että se olet sinä</string>
     <plurals name="altered">
         <item quantity="one">%1$d muutettu</item>
         <item quantity="other">%1$d muutettu</item>

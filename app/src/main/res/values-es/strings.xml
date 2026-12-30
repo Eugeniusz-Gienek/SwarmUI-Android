@@ -588,6 +588,12 @@
     <string name="choose_other_model">Elegir otro modelo</string>
     <string name="trigger_about">Si hay varias, pon un ; entre ellas.</string>
     <string name="negative_words_about">SwarmUI no tiene un campo para estas. Por eso la app las guarda en el consejo, en una línea que empieza por «Negative:».</string>
+    <string name="lock_after">Volver a preguntar</string>
+    <string name="lock_now">Cada vez que vuelvo</string>
+    <string name="lock_minute">Después de un minuto</string>
+    <string name="lock_minutes">Después de 5 minutos</string>
+    <string name="lock_after_words">Siempre pregunta si la pantalla ha estado apagada. Si la propia app te manda a otro sitio, por ejemplo a elegir una imagen, tienes un minuto.</string>
+    <string name="lock_confirm">Confirma que eres tú</string>
     <plurals name="altered">
         <item quantity="one">%1$d cambiado</item>
         <item quantity="many">%1$d cambiados</item>

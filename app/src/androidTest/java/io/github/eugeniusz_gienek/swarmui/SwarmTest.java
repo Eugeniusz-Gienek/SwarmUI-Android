@@ -1645,29 +1645,127 @@ public class SwarmTest {
         assertNotNull(activity);
     }
 
+    /** Android's own question for the PIN, above whatever is there. */
+    private static void pin() {
+        SystemClock.sleep(2500);
+        Phone.shell("input text 1234");
+        Phone.shell("input keyevent 66");
+        SystemClock.sleep(1500);
+    }
+
+    private static void comeBack() {
+        Phone.shell("am start -n " + Phone.CONTEXT.getPackageName() + "/" + MainActivity.class.getName());
+        SystemClock.sleep(1500);
+    }
+
+    private static void leaveAndComeBack() {
+        Phone.shell("input keyevent 3");
+        SystemClock.sleep(1500);
+        comeBack();
+    }
+
+    private static void unlocks(String then) {
+        Phone.wait("the lock", 15, () -> Phone.sees(words(R.string.unlock)));
+        assertFalse(Phone.words(), Phone.sees(then));
+        pin();
+        Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees(then));
+    }
+
+    /** As somebody would try it out: switch it on, look at another app, lock the phone. */
     @Test
     public void n_lock() {
         Phone.shell("locksettings set-pin 1234");
         try {
             SystemClock.sleep(1000);
+            MainActivity activity = Phone.open();
+            ready();
             Phone.on(() -> {
-                swarm().store.set(Store.LOCK, true);
-                Lock.lastOpen = -Lock.PATIENCE;
+                Ui.keyboard(activity.getWindow().getDecorView(), false);
+                activity.open(new SettingsPage(activity));
             });
-            Phone.open();
+            // Not without the owner
+            Phone.tap(words(R.string.lock));
+            SystemClock.sleep(2500);
+            Phone.shell("input keyevent 4");
+            SystemClock.sleep(1000);
+            Phone.shell("input keyevent 4");
+            SystemClock.sleep(1000);
+            assertFalse(Phone.get(() -> swarm().store.is(Store.LOCK, false)));
+            if (!Phone.sees(words(R.string.privacy))) Phone.on(() -> activity.open(new SettingsPage(activity)));
+            Phone.tap(words(R.string.lock));
+            pin();
+            Phone.wait("the lock is on", 15, () -> Phone.get(() -> swarm().store.is(Store.LOCK, false)));
+            Phone.see(words(R.string.lock_now));
+            Phone.scrollTo(words(R.string.lock_after));
+            Phone.picture("29c-lock-settings");
+            Phone.comfortable(activity, "lock settings");
+            // Only a moment in another app
+            leaveAndComeBack();
             Phone.see(words(R.string.unlock));
-            SystemClock.sleep(2000);
+            SystemClock.sleep(1500);
             Phone.picture("29-locked");
-            Phone.shell("input text 1234");
-            Phone.shell("input keyevent 66");
-            Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees("Core Parameters"));
+            unlocks(words(R.string.privacy));
+            // The phone was locked while the app was there
+            Phone.shell("input keyevent 223");
+            SystemClock.sleep(2500);
+            Phone.shell("input keyevent 224");
+            SystemClock.sleep(1000);
+            Phone.shell("wm dismiss-keyguard");
+            pin();
+            Phone.wait("the phone", 15, () -> !Phone.CONTEXT.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked());
+            unlocks(words(R.string.privacy));
+            // A menu is a window of its own, and it mustn't stay above the lock
+            Phone.on(() -> new Sheet(activity).title("Between us").words("Nobody else reads this").show());
+            Phone.see("Between us");
+            leaveAndComeBack();
+            unlocks("Between us");
+            Phone.on(() -> Sheet.forget(activity));
+            // Another app shares something while it's locked
+            Phone.shell("input keyevent 3");
+            SystemClock.sleep(1500);
+            comeBack();
+            Phone.see(words(R.string.unlock));
+            Phone.on(() -> new Sheet(activity).title("From elsewhere").show());
+            SystemClock.sleep(500);
+            assertFalse(Phone.sees("From elsewhere"));
+            unlocks("From elsewhere");
+            Phone.on(() -> Sheet.forget(activity));
+            // Back from picking a picture, nobody has to unlock
+            Phone.on(() -> activity.pick("image/*", uri -> { }));
+            SystemClock.sleep(3000);
+            Phone.shell("input keyevent 4");
+            SystemClock.sleep(1500);
+            Phone.see(words(R.string.privacy));
+            assertFalse(Phone.sees(words(R.string.unlock)));
+            // With more patience, another app is fine, but the screen off isn't
+            Phone.tap(words(R.string.lock_now));
+            Phone.tap(words(R.string.lock_minute));
+            leaveAndComeBack();
+            Phone.see(words(R.string.privacy));
+            assertFalse(Phone.sees(words(R.string.unlock)));
+            Phone.shell("input keyevent 3");
+            SystemClock.sleep(1000);
+            Phone.shell("input keyevent 223");
+            SystemClock.sleep(2500);
+            Phone.shell("input keyevent 224");
+            SystemClock.sleep(1000);
+            Phone.shell("wm dismiss-keyguard");
+            pin();
+            comeBack();
+            unlocks(words(R.string.privacy));
+            // Another theme is no reason to ask
+            Phone.on(activity::recreate);
+            SystemClock.sleep(2500);
+            assertFalse(Phone.sees(words(R.string.unlock)));
         } finally {
-            Phone.on(() -> swarm().store.set(Store.LOCK, false));
+            Phone.on(() -> {
+                swarm().store.set(Store.LOCK, false);
+                swarm().store.set(Lock.AFTER, "0");
+            });
             Phone.shell("locksettings clear --old 1234");
         }
     }
 
-    /** The prompt is in SwarmUI's files. Without it means without it, also in the name, and the picture is still the same. */
     @Test
     public void ha_savesAndShares() throws Exception {
         MainActivity activity = Phone.open();

@@ -588,6 +588,12 @@
     <string name="choose_other_model">Вибрати іншу модель</string>
     <string name="trigger_about">Якщо їх кілька, розділи їх знаком ;</string>
     <string name="negative_words_about">SwarmUI не має для них окремого поля. Тому застосунок зберігає їх у підказці, у рядку, що починається з «Negative:».</string>
+    <string name="lock_after">Питати знову</string>
+    <string name="lock_now">Щоразу, коли повертаюся</string>
+    <string name="lock_minute">Через хвилину</string>
+    <string name="lock_minutes">Через 5 хвилин</string>
+    <string name="lock_after_words">Завжди питає, якщо екран вимикався. Якщо застосунок сам кудись тебе відсилає, наприклад вибрати зображення, маєш хвилину.</string>
+    <string name="lock_confirm">Підтвердь, що це ти</string>
     <plurals name="altered">
         <item quantity="one">%1$d змінено</item>
         <item quantity="few">%1$d змінено</item>

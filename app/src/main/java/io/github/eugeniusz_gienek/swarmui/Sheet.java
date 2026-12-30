@@ -30,6 +30,8 @@ final class Sheet {
     final LinearLayout content;
     private final Context c;
     private final TextView heading;
+    /** Those that somebody hasn't closed yet. */
+    private static final List<Sheet> OPEN = new ArrayList<>();
 
     Sheet(Context context) {
         this(context, true);
@@ -38,6 +40,7 @@ final class Sheet {
     private Sheet(Context context, boolean scrolls) {
         c = context;
         dialog = new Dialog(context, R.style.Theme_SwarmUI_Sheet);
+        dialog.setOnDismissListener(d -> OPEN.remove(this));
         content = Ui.column(context);
         content.setPadding(0, 0, 0, Ui.dp(c, 14));
         View inside = content;
@@ -182,12 +185,37 @@ final class Sheet {
 
     Sheet show() {
         if (heading.length() == 0) heading.setText(R.string.more_actions);
+        if (!OPEN.contains(this)) OPEN.add(this);
+        // Something shared from another app can arrive while the app is locked. It waits until it's open
+        if (!(c instanceof MainActivity) || !((MainActivity) c).locked()) appear();
+        return this;
+    }
+
+    private void appear() {
         try {
             dialog.show();
         } catch (WindowManager.BadTokenException e) {
             // The app has been closed in the meantime
+            OPEN.remove(this);
         }
-        return this;
+    }
+
+    /** While the app is locked, nothing of this can be seen or tapped, and afterwards it's there again. */
+    static void cover(Context activity, boolean on) {
+        for (Sheet sheet : new ArrayList<>(OPEN)) {
+            if (sheet.c != activity) continue;
+            if (!on) sheet.appear();
+            else if (sheet.dialog.isShowing()) sheet.dialog.hide();
+        }
+    }
+
+    /** The window they belong to is gone. */
+    static void forget(Context activity) {
+        for (Sheet sheet : new ArrayList<>(OPEN)) {
+            if (sheet.c != activity) continue;
+            OPEN.remove(sheet);
+            sheet.dialog.dismiss();
+        }
     }
 
     // ---- Ready-made ones ----
