@@ -565,6 +565,11 @@
     <string name="rename_server_words">«Дім» читається легше за адресу</string>
     <string name="download_finishing">Завантажено. ComfyUI саме дізнається про це, це триватиме кілька секунд…</string>
     <string name="backend_behind">ComfyUI ще про це не знає. Дізнається, коли сервер пошукає нові моделі.</string>
+    <string name="for_app">Для всього застосунку, незалежно від сервера</string>
+    <string name="for_server">Лише для: %1$s</string>
+    <string name="for_server_words">Кожен сервер має власні. Те, що встановлено на сторінці «Створити», теж зберігається окремо для кожного.</string>
+    <string name="open_sign">Знак «не зашифровано»</string>
+    <string name="open_sign_words">Маленький відкритий замок біля назви сервера</string>
     <plurals name="altered">
         <item quantity="one">%1$d змінено</item>
         <item quantity="few">%1$d змінено</item>

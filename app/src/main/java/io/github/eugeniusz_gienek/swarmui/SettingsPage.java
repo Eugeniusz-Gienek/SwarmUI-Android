@@ -31,9 +31,16 @@ final class SettingsPage extends Page {
         return scrolling(top(text(R.string.settings), true), inside);
     }
 
+    @Override
+    public void news(int what) {
+        // Some of it is only known while there's a connection
+        if ((what & Swarm.STATE) != 0) fill();
+    }
+
     private void fill() {
         inside.removeAllViews();
         Store store = swarm.store;
+        inside.addView(Ui.quiet(activity, text(R.string.for_app)));
         LinearLayout card = Ui.card(activity);
         card.addView(Ui.heading(activity, text(R.string.look)));
         String theme = store.text(Store.THEME, "");
@@ -77,6 +84,7 @@ final class SettingsPage extends Page {
         inside.addView(card, Ui.below(activity, 12));
 
         inside.addView(privacy(), Ui.below(activity, 12));
+        if (swarm.server != null) inside.addView(server(), Ui.below(activity, 12));
 
         card = Ui.card(activity);
         card.addView(Ui.heading(activity, text(R.string.about)));
@@ -117,16 +125,6 @@ final class SettingsPage extends Page {
         }));
         card.addView(Ui.switchRow(activity, text(R.string.keep_pictures), text(R.string.keep_pictures_words), store.is(Store.KEEP_PICTURES, false), now -> store.set(Store.KEEP_PICTURES, now)));
         card.addView(Ui.switchRow(activity, text(R.string.save_bare), text(R.string.save_bare_words), store.is(Store.SAVE_BARE, false), now -> store.set(Store.SAVE_BARE, now)));
-        Param silent = swarm.param("donotsave");
-        if (silent != null) {
-            LinearLayout server = Ui.column(activity);
-            card.addView(server, Ui.wide());
-            fillSaving(server, silent, null);
-            Api api = swarm.api;
-            if (api != null && api.may("read_user_settings")) Work.run(api::saves, saves -> {
-                if (api == swarm.api && saves != null) fillSaving(server, silent, saves);
-            }, e -> { });
-        }
         LinearLayout stored = Ui.column(activity);
         card.addView(stored);
         Work.run(() -> Pictures.get(activity).size(), size -> {
@@ -139,6 +137,28 @@ final class SettingsPage extends Page {
                 fill();
             }, e -> { })));
         }, e -> { });
+        return card;
+    }
+
+    /** What's different from server to server. Everything else on this page is for all of them, and that has to be clear. */
+    private View server() {
+        LinearLayout card = Ui.card(activity);
+        card.addView(Ui.heading(activity, text(R.string.for_server, swarm.server.title())));
+        card.addView(Ui.quiet(activity, text(R.string.for_server_words)), Ui.below(activity, 4));
+        Param silent = swarm.param("donotsave");
+        if (silent != null) {
+            LinearLayout saving = Ui.column(activity);
+            card.addView(saving, Ui.wide());
+            fillSaving(saving, silent, null);
+            Api api = swarm.api;
+            if (api != null && api.may("read_user_settings")) Work.run(api::saves, saves -> {
+                if (api == swarm.api && saves != null) fillSaving(saving, silent, saves);
+            }, e -> { });
+        } else if (swarm.fields == null) {
+            card.addView(Ui.quiet(activity, text(R.string.connecting)), Ui.below(activity, 8));
+        }
+        if (Open.is(swarm)) card.addView(Ui.switchRow(activity, text(R.string.open_sign), text(R.string.open_sign_words), Open.shown(swarm), now -> Open.show(swarm, now)));
+        card.addView(pick(R.string.open_connection, swarm.server.base, () -> activity.open(new ConnectPage(activity, swarm.server, swarm.trouble))));
         return card;
     }
 

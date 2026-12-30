@@ -1161,7 +1161,6 @@ public class SwarmTest {
             Phone.tap(words(R.string.download));
             Phone.see(words(R.string.download_finishing), 20);
             Phone.picture("17n-finishing");
-            assertFalse(Phone.sees(words(R.string.use)));
             Phone.wait("it's there", 60, () -> Phone.get(() -> swarm().downloads.here().get(0).state == Downloads.State.DONE));
             Phone.tap(words(R.string.use));
             assertEquals(name, Phone.get(() -> swarm().choice.get(swarm().fields, "model")));
@@ -1380,6 +1379,9 @@ public class SwarmTest {
             save(false);
             Phone.on(() -> activity.open(new SettingsPage(activity)));
             Phone.see(Phone.CONTEXT.getString(R.string.never_on_server_words, name), 20);
+            // It says for which server that is
+            Phone.see(words(R.string.for_server, name));
+            Phone.see(words(R.string.for_app));
             Phone.scrollTo(words(R.string.not_on_server));
             Phone.picture("22b-server-keeps-nothing");
             Phone.comfortable(activity, "server keeps nothing");

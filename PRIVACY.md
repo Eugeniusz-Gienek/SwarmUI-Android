@@ -51,7 +51,7 @@ to CivitAI or Hugging Face, also for the description and the example picture. Th
 ## What happens on the server
 
 That's not up to the app. SwarmUI saves pictures with their prompts in its output folder, unless "Save Files" is off in its user settings, writes a log, and whoever
-runs the server can see both. Settings → Privacy says how it's set. "Don't keep new pictures on the server" asks SwarmUI not to save the ones from this app.
+runs the server can see both. The app's settings say how it's set, for each server. "Don't keep new pictures on the server" asks SwarmUI not to save the ones from this app.
 
 What you edit about a model is written into its file on the server or next to it, so everybody who uses the server sees it.
 

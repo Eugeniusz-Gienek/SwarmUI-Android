@@ -87,10 +87,15 @@ public class RealServerTest {
 
     private String heard() throws Exception {
         java.nio.file.Path log = Paths.get(folder, "nginx", "heard.log");
-        String all = new String(Files.readAllBytes(log), java.nio.charset.StandardCharsets.UTF_8);
+        String all = "";
+        // nginx answers first and writes it down a moment later
+        for (int i = 0; i < 15 && all.isEmpty(); i++) {
+            Thread.sleep(100);
+            // When somebody tries https there, it writes down a request without anything in it
+            all = new String(Files.readAllBytes(log), java.nio.charset.StandardCharsets.UTF_8).replace("- - [-] [-]\n", "");
+        }
         Files.write(log, new byte[0]);
-        // When somebody tries https there, nginx writes down a request without anything in it
-        return all.replace("- - [-] [-]\n", "");
+        return all;
     }
 
     /** Without encryption a password only goes where somebody has said so. */

@@ -18,6 +18,12 @@ final class Open {
         return is(swarm) && !swarm.store.is(FINE + swarm.server.id, false);
     }
 
+    static void show(Swarm swarm, boolean show) {
+        if (swarm.server == null) return;
+        swarm.store.set(FINE + swarm.server.id, !show);
+        swarm.tell(Swarm.STATUS);
+    }
+
     static void explain(MainActivity activity, Runnable changed) {
         Swarm swarm = Swarm.get(activity);
         if (!is(swarm)) return;

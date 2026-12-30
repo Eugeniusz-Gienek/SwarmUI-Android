@@ -568,6 +568,11 @@
     <string name="rename_server_words">“Home” is easier to read than an address</string>
     <string name="download_finishing">Downloaded. ComfyUI is being told about it, that takes a few seconds…</string>
     <string name="backend_behind">ComfyUI doesn’t know it yet. It gets to know it when the server looks for new models.</string>
+    <string name="for_app">For the whole app, whichever server you use</string>
+    <string name="for_server">Only for %1$s</string>
+    <string name="for_server_words">Each server has its own. What you set on the Create page is also kept for each one separately.</string>
+    <string name="open_sign">Sign for “not encrypted”</string>
+    <string name="open_sign_words">The small open lock next to the server’s name</string>
     <plurals name="altered">
         <item quantity="one">%1$d changed</item>
         <item quantity="other">%1$d changed</item>

@@ -565,6 +565,11 @@
     <string name="rename_server_words">„Zuhause“ liest sich leichter als eine Adresse</string>
     <string name="download_finishing">Heruntergeladen. ComfyUI erfährt gerade davon, das dauert ein paar Sekunden…</string>
     <string name="backend_behind">ComfyUI kennt es noch nicht. Es lernt es kennen, wenn der Server nach neuen Modellen sucht.</string>
+    <string name="for_app">Für die ganze App, egal mit welchem Server</string>
+    <string name="for_server">Nur für %1$s</string>
+    <string name="for_server_words">Jeder Server hat seine eigenen. Was du auf der Seite „Erstellen“ einstellst, wird auch für jeden getrennt behalten.</string>
+    <string name="open_sign">Zeichen für „nicht verschlüsselt“</string>
+    <string name="open_sign_words">Das kleine offene Schloss neben dem Namen des Servers</string>
     <plurals name="altered">
         <item quantity="one">%1$d geändert</item>
         <item quantity="other">%1$d geändert</item>

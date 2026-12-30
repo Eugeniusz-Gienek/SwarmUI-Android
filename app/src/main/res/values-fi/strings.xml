@@ -565,6 +565,11 @@
     <string name="rename_server_words">”Koti” on helpompi lukea kuin osoite</string>
     <string name="download_finishing">Ladattu. ComfyUI saa juuri tiedon siitä, se kestää muutaman sekunnin…</string>
     <string name="backend_behind">ComfyUI ei vielä tunne sitä. Se oppii tuntemaan sen, kun palvelin etsii uusia malleja.</string>
+    <string name="for_app">Koko sovellukselle, palvelimesta riippumatta</string>
+    <string name="for_server">Vain palvelimelle %1$s</string>
+    <string name="for_server_words">Jokaisella palvelimella on omansa. Myös Luo-sivun asetukset säilyvät erikseen kullekin.</string>
+    <string name="open_sign">Merkki ”ei salattu”</string>
+    <string name="open_sign_words">Pieni avoin lukko palvelimen nimen vieressä</string>
     <plurals name="altered">
         <item quantity="one">%1$d muutettu</item>
         <item quantity="other">%1$d muutettu</item>

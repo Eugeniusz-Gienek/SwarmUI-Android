@@ -130,7 +130,7 @@ your phone believes.
 - Nothing goes into Android's cloud backup
 
 **What's up to the server:** SwarmUI saves every picture there, with the prompt inside, and often a part of it in the file's name, unless "Save Files" is off
-in its user settings. Whoever can get at that folder can read it. The app looks how it's set and tells you in Settings → Privacy. If it's on, there's a
+in its user settings. Whoever can get at that folder can read it. The app looks how it's set and tells you in its settings, for each server. If it's on, there's a
 switch to leave out the pictures from this app. Then only what you save yourself stays. It can't switch saving on if it's off on the server. And without
 [https](#https) others may be able to read along.
 

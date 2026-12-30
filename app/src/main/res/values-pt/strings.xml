@@ -565,6 +565,11 @@
     <string name="rename_server_words">“Casa” lê-se melhor do que um endereço</string>
     <string name="download_finishing">Descarregado. O ComfyUI está a ficar a saber, demora uns segundos…</string>
     <string name="backend_behind">O ComfyUI ainda não o conhece. Fica a conhecê-lo quando o servidor procurar modelos novos.</string>
+    <string name="for_app">Para toda a app, seja qual for o servidor</string>
+    <string name="for_server">Só para %1$s</string>
+    <string name="for_server_words">Cada servidor tem as suas. O que defines na página Criar também é guardado em separado para cada um.</string>
+    <string name="open_sign">Sinal de “não cifrado”</string>
+    <string name="open_sign_words">O pequeno cadeado aberto ao lado do nome do servidor</string>
     <plurals name="altered">
         <item quantity="one">%1$d alterado</item>
         <item quantity="many">%1$d alterados</item>
