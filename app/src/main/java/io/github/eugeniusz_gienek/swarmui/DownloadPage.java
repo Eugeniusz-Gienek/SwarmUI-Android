@@ -91,7 +91,9 @@ final class DownloadPage extends Page {
         inside.addView(keys, Ui.below(activity, 20));
         fillKeys();
         Ui.typed(link, text -> later());
-        link.setText(first);
+        // Other apps like to share a title together with the link
+        Source shared = Source.read(first);
+        link.setText(shared.kind == Source.Kind.NOTHING ? first : shared.url);
         read();
         return scrolling(top(text(R.string.download_model), true), inside);
     }

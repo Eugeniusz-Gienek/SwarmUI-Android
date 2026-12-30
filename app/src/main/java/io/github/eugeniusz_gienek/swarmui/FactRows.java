@@ -64,8 +64,12 @@ final class FactRows {
         return row;
     }
 
-    private static String name(MainActivity activity, Facts.Fact fact) {
-        if (fact.name != null) return fact.name;
+    static String name(MainActivity activity, Facts.Fact fact) {
+        return fact.name != null ? fact.name : resolution(activity);
+    }
+
+    /** What the server calls the group with everything about the size. */
+    static String resolution(MainActivity activity) {
         Swarm swarm = Swarm.get(activity);
         Group size = swarm.fields == null ? null : swarm.fields.groups.get("resolution");
         return size == null ? "Resolution" : size.name;

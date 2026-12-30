@@ -473,6 +473,16 @@ public final class Choice {
     public JSONObject preset(Fields fields, Collection<String> ids) {
         JSONObject o = new JSONObject();
         for (Param param : fields.all) if (ids.contains(param.id) && !param.media()) Json.put(o, param.id, get(param));
+        if (ids.contains(Facts.SIZE)) {
+            // SwarmUI takes width and height from a preset as they are, also next to a ratio. So they have to be those that really come out
+            int[] size = size(fields);
+            String ratio = get(fields, "aspectratio");
+            Param side = fields.get("sidelength");
+            if (!ratio.isEmpty()) Json.put(o, "aspectratio", ratio);
+            Json.put(o, "width", String.valueOf(size[0]));
+            Json.put(o, "height", String.valueOf(size[1]));
+            if (side != null && on(side) && !ratio.equals(Aspect.CUSTOM)) Json.put(o, "sidelength", get(side));
+        }
         if (ids.contains("loras") && !loras.isEmpty()) {
             List<String> names = new ArrayList<>(), weights = new ArrayList<>();
             for (Lora lora : loras) {

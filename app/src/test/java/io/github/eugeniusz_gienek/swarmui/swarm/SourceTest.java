@@ -154,6 +154,16 @@ public class SourceTest {
         choice.modelWidth = choice.modelHeight = 1024;
         assertNull(choice.take(fields, meta.typed(), Facts.SIZE));
         assertEquals("4:3", choice.get(fields, "aspectratio"));
+        // A preset gets the size that really comes out, not an old one that isn't used any more
+        choice.set(fields, "width", "688");
+        choice.set(fields, "height", "1520");
+        JSONObject preset = choice.preset(fields, java.util.Collections.singleton(Facts.SIZE));
+        assertEquals("1152 896 4:3", preset.optString("width") + " " + preset.optString("height") + " " + preset.optString("aspectratio"));
+        assertFalse(preset.has("sidelength"));
+        choice.set(fields, "aspectratio", "Custom");
+        preset = choice.preset(fields, java.util.Collections.singleton(Facts.SIZE));
+        assertEquals("688 1520 Custom", preset.optString("width") + " " + preset.optString("height") + " " + preset.optString("aspectratio"));
+        choice.set(fields, "aspectratio", "4:3");
         // A preset's words around the own ones
         assertNull(choice.take(fields, Json.of("prompt", "{value}, oil"), "prompt"));
         assertEquals("a <random:red|blue> cat, oil", choice.get(fields, "prompt"));

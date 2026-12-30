@@ -27,7 +27,8 @@ public final class Facts {
     private Facts() {
     }
 
-    static boolean size(String id) {
+    /** Whether it belongs to {@link #SIZE}. */
+    public static boolean size(String id) {
         return id.equals("aspectratio") || id.equals("sidelength") || id.equals("width") || id.equals("height");
     }
 

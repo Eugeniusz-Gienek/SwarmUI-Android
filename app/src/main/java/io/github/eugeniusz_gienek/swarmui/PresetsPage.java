@@ -94,7 +94,7 @@ final class PresetsPage extends Page {
     private String contents(JSONObject preset) {
         JSONObject values = preset.optJSONObject("param_map");
         List<String> all = new ArrayList<>();
-        if (values != null) for (Facts.Fact fact : Facts.of(swarm.fields, values)) all.add(fact.name == null ? fact.value : fact.name + ": " + fact.value);
+        if (values != null) for (Facts.Fact fact : Facts.of(swarm.fields, values)) all.add(FactRows.name(activity, fact) + ": " + fact.value);
         return String.join(", ", all);
     }
 
@@ -167,8 +167,11 @@ final class PresetsPage extends Page {
             Param param = swarm.fields.get(id);
             if (param != null && !swarm.choice.get(param).isEmpty()) candidates.add(param);
         }
+        boolean sized = false;
         for (Param param : swarm.fields.all) {
-            if (param.visible && !param.media() && !candidates.contains(param) && swarm.choice.altered(param) && !param.id.startsWith("lora")) candidates.add(param);
+            if (!param.visible || param.media() || candidates.contains(param) || !swarm.choice.altered(param) || param.id.startsWith("lora")) continue;
+            if (Facts.size(param.id)) sized = true;
+            else candidates.add(param);
         }
         for (Param param : candidates) {
             // What one usually wants to keep is on from the start. The prompt isn't, and a seed only makes the same picture again
@@ -178,6 +181,15 @@ final class PresetsPage extends Page {
             sheet.view(Ui.switchRow(activity, param.name, value.length() > 80 ? value.substring(0, 80) + "…" : value, on, now -> {
                 if (now) chosen.add(param.id);
                 else chosen.remove(param.id);
+            }));
+        }
+        if (sized) {
+            // One thing and not four, because one without the others makes no sense
+            int[] size = swarm.choice.size(swarm.fields);
+            chosen.add(Facts.SIZE);
+            sheet.view(Ui.switchRow(activity, FactRows.resolution(activity), size[0] + "×" + size[1], true, now -> {
+                if (now) chosen.add(Facts.SIZE);
+                else chosen.remove(Facts.SIZE);
             }));
         }
         if (!swarm.choice.loras.isEmpty()) {
