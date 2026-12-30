@@ -1649,6 +1649,8 @@ public class SwarmTest {
     /** Android's own question for the PIN, above whatever is there. */
     private static void pin() {
         SystemClock.sleep(2500);
+        // After the phone's own lock, Android 8 has the focus on "Cancel". A finger would tap on the field
+        if (Build.VERSION.SDK_INT < 30 && "com.android.settings".contentEquals(top())) focus(Phone.TEST.getUiAutomation().getRootInActiveWindow());
         Phone.shell("input text 1234");
         Phone.shell("input keyevent 66");
         SystemClock.sleep(1500);
@@ -1684,8 +1686,15 @@ public class SwarmTest {
             for (int i = 0; i < 12 && !(!Phone.sees(words(R.string.unlock)) && Phone.sees(then)); i++) SystemClock.sleep(500);
             if (!Phone.sees(words(R.string.unlock)) && Phone.sees(then)) return;
             android.util.Log.e("SwarmTest", "Try " + go + ", in front: " + top() + ", locked: " + Phone.get(activity::locked) + ", it says: " + says(Phone.TEST.getUiAutomation().getRootInActiveWindow()));
-            assertTrue("It doesn't open", go < 4);
+            assertTrue("It doesn't open", go < 3);
         }
+    }
+
+    private static boolean focus(android.view.accessibility.AccessibilityNodeInfo node) {
+        if (node == null) return false;
+        if (String.valueOf(node.getClassName()).endsWith("EditText")) return node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS);
+        for (int i = 0; i < node.getChildCount(); i++) if (focus(node.getChild(i))) return true;
+        return false;
     }
 
     /** All the words in another app's window, and what has the focus. */
