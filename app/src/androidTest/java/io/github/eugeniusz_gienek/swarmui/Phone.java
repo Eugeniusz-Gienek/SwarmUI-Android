@@ -36,11 +36,11 @@ final class Phone {
 
     static MainActivity open() {
         // The old one goes before the new one comes, and on a slow phone that looks as if somebody had closed the app for good
-        on(() -> MainActivity.alive++);
+        on(() -> MainActivity.ALIVE.add(TEST));
         try {
             return (MainActivity) TEST.startActivitySync(new Intent(CONTEXT, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         } finally {
-            on(() -> MainActivity.alive--);
+            on(() -> MainActivity.ALIVE.remove(TEST));
         }
     }
 

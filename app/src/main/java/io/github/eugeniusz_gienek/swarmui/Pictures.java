@@ -69,7 +69,7 @@ final class Pictures {
 
     /** The app was closed. If it's open again already, or still, it needs all of that. */
     void closed() {
-        if (MainActivity.alive == 0) forget(true);
+        if (MainActivity.ALIVE.isEmpty()) forget(true);
     }
 
     /** Removes everything that was looked at, sent to other apps, or picked for a generation and isn't wanted any more. */

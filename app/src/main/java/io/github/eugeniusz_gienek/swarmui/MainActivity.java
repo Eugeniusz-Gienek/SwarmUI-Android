@@ -101,13 +101,13 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     }
 
     /** How many of these there are. Android sometimes ends the old one only when the new one is there already. */
-    static volatile int alive;
+    static final java.util.Set<Object> ALIVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @Override
     protected void onCreate(Bundle saved) {
         if (Store.get(this).text(Store.THEME, "").equals("black")) setTheme(R.style.Theme_SwarmUI_Black);
         super.onCreate(saved);
-        alive++;
+        ALIVE.add(this);
         swarm = Swarm.get(this);
         speak();
         edgeToEdge();
@@ -399,7 +399,8 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        alive--;
+        ALIVE.remove(this);
+        if (BuildConfig.DEBUG) android.util.Log.d("SwarmUI", "Destroyed, finishing: " + isFinishing() + ", left: " + ALIVE.size());
         Sheet.forget(this);
         swarm.unwatch(this);
         if (current != null) current.hidden();
@@ -407,7 +408,7 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         // Closed for good, so nothing of what was looked at stays behind
         // A moment later, because when it's opened anew the old one can go before the new one comes
         if (isFinishing()) Work.MAIN.postDelayed(() -> {
-            if (alive == 0) swarm.closed();
+            if (ALIVE.isEmpty()) swarm.closed();
         }, 1000);
         if (isFinishing() && !swarm.generating() && !swarm.store.is(Store.KEEP_PICTURES, false)) Work.quietly(Pictures.get(this)::closed);
     }

@@ -310,6 +310,7 @@ final class Swarm implements Generator.Listener {
      */
     void closed() {
         if (server == null || generating() || downloads.busy()) return;
+        if (BuildConfig.DEBUG) android.util.Log.d("SwarmUI", "Closed");
         leave();
         server = null;
         fields = null;
