@@ -278,12 +278,12 @@ final class ModelsPage extends Page {
         found.clear();
         Set<String> stars = swarm.starred.get(type);
         Fields.Kind model = swarm.fields == null ? null : swarm.fields.kindOf("Stable-Diffusion", swarm.choice.get(swarm.fields, "model"));
-        String compat = fitting && type.equals("LoRA") && model != null && model.compat != null ? model.compat.id : null;
+        boolean only = fitting && type.equals("LoRA") && model != null && model.compat != null;
         List<JSONObject> rest = new ArrayList<>();
         for (JSONObject one : all) {
             String name = Json.text(one, "name", "");
             // What the server doesn't recognize could fit, so it stays
-            if (compat != null && !one.isNull("compat_class") && !compat.equals(Json.text(one, "compat_class"))) continue;
+            if (only && misfit(one)) continue;
             if (!wanted.isEmpty()) {
                 String words = (name + " " + Json.text(one, "title", "") + " " + Json.text(one, "tags", "") + " " + Json.text(one, "trigger_phrase", "") + " " + Json.text(one, "class", "")).toLowerCase(Locale.ROOT);
                 if (!words.contains(wanted)) continue;
@@ -355,6 +355,11 @@ final class ModelsPage extends Page {
         return true;
     }
 
+    private boolean misfit(JSONObject one) {
+        if (swarm.fields == null || type.equals("Stable-Diffusion") || type.equals(WILDCARDS)) return false;
+        return !swarm.choice.fits(swarm.fields, swarm.features, one.isNull("architecture") ? null : Json.text(one, "architecture"), one.isNull("compat_class") ? null : Json.text(one, "compat_class"));
+    }
+
     private View row(JSONObject one, View old) {
         String name = Json.text(one, "name", ""), title = Json.text(one, "title", "");
         LinearLayout row = Ui.row(activity);
@@ -379,6 +384,11 @@ final class ModelsPage extends Page {
         LinearLayout.LayoutParams params = Ui.rest();
         params.setMargins(dp(12), 0, dp(8), 0);
         row.addView(words, params);
+        if (misfit(one)) {
+            ImageView warns = Ui.iconButton(activity, R.drawable.ic_warn, R.string.no_fit, () -> CueViews.explain(activity, type, name, null));
+            warns.setImageTintList(android.content.res.ColorStateList.valueOf(activity.getColor(R.color.warn_ink)));
+            row.addView(warns);
+        }
         if (swarm.fresh.contains(type + "/" + Fields.clean(name))) row.addView(Ui.text(activity, text(R.string.is_new), 12, R.color.accent_ink));
         if (one.optBoolean("loaded")) {
             TextView loadedSign = Ui.text(activity, text(R.string.loaded), 12, R.color.good);

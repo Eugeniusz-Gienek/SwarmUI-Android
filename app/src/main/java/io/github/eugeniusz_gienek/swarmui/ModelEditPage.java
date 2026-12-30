@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Cues;
 import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
 import io.github.eugeniusz_gienek.swarmui.swarm.Generator;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
@@ -37,6 +38,8 @@ final class ModelEditPage extends Page {
             PARTS = Arrays.asList("", "0", "5", "1", "2", "3"), PART_NAMES = Arrays.asList("", "Global", "Base", "Refiner", "Video", "VideoSwap");
 
     private final String type;
+    /** SwarmUI has no such field. They go into the hint, where the browser shows them as well. */
+    private static final String NEGATIVE = "negative";
     private final JSONObject model;
     private final Runnable saved;
     private final Map<String, EditText> texts = new LinkedHashMap<>();
@@ -86,13 +89,17 @@ final class ModelEditPage extends Page {
         label(inside, R.string.m_size);
         inside.addView(size, Ui.below(activity, 4));
         line(inside, R.string.trigger, "trigger_phrase", Json.text(model, "trigger_phrase", ""), Ui.LINES);
+        inside.addView(Ui.quiet(activity, text(R.string.trigger_about)), Ui.below(activity, 4));
+        String hint = Json.text(model, "usage_hint", "");
+        line(inside, R.string.negative_words, NEGATIVE, Cues.negativeOnly(hint), Ui.LINES);
+        inside.addView(Ui.quiet(activity, text(R.string.negative_words_about)), Ui.below(activity, 4));
         if (type.equals("LoRA")) {
             line(inside, R.string.m_weight, "lora_default_weight", Json.text(model, "lora_default_weight", ""), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED);
             choice(inside, R.string.m_confinement, "lora_default_confinement", Json.text(model, "lora_default_confinement", ""), PARTS, value -> named(value, PARTS, PART_NAMES));
         } else if (type.equals("Stable-Diffusion")) {
             choice(inside, R.string.m_prediction, "prediction_type", Json.text(model, "prediction_type", ""), PREDICTIONS, value -> named(value, PREDICTIONS, PREDICTION_NAMES));
         }
-        line(inside, R.string.m_hint, "usage_hint", Json.text(model, "usage_hint", ""), Ui.LINES);
+        line(inside, R.string.m_hint, "usage_hint", Cues.hintOnly(hint), Ui.LINES);
         line(inside, R.string.description, "description", Json.text(model, "description", ""), Ui.LINES);
         line(inside, R.string.m_tags, "tags", String.join(", ", Json.texts(model, "tags")), Ui.NAME);
         line(inside, R.string.m_author, "author", Json.text(model, "author", ""), Ui.NAME);
@@ -242,6 +249,8 @@ final class ModelEditPage extends Page {
             String typed = Json.text(all, key, "");
             Json.put(all, key, typed.matches("\\d{1,5}") ? Integer.parseInt(typed) : 0);
         }
+        Json.put(all, "usage_hint", Cues.hint(Json.text(all, "usage_hint", ""), Json.text(all, NEGATIVE, "")));
+        all.remove(NEGATIVE);
         Json.put(all, "lora_default_weight", Json.text(all, "lora_default_weight", "").replace(',', '.'));
         return all;
     }
@@ -257,9 +266,10 @@ final class ModelEditPage extends Page {
         // The server may have to wait until nobody uses the file any more
         Work.run(() -> api.call("EditModelMetadata", all, 180_000, null), o -> {
             Ui.say(activity, R.string.saved_server);
+            swarm.edits++;
+            swarm.forgetModels();
             activity.close(this);
             saved.run();
-            swarm.edits++;
             swarm.refresh(false, changes -> { });
         }, e -> {
             busy = false;

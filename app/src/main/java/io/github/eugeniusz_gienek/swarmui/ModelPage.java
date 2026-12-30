@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Cues;
 import io.github.eugeniusz_gienek.swarmui.swarm.Fields;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
 
@@ -95,18 +96,21 @@ final class ModelPage extends Page {
                 activity.create().addLora(name);
             }), Ui.below(activity, 12));
         } else if (type.equals("Embedding")) {
-            buttons.addView(Ui.button(activity, text(R.string.add_to_prompt), true, () -> add("<embed:" + Fields.clean(name) + ">")), Ui.below(activity, 12));
+            boolean minus = Json.flag(model, "is_negative_embedding", false);
+            // Its maker says where it belongs, but both can make sense
+            for (boolean to : new boolean[]{minus, !minus}) {
+                buttons.addView(Ui.button(activity, text(to ? R.string.add_to_negative : R.string.add_to_prompt), to == minus, () -> add(to, "<embed:" + Fields.clean(name) + ">")), Ui.below(activity, to == minus ? 12 : 8));
+            }
         }
         inside.addView(buttons);
 
-        String trigger = Json.text(model, "trigger_phrase", "");
-        if (!trigger.isEmpty()) {
-            LinearLayout card = Ui.card(activity);
-            card.addView(Ui.heading(activity, text(R.string.trigger)));
-            TextView words = Ui.body(activity, trigger);
-            Ui.selectable(words);
-            card.addView(words, Ui.below(activity, 4));
-            TroubleWords.add(card, Ui.button(activity, text(R.string.add_to_prompt), false, () -> add(trigger)));
+        View misfit = type.equals("Stable-Diffusion") ? null : CueViews.misfit(activity, type, name, null);
+        if (misfit != null) inside.addView(misfit, Ui.below(activity, 8));
+        if (!Cues.of(model).none()) {
+            LinearLayout card = Ui.card(activity), words = Ui.column(activity);
+            card.setPadding(card.getPaddingLeft(), dp(8), card.getPaddingRight(), dp(14));
+            card.addView(words);
+            cues = CueViews.fill(activity, words, type, model, false);
             inside.addView(card, Ui.below(activity, 12));
         }
         LinearLayout facts = Ui.card(activity);
@@ -162,11 +166,18 @@ final class ModelPage extends Page {
         to.addView(view);
     }
 
-    private void add(String words) {
+    private Runnable cues = () -> { };
+
+    @Override
+    void shown() {
+        cues.run();
+    }
+
+    private void add(boolean minus, String words) {
         if (swarm.fields == null) return;
-        String prompt = swarm.choice.get(swarm.fields, "prompt");
+        String prompt = Cues.with(swarm.choice.get(swarm.fields, minus ? "negativeprompt" : "prompt"), words);
         activity.go(MainActivity.CREATE);
-        activity.create().prompt(prompt.isEmpty() ? words : prompt.replaceAll("[,\\s]+$", "") + ", " + words);
+        activity.create().write(minus, prompt);
     }
 
     private void loadNow() {

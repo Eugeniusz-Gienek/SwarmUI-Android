@@ -25,10 +25,10 @@ def model(path, seed=None, folder=root, size=4, **facts):
 
 model("Stable-Diffusion/demo/meadow-xl.safetensors", 11, title="Meadow XL", architecture="stable-diffusion-xl-v1-base", resolution="1024x1024", author="Somebody",
       description="Made for <b>landscapes</b>.\nSee <a href=\"https://example.org\">its page</a>.", usage_hint="Steps 20 to 30, CFG 5 to 7", tags="landscape, painting", license="CC0")
-model("Stable-Diffusion/demo/dusk-flux.safetensors", 25, title="Dusk", architecture="Flux.1-dev", resolution="1024x1024", author="Somebody", description="Evenings only.", license="CC0")
-model("Lora/watercolor.safetensors", 3, title="Watercolor", architecture="stable-diffusion-xl-v1-base/lora", trigger_phrase="watercolor painting", description="Soft and wet.", lora_default_weight="0.8")
-model("Lora/styles/ink-lines.safetensors", 8, title="Ink lines", architecture="stable-diffusion-xl-v1-base/lora", trigger_phrase="ink lines")
-model("Lora/flux-grain.safetensors", 14, title="Film grain", architecture="Flux.1-dev/lora")
+model("Stable-Diffusion/demo/dusk-flux.safetensors", 25, title="Dusk", architecture="Flux.1-dev", resolution="1024x1024", author="Somebody", description="Evenings only.", license="CC0", trigger_phrase="dusk light")
+model("Lora/watercolor.safetensors", 3, title="Watercolor", architecture="stable-diffusion-xl-v1-base/lora", trigger_phrase="watercolor painting", description="Soft and wet.", lora_default_weight="0.8", usage_hint="Negative: photo, sharp edges")
+model("Lora/styles/ink-lines.safetensors", 8, title="Ink lines", architecture="stable-diffusion-xl-v1-base/lora", trigger_phrase="ink lines; black and white")
+model("Lora/flux-grain.safetensors", 14, title="Film grain", architecture="Flux.1-dev/lora", description="Like in the old days.<br><b>Negative prompt:</b> clean, digital")
 model("VAE/sdxl-vae.safetensors", title="SDXL VAE", architecture="stable-diffusion-xl-v1/vae")
 
 cards = Path(sys.argv[1]) / "Data" / "Wildcards"

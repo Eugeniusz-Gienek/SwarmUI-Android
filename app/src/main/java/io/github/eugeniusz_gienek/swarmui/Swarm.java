@@ -248,6 +248,7 @@ final class Swarm implements Generator.Listener {
         else if (fields.has("Stable-Diffusion", model)) sizeOf(model);
         features();
         lists++;
+        forgetModels();
         tell(STATE | FIELDS | CHOICE | USER | STATUS);
         poll();
         look(5 * 60_000, changes -> { });
@@ -296,6 +297,7 @@ final class Swarm implements Generator.Listener {
         api = null;
         waiting = live = loading = 0;
         problem = null;
+        forgetModels();
         looked = 0;
         looking = trying = false;
         fresh.clear();
@@ -342,6 +344,45 @@ final class Swarm implements Generator.Listener {
     }
 
     // ---- What the server has ----
+
+    private final Map<String, JSONObject> known = new HashMap<>();
+    private final Map<String, List<Consumer<JSONObject>>> wanted = new HashMap<>();
+
+    /** What the server knows about a model or a LoRA. At once if that's here already. */
+    void about(String type, String name, Consumer<JSONObject> then) {
+        String key = type + "/" + Fields.clean(name);
+        JSONObject had = known.get(key);
+        Api now = api;
+        if (had != null) then.accept(had);
+        if (had != null || now == null) return;
+        List<Consumer<JSONObject>> others = wanted.get(key);
+        if (others != null) {
+            others.add(then);
+            return;
+        }
+        List<Consumer<JSONObject>> all = new ArrayList<>();
+        all.add(then);
+        wanted.put(key, all);
+        Work.run(() -> now.call("DescribeModel", "modelName", name, "subtype", type).optJSONObject("model"), model -> {
+            if (wanted.get(key) != all) return;
+            wanted.remove(key);
+            if (model == null) return;
+            known.put(key, model);
+            for (Consumer<JSONObject> one : new ArrayList<>(all)) one.accept(model);
+        }, e -> wanted.remove(key, all));
+    }
+
+    /** Something about the models may be different now. */
+    void forgetModels() {
+        known.clear();
+        wanted.clear();
+    }
+
+    /** Whether it goes together with what's chosen, as far as the server knows. */
+    boolean fits(String type, String name) {
+        Fields.Kind kind = fields == null ? null : fields.kindOf(type, name);
+        return kind == null || kind.compat == null || choice.fits(fields, features, kind.id, kind.compat.id);
+    }
 
     /** Goes up whenever lists of models may look different now, so that a page knows if its own is old. */
     int lists;
@@ -428,6 +469,7 @@ final class Swarm implements Generator.Listener {
                 list.say(words);
                 features();
                 lists++;
+                forgetModels();
                 tell(FIELDS | CHOICE);
             }
             done.accept(changes);

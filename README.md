@@ -37,7 +37,8 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
 - **Pictures in the shape of your phone**: "This phone" is one of the resolutions, upright and sideways
 - **Downloading models** from CivitAI, Hugging Face or any link. Paste the link, or share it from the browser to the app. It fills in what CivitAI knows
   about it, the server does the download, and there's a "Use" button at the end. Keys for what only your account can get are entered here as well
-- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, and editing what's written about them: title, trigger words, usual weight, preview picture and so on
+- **LoRAs with their picture and their keywords**, for the prompt and for the negative prompt, each of them one tap away. If one doesn't fit the model, there's a sign
+- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, keywords, loading them, and editing what's written about them: title, keywords, usual weight, preview picture and so on
 - **What's new on the server** is there when you open the models: the app asks SwarmUI to look into its folders. If something that you've chosen was deleted or
   renamed, it says so before generating
 - **A picture you like** can become the phone's wallpaper, or its screensaver together with others

@@ -17,6 +17,19 @@ import java.util.List;
 import java.util.Set;
 
 public class ChoiceTest {
+    @Test
+    public void knowsWhatFits() {
+        assertTrue(Fields.fits("stable-diffusion-xl-v1-base/lora", "stable-diffusion-xl-v1", "stable-diffusion-xl-v1"));
+        assertFalse(Fields.fits("Flux.1-dev/lora", "flux-1", "stable-diffusion-xl-v1"));
+        // Relatives, as SwarmUI knows them
+        assertTrue(Fields.fits("Flux.1-dev/lora", "flux-1", "chroma"));
+        assertTrue(Fields.fits("Flux.1-dev/vae", "flux-1", "hidream-i1"));
+        assertFalse(Fields.fits("Flux.1-dev/vae", "flux-1", "chroma"));
+        // Nobody knows, so nobody complains
+        assertTrue(Fields.fits("", "", "flux-1"));
+        assertTrue(Fields.fits("Flux.1-dev/lora", "flux-1", ""));
+    }
+
     private Fields fields;
     private Choice choice;
     private Set<String> can;

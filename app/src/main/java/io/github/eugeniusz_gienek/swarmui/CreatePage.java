@@ -323,6 +323,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             fillNegative();
             suggest(prompt);
             countLater();
+            cued();
         });
         promptCard.addView(prompt, Ui.wide());
         more = Ui.text(activity, "", 14, R.color.accent_ink);
@@ -371,6 +372,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             swarm.choice.set(swarm.fields, "negativeprompt", text);
             swarm.changed();
             suggest(negative);
+            cued();
         });
         LinearLayout.LayoutParams params = Ui.wide();
         params.setMargins(dp(4), dp(4), dp(4), dp(4));
@@ -436,7 +438,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         Ui.show(more, prompt.getLineCount() > (whole ? LINES : prompt.getMaxLines()));
     }
 
-    private boolean negativeCounts() {
+    boolean negativeCounts() {
         List<JSONObject> chosen = new ArrayList<>();
         for (JSONObject preset : swarm.presets) {
             JSONObject values = preset.optJSONObject("param_map");
@@ -455,14 +457,43 @@ final class CreatePage extends Page implements FieldViews.Changes {
         Ui.show(negative, counts ? open || negative.hasFocus() : written);
         negativeOff.setText(text(R.string.negative_off, cfg()));
         Ui.show(negativeOff, !counts && written);
+        cued();
     }
 
-    private String cfg() {
+    /** They show which of their words are in the prompt already. */
+    private final java.util.Map<View, Runnable> cues = new java.util.HashMap<>();
+
+    private void cued() {
+        for (Runnable one : cues.values()) one.run();
+    }
+
+    /** Below a model or a LoRA: the words it was taught with. */
+    private void cues(LinearLayout into, String type, String name, boolean empty) {
+        swarm.about(type, name, model -> cues.put(into, CueViews.fill(activity, into, type, model, empty)));
+    }
+
+    /** Puts something into the prompt or the negative prompt from elsewhere. */
+    void write(boolean minus, String text) {
+        view();
+        if (swarm.fields == null) return;
+        swarm.choice.set(swarm.fields, minus ? "negativeprompt" : "prompt", text);
+        swarm.changed();
+        EditText input = minus ? negative : prompt;
+        filling = true;
+        put(input, text);
+        filling = false;
+        input.setSelection(input.length());
+        if (minus) showNegative = !text.isEmpty();
+        fillNegative();
+        countLater();
+    }
+
+    String cfg() {
         Param param = swarm.param("cfgscale");
         return param == null ? "CFG Scale" : param.name;
     }
 
-    private void explainNegative() {
+    void explainNegative() {
         new Sheet(activity).title(text(R.string.negative_off_title)).words(text(R.string.negative_off_words, cfg()))
                 .buttons(text(R.string.got_it), text(R.string.show_cfg, cfg()), () -> show(swarm.fields.get("cfgscale"))).show();
     }
@@ -630,6 +661,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
     // ---- Model and LoRAs ----
 
     private void fillModel() {
+        cues.keySet().removeIf(one -> one.getParent() == modelCard);
         modelCard.removeAllViews();
         if (swarm.fields == null) return;
         String name = swarm.choice.get(swarm.fields, "model");
@@ -656,9 +688,14 @@ final class CreatePage extends Page implements FieldViews.Changes {
         row.setContentDescription(text(R.string.model) + ": " + name + (gone ? ". " + text(R.string.gone_choose) : ""));
         Ui.role(row);
         modelCard.addView(row, Ui.wide());
+        if (name.isEmpty() || gone) return;
+        LinearLayout below = Ui.column(activity);
+        below.setPadding(dp(4), 0, dp(4), 0);
+        modelCard.addView(below, Ui.wide());
+        cues(below, "Stable-Diffusion", name, false);
     }
 
-    private void chooseModel() {
+    void chooseModel() {
         activity.open(new ModelsPage(activity, "Stable-Diffusion", model -> {
             swarm.chooseModel(model);
             activity.back();
@@ -666,6 +703,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
     }
 
     private void fillLoras() {
+        cues.keySet().removeIf(one -> one.getParent() != modelCard);
         loraCard.removeAllViews();
         if (swarm.fields == null) return;
         LinearLayout chips = Ui.row(activity);
@@ -688,31 +726,57 @@ final class CreatePage extends Page implements FieldViews.Changes {
         if (swarm.choice.loras.isEmpty()) return;
         LinearLayout card = Ui.card(activity);
         loraCard.addView(card, Ui.below(activity, 10));
-        for (Lora lora : new ArrayList<>(swarm.choice.loras)) card.addView(lora(lora));
+        for (Lora lora : new ArrayList<>(swarm.choice.loras)) card.addView(lora(lora), Ui.below(activity, card.getChildCount() == 0 ? 0 : 18));
     }
 
     private View lora(Lora lora) {
         LinearLayout box = Ui.column(activity);
-        LinearLayout row = Ui.row(activity);
         String called = Fields.last(lora.name);
+        // What it looks like, and next to it everything that can be set
+        LinearLayout top = Ui.row(activity), beside = Ui.column(activity), title = Ui.row(activity), row = Ui.row(activity);
+        ImageView picture = new ImageView(activity);
+        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        android.graphics.drawable.LayerDrawable empty = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{Ui.shape(activity, R.color.raised, 14), activity.getDrawable(R.drawable.ic_models).mutate()});
+        empty.getDrawable(1).setTint(activity.getColor(R.color.faint));
+        empty.setLayerGravity(1, Gravity.CENTER);
+        empty.setLayerSize(1, dp(28), dp(28));
+        picture.setBackground(empty);
+        Ui.rounded(picture, 14);
+        picture.setContentDescription(text(R.string.preview_picture) + ": " + called);
+        picture.setOnClickListener(v -> activity.open(new ModelPage(activity, "LoRA", lora.name)));
+        top.addView(picture, Ui.square(activity, 88));
+        LinearLayout.LayoutParams rest = Ui.rest();
+        rest.setMarginStart(dp(12));
+        top.addView(beside, rest);
+        beside.addView(title, Ui.wide());
         TextView name = Ui.body(activity, called);
         name.setMaxLines(2);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setMinHeight(dp(44));
         name.setGravity(Gravity.CENTER_VERTICAL);
         name.setOnClickListener(v -> activity.open(new ModelPage(activity, "LoRA", lora.name)));
-        row.addView(name, Ui.rest());
+        title.addView(name, Ui.rest());
         if (swarm.fields != null && !swarm.fields.has("LoRA", lora.name)) {
             // No weight for something that isn't there, just the way out
-            row.addView(Ui.iconButton(activity, R.drawable.ic_delete, R.string.remove, () -> {
+            title.addView(Ui.iconButton(activity, R.drawable.ic_delete, R.string.remove, () -> {
                 swarm.choice.loras.remove(lora);
                 swarm.changed();
                 fillLoras();
             }));
-            box.addView(row);
-            box.addView(Ui.text(activity, text(R.string.gone_lora), 13, R.color.warn_ink));
+            beside.addView(Ui.text(activity, text(R.string.gone_lora), 13, R.color.warn_ink));
+            box.addView(top);
             return box;
         }
+        swarm.about("LoRA", lora.name, model -> {
+            String source = Json.text(model, "preview_image", "");
+            // The server's placeholder says nothing
+            if (swarm.api != null && !source.isEmpty() && !source.contains("placeholder")) Pictures.get(activity).show(picture, swarm.api, Pictures.address(swarm.api, source) + (swarm.edits > 0 && !source.startsWith("data:") ? (source.contains("?") ? "&" : "?") + "edited=" + swarm.edits : ""), dp(120), null);
+        });
+        Runnable remove = () -> {
+            swarm.choice.loras.remove(lora);
+            swarm.changed();
+            fillLoras();
+        };
         TextView weight = Ui.bold(activity, weight(lora.weight), 15);
         weight.setGravity(Gravity.CENTER);
         weight.setMinWidth(dp(56));
@@ -744,10 +808,11 @@ final class CreatePage extends Page implements FieldViews.Changes {
                         // Nothing typed, nothing changed
                     }
                 }));
+        row.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         row.addView(new Stepper(activity, -1, called, times -> set.test(scale.next(lora.weight, -1, times * scale.step)), () -> { }));
         row.addView(weight);
         row.addView(new Stepper(activity, 1, called, times -> set.test(scale.next(lora.weight, 1, times * scale.step)), () -> { }));
-        row.addView(Ui.iconButton(activity, R.drawable.ic_more, R.string.more_actions, () -> {
+        title.addView(Ui.iconButton(activity, R.drawable.ic_more, R.string.more_actions, () -> {
             Sheet sheet = new Sheet(activity).title(Fields.last(lora.name));
             sheet.item(R.drawable.ic_info, R.string.details, () -> activity.open(new ModelPage(activity, "LoRA", lora.name)));
             sheet.item(R.drawable.ic_models, text(R.string.lora_where), text(place(lora.confinement)), () -> {
@@ -758,15 +823,17 @@ final class CreatePage extends Page implements FieldViews.Changes {
                     swarm.changed();
                 });
             });
-            sheet.item(R.drawable.ic_delete, R.string.remove, () -> {
-                swarm.choice.loras.remove(lora);
-                swarm.changed();
-                fillLoras();
-            });
+            sheet.item(R.drawable.ic_delete, R.string.remove, remove);
             sheet.show();
         }));
-        box.addView(row);
+        beside.addView(row, Ui.wide());
+        box.addView(top);
         box.addView(bar, Ui.wide());
+        View misfit = CueViews.misfit(activity, "LoRA", lora.name, remove);
+        if (misfit != null) box.addView(misfit, Ui.wide());
+        LinearLayout words = Ui.column(activity);
+        box.addView(words, Ui.wide());
+        cues(words, "LoRA", lora.name, true);
         return box;
     }
 
@@ -791,10 +858,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
         swarm.choice.loras.add(lora);
         swarm.changed();
         if (loraCard != null) fillLoras();
-        Api api = swarm.api;
-        if (api == null) return;
         // Whoever made it may have written down how strong it should be
-        Work.run(() -> api.call("DescribeModel", "modelName", name, "subtype", "LoRA").optJSONObject("model"), model -> {
+        swarm.about("LoRA", name, model -> {
             double weight = Json.number(model, "lora_default_weight", 0);
             int place = (int) Json.number(model, "lora_default_confinement", 0);
             if (weight == 0 && place == 0 || lora.weight != 1) return;
@@ -802,7 +867,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             lora.confinement = place;
             swarm.changed();
             if (loraCard != null) fillLoras();
-        }, e -> { });
+        });
     }
 
     // ---- The fields ----

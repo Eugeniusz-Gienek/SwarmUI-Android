@@ -209,6 +209,22 @@ public final class Fields {
         return clean(model.substring(model.lastIndexOf('/') + 1));
     }
 
+    /**
+     * Whether an addition like a LoRA or a VAE goes together with a model. The same rules as in SwarmUI's isModelArchCorrect.
+     *
+     * @param id     what SwarmUI calls "architecture", like "Flux.1-dev/lora"
+     * @param compat its family
+     * @param main   the family of the model
+     */
+    static boolean fits(String id, String compat, String main) {
+        if (compat.isEmpty() || main.isEmpty() || !id.contains("/") || compat.equals(main)) return true;
+        boolean lora = id.endsWith("/lora"), vae = id.endsWith("/vae");
+        return vae && compat.startsWith("stable-diffusion-v3") && main.startsWith("stable-diffusion-v3")
+                || vae && compat.startsWith("flux-1") && main.startsWith("hidream-i1")
+                || lora && compat.startsWith("flux-1") && main.startsWith("chroma")
+                || lora && compat.equals("minimax-h3") && main.equals("minimax-h3-image");
+    }
+
     /** What the server can do, and what this model makes possible or impossible. The same rules as in SwarmUI's reviseBackendFeatureSet. */
     public Set<String> features(Collection<String> server, Kind model) {
         Set<String> features = new HashSet<>(server);

@@ -157,6 +157,24 @@ public final class Choice {
         return video != null && enabled(video, features) && !get(video).isEmpty() && (its == null || !enabled(its, features));
     }
 
+    /**
+     * Whether an addition like a LoRA fits one of the models in use. The refiner and the video can have a model of their own. True if nobody knows.
+     *
+     * @param id     what SwarmUI calls "architecture"
+     * @param compat its family, or null
+     */
+    public boolean fits(Fields fields, Collection<String> features, String id, String compat) {
+        if (id == null || compat == null) return true;
+        Fields.Kind main = fields.kindOf("Stable-Diffusion", get(fields, "model"));
+        if (main == null || main.compat == null) return true;
+        for (Param param : fields.all) {
+            if (param.type != Param.Type.MODEL || !param.subtype.equals("Stable-Diffusion") || !param.id.equals("model") && !enabled(param, features)) continue;
+            Fields.Kind kind = fields.kindOf("Stable-Diffusion", get(param));
+            if (kind != null && kind.compat != null && Fields.fits(id, compat, kind.compat.id)) return true;
+        }
+        return false;
+    }
+
     /** Whether the user has set it to something of their own. */
     public boolean altered(Param param) {
         if (!groupsOn(param)) return false;
