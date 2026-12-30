@@ -47,8 +47,10 @@ final class Lock {
     private final FrameLayout over;
     private View curtain;
     private boolean asking, there;
-    /** How often the app came to the screen, now and when it asked last. */
-    private int starts, askedAt;
+    /** It has to ask, but the phone itself is still locked. */
+    private boolean waiting;
+    /** How often Android has taken the question away since the app came to the screen. */
+    private int lost;
     /** Who wants to know if it was the right finger, while nothing is locked. */
     private Consumer<Boolean> then;
 
@@ -59,12 +61,15 @@ final class Lock {
         hide();
         if (listening) return;
         listening = true;
+        IntentFilter what = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        what.addAction(Intent.ACTION_USER_PRESENT);
         activity.getApplicationContext().registerReceiver(new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                screenOff();
+                if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) screenOff();
+                else if (newest.get() != null) newest.get().phoneOpen();
             }
-        }, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        }, what);
     }
 
     /** Whoever has the phone next may be somebody else, no matter how long it was. */
@@ -74,7 +79,7 @@ final class Lock {
         if (lock == null || !lock.on()) return;
         lock.draw();
         // Android may tell an app that sleeps only when it wakes up, and then it's on the screen already
-        if (lock.there && lock.activity.getSystemService(PowerManager.class).isInteractive() && !lock.asking) lock.ask();
+        if (lock.there && lock.activity.getSystemService(PowerManager.class).isInteractive() && !lock.asking) lock.askSoon();
     }
 
     static boolean possible(MainActivity activity) {
@@ -99,7 +104,7 @@ final class Lock {
     }
 
     void started() {
-        starts++;
+        lost = 0;
         there = true;
         newest = new WeakReference<>(this);
         if (curtain == null) {
@@ -112,7 +117,18 @@ final class Lock {
             }
         }
         draw();
-        if (!asking) ask();
+        if (!asking) askSoon();
+    }
+
+    /** An app can come back to the screen while the phone's own lock is still in front of it. A question behind that one would be lost. */
+    private void askSoon() {
+        waiting = activity.getSystemService(KeyguardManager.class).isKeyguardLocked();
+        if (!waiting) ask();
+    }
+
+    /** The phone's own lock is gone, or it may be. */
+    void phoneOpen() {
+        if (waiting && there && curtain != null && !asking) askSoon();
     }
 
     void resumed() {
@@ -125,7 +141,7 @@ final class Lock {
     }
 
     void stopped() {
-        there = false;
+        there = waiting = false;
         boolean own = sent;
         sent = false;
         if (curtain != null) return;
@@ -172,7 +188,7 @@ final class Lock {
 
     private void ask() {
         asking = true;
-        askedAt = starts;
+        waiting = false;
         String title = activity.getString(then == null ? R.string.unlock_title : R.string.lock_confirm);
         if (Build.VERSION.SDK_INT >= 30) {
             BiometricPrompt prompt = new BiometricPrompt.Builder(activity).setTitle(title)
@@ -186,8 +202,10 @@ final class Lock {
                 @Override
                 public void onAuthenticationError(int code, CharSequence says) {
                     answered(false);
-                    // Android takes the question away when somebody leaves, and says so when they're back
-                    if (code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED && askedAt != starts && there && curtain != null && !asking) ask();
+                    // Not the user has done that, but Android, for example because the fingerprint reader wasn't free yet
+                    if (code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED && lost++ < 3) Work.MAIN.postDelayed(() -> {
+                        if (there && curtain != null && !asking) askSoon();
+                    }, 400);
                 }
             });
             return;

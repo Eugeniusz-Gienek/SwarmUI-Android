@@ -1680,7 +1680,12 @@ public class SwarmTest {
         locked(activity);
         assertFalse(Phone.words(), Phone.sees(then));
         pin();
-        Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees(then));
+        try {
+            Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees(then));
+        } catch (AssertionError e) {
+            android.util.Log.e("SwarmTest", "In front: " + top() + ", locked: " + Phone.get(activity::locked) + "\n" + Phone.shell("dumpsys activity activities").replaceAll("(?m)^(?!.*(Hist|ResumedActivity|mFocusedActivity|state=)).*\\n", ""));
+            throw e;
+        }
     }
 
     /** As somebody would try it out: switch it on, look at another app, lock the phone. */

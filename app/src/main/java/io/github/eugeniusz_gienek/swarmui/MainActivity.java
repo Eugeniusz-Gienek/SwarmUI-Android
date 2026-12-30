@@ -366,6 +366,12 @@ public class MainActivity extends Activity implements Swarm.Watcher {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean now) {
+        super.onWindowFocusChanged(now);
+        if (now) lock.phoneOpen();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         // When it's closed, Android can take its time until it's stopped, and somebody could open it anew before that
