@@ -876,6 +876,14 @@ public class SwarmTest {
         throw new AssertionError(name);
     }
 
+    private static int[] box(View view) {
+        return Phone.get(() -> {
+            int[] at = new int[2];
+            view.getLocationOnScreen(at);
+            return new int[]{at[0], at[1], view.getWidth(), view.getHeight()};
+        });
+    }
+
     /** A prompt that's longer than its field, on a page that scrolls as well. */
     @Test
     public void hc_longPrompt() {
@@ -894,9 +902,10 @@ public class SwarmTest {
             });
             SystemClock.sleep(800);
             android.widget.EditText prompt = (android.widget.EditText) typed(words(R.string.prompt));
-            Phone.scrollTo(words(R.string.prompt));
+            Phone.on(() -> prompt.requestRectangleOnScreen(new android.graphics.Rect(0, 0, prompt.getWidth(), prompt.getHeight()), true));
+            SystemClock.sleep(500);
             Phone.see(words(R.string.prompt_all));
-            int[] at = Phone.where(words(R.string.prompt));
+            int[] at = box(prompt);
             int x = at[0] + at[2] / 2, low = at[1] + at[3] * 3 / 4, high = at[1] + at[3] / 4;
             assertEquals(0, prompt.getScrollY());
             // Up: the text moves and goes on for a while, the page doesn't
@@ -904,15 +913,15 @@ public class SwarmTest {
             SystemClock.sleep(700);
             int moved = Phone.get(prompt::getScrollY);
             assertTrue("moved by " + moved + " of " + (low - high), moved > (low - high) * 0.8);
-            assertEquals(at[1], Phone.where(words(R.string.prompt))[1]);
+            assertEquals(at[1], box(prompt)[1]);
             assertFalse("only looking at it isn't typing", Phone.get(prompt::hasFocus));
             Phone.picture("06b-long-prompt");
             for (int i = 0; i < 12 && Phone.get(() -> prompt.canScrollVertically(1)); i++) Phone.swipe(x, low, x, high);
             assertFalse("the end", Phone.get(() -> prompt.canScrollVertically(1)));
             // At the end it's the page's turn
-            assertEquals(at[1], Phone.where(words(R.string.prompt))[1]);
+            assertEquals(at[1], box(prompt)[1]);
             Phone.swipe(x, low, x, high);
-            int then = Phone.where(words(R.string.prompt))[1];
+            int then = box(prompt)[1];
             assertTrue(at[1] + " " + then, then < at[1]);
             // Or all of it at once
             Phone.tap(words(R.string.prompt_all));
@@ -924,7 +933,7 @@ public class SwarmTest {
             Phone.comfortable(activity, "whole prompt");
             Phone.tap(words(R.string.prompt_less));
             SystemClock.sleep(800);
-            int back = Phone.where(words(R.string.prompt))[1];
+            int back = box(prompt)[1];
             assertTrue("the prompt is on the screen: " + back, back > 0 && back < activity.getResources().getDisplayMetrics().heightPixels / 2);
             // With the keyboard all of the field is above it, and the cursor is where it's typed
             Phone.on(() -> {
