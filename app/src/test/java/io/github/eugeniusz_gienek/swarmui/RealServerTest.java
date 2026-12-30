@@ -283,16 +283,16 @@ public class RealServerTest {
         System.out.println("SAYS lora " + before.toString().replaceAll("base64,[^\"]+", "…"));
         String picture = "data:image/png;base64," + "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGNocFDAihiGlgQA+gM4Acru2/oAAAAASUVORK5CYII=";
         api.call("EditModelMetadata", Json.of("model", before.getString("name"), "subtype", "LoRA", "title", "Ink", "author", "Me", "type", before.getString("architecture"), "description", "Thin\nlines", "standard_width", 1024,
-                "standard_height", 768, "usage_hint", "With paper", "date", "2026", "license", "CC0", "trigger_phrase", "ink lines", "prediction_type", "", "tags", "ink, paper", "preview_image", picture,
+                "standard_height", 768, "usage_hint", "With paper", "date", "2026", "license", "CC0", "trigger_phrase", "ink lines; black and white", "prediction_type", "", "tags", "ink, paper", "preview_image", picture,
                 "is_negative_embedding", false, "lora_default_weight", "0.7", "lora_default_confinement", "0"), Http.READ, null);
         JSONObject after = lora(api);
-        for (String[] one : new String[][]{{"title", "Ink"}, {"author", "Me"}, {"usage_hint", "With paper"}, {"date", "2026"}, {"license", "CC0"}, {"trigger_phrase", "ink lines"}, {"lora_default_weight", "0.7"},
+        for (String[] one : new String[][]{{"title", "Ink"}, {"author", "Me"}, {"usage_hint", "With paper"}, {"date", "2026"}, {"license", "CC0"}, {"trigger_phrase", "ink lines; black and white"}, {"lora_default_weight", "0.7"},
                 {"architecture", before.getString("architecture")}, {"class", before.getString("class")}, {"description", "Thin\nlines"}}) assertEquals(one[0], one[1], after.getString(one[0]));
         assertEquals("[ink, paper]", Json.texts(after, "tags").toString());
         assertEquals(768, after.getInt("standard_height"));
         assertTrue(after.getString("preview_image").startsWith("data:") || !after.getString("preview_image").contains("placeholder"));
         api.call("EditModelMetadata", Json.of("model", before.getString("name"), "subtype", "LoRA", "title", "Ink lines", "author", "", "type", before.getString("architecture"), "description", "", "standard_width", 1024,
-                "standard_height", 1024, "usage_hint", "", "date", "", "license", "", "trigger_phrase", "ink lines", "prediction_type", "", "tags", "", "preview_image", "clear", "is_negative_embedding", false,
+                "standard_height", 1024, "usage_hint", "", "date", "", "license", "", "trigger_phrase", "ink lines; black and white", "prediction_type", "", "tags", "", "preview_image", "clear", "is_negative_embedding", false,
                 "lora_default_weight", "", "lora_default_confinement", ""), Http.READ, null);
         assertEquals("Ink lines", lora(api).getString("title"));
     }

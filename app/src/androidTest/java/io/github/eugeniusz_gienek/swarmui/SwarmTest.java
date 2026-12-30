@@ -895,82 +895,86 @@ public class SwarmTest {
             activity.create().write(false, "a lake");
             activity.create().write(true, "");
         });
-        chooses("demo/meadow-xl", "watercolor", "styles/ink-lines", "flux-grain");
-        // What it looks like
-        Phone.wait("the preview", 20, () -> Phone.get(() -> {
-            for (View one : Phone.views()) if ((words(R.string.preview_picture) + ": watercolor").contentEquals(String.valueOf(one.getContentDescription()))) return ((android.widget.ImageView) one).getDrawable() != null;
-            return false;
-        }));
-        Phone.wait("the words", 20, () -> Phone.has(words(R.string.cue_in, "watercolor painting")) && Phone.has(words(R.string.cue_in_negative, "clean, digital")));
-        Phone.scrollTo("watercolor");
-        Phone.picture("15c-keywords");
-        Phone.comfortable(activity, "keywords");
-        // One tap puts them in, another one takes them out
-        Phone.tap(words(R.string.cue_in, "watercolor painting"));
-        assertEquals("a lake, watercolor painting", set("prompt"));
-        Phone.tap(words(R.string.cue_in_negative, "photo, sharp edges"));
-        assertEquals("photo, sharp edges", set("negativeprompt"));
-        Phone.tap(words(R.string.all));
-        assertEquals("a lake, watercolor painting, ink lines, black and white", set("prompt"));
-        Phone.scrollTo("watercolor");
-        Phone.picture("15d-keywords-in");
-        Phone.tap(words(R.string.cue_out, "watercolor painting"));
-        assertEquals("a lake, ink lines, black and white", set("prompt"));
-        // Typed or tapped, it knows
-        Phone.type(words(R.string.prompt), "a lake, Watercolor Painting");
-        Phone.wait("the sign", 10, () -> Phone.has(words(R.string.cue_out, "watercolor painting")) && Phone.has(words(R.string.cue_in, "ink lines")));
-        // At CFG 1 the negative ones do nothing, and it says so
-        Phone.on(() -> {
-            Ui.keyboard(activity.getWindow().getDecorView(), false);
-            swarm().choice.set(swarm().fields, "cfgscale", "1");
-            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
-        });
-        SystemClock.sleep(900);
-        Phone.scrollTo(words(R.string.cue_out_negative, "photo, sharp edges"));
-        Phone.picture("15e-keywords-cfg-1");
-        Phone.tap(words(R.string.cue_out_negative, "photo, sharp edges"));
-        Phone.see(words(R.string.negative_off_title));
-        Phone.tap(words(R.string.got_it));
-        assertEquals("photo, sharp edges", set("negativeprompt"));
-        Phone.on(() -> {
-            swarm().choice.set(swarm().fields, "cfgscale", "7");
-            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
-        });
-        SystemClock.sleep(900);
-        // The one for Flux says that it doesn't fit, and what to do
-        Phone.scrollTo("flux-grain");
-        Phone.picture("15f-doesnt-fit");
-        Phone.tap(words(R.string.no_fit));
-        SystemClock.sleep(600);
-        Phone.picture("15g-why-not");
-        Phone.comfortable(activity, "doesn't fit");
-        Phone.tap(words(R.string.remove));
-        SystemClock.sleep(500);
-        assertEquals(2, Phone.get(() -> swarm().choice.loras.size()).intValue());
-        assertFalse(Phone.has(words(R.string.no_fit)));
-        // Models have words as well, and with this one the LoRAs are wrong
-        chooses("demo/dusk-flux", "watercolor", "flux-grain");
-        Phone.wait("the model's words", 20, () -> Phone.has(words(R.string.cue_in, "dusk light")));
-        assertTrue(Phone.has(words(R.string.no_fit)));
-        Phone.tap(words(R.string.cue_in, "dusk light"));
-        assertEquals("a lake, Watercolor Painting, dusk light", set("prompt"));
-        Phone.picture("15h-model-keywords");
-        // In the list as well, when it shows all of them
-        Phone.tap(words(R.string.tab_models));
-        Phone.tap("LoRA");
-        Phone.see("flux-grain");
-        Phone.tapBegins(Phone.CONTEXT.getString(R.string.fits, "").trim());
-        Phone.see("watercolor");
-        assertTrue(Phone.has(words(R.string.no_fit)));
-        SystemClock.sleep(600);
-        Phone.picture("15i-list-doesnt-fit");
-        Phone.tap(words(R.string.tab_create));
-        Phone.on(() -> {
-            swarm().choice.set(swarm().fields, "cfgscale", cfg);
-            activity.create().write(false, IDEA);
-            activity.create().write(true, "");
-        });
-        chooses("demo/meadow-xl", "watercolor");
+        try {
+            chooses("demo/meadow-xl", "watercolor", "styles/ink-lines", "flux-grain");
+            // What it looks like
+            Phone.wait("the preview", 20, () -> Phone.get(() -> {
+                for (View one : Phone.views()) if ((words(R.string.preview_picture) + ": watercolor").contentEquals(String.valueOf(one.getContentDescription()))) return ((android.widget.ImageView) one).getDrawable() != null;
+                return false;
+            }));
+            Phone.wait("the words", 20, () -> Phone.has(words(R.string.cue_in, "watercolor painting")) && Phone.has(words(R.string.cue_in_negative, "clean, digital")));
+            Phone.scrollTo("watercolor");
+            Phone.picture("15c-keywords");
+            Phone.comfortable(activity, "keywords");
+            // One tap puts them in, another one takes them out
+            Phone.tap(words(R.string.cue_in, "watercolor painting"));
+            assertEquals("a lake, watercolor painting", set("prompt"));
+            Phone.tap(words(R.string.cue_in_negative, "photo, sharp edges"));
+            assertEquals("photo, sharp edges", set("negativeprompt"));
+            Phone.tap(words(R.string.all));
+            assertEquals("a lake, watercolor painting, ink lines, black and white", set("prompt"));
+            Phone.scrollTo("watercolor");
+            Phone.picture("15d-keywords-in");
+            Phone.tap(words(R.string.cue_out, "watercolor painting"));
+            assertEquals("a lake, ink lines, black and white", set("prompt"));
+            // Typed or tapped, it knows
+            Phone.type(words(R.string.prompt), "a lake, Watercolor Painting");
+            Phone.wait("the sign", 10, () -> Phone.has(words(R.string.cue_out, "watercolor painting")) && Phone.has(words(R.string.cue_in, "ink lines")));
+            // At CFG 1 the negative ones do nothing, and it says so
+            Phone.on(() -> {
+                Ui.keyboard(activity.getWindow().getDecorView(), false);
+                swarm().choice.set(swarm().fields, "cfgscale", "1");
+                swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+            });
+            SystemClock.sleep(900);
+            Phone.scrollTo(words(R.string.cue_out_negative, "photo, sharp edges"));
+            Phone.picture("15e-keywords-cfg-1");
+            Phone.tap(words(R.string.cue_out_negative, "photo, sharp edges"));
+            Phone.see(words(R.string.negative_off_title));
+            Phone.tap(words(R.string.got_it));
+            assertEquals("photo, sharp edges", set("negativeprompt"));
+            Phone.on(() -> {
+                swarm().choice.set(swarm().fields, "cfgscale", "7");
+                swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+            });
+            SystemClock.sleep(900);
+            // The one for Flux says that it doesn't fit, and what to do
+            Phone.scrollTo("flux-grain");
+            Phone.picture("15f-doesnt-fit");
+            Phone.tap(words(R.string.no_fit));
+            SystemClock.sleep(600);
+            Phone.picture("15g-why-not");
+            Phone.comfortable(activity, "doesn't fit");
+            Phone.tap(words(R.string.remove));
+            SystemClock.sleep(500);
+            assertEquals(2, Phone.get(() -> swarm().choice.loras.size()).intValue());
+            assertFalse(Phone.has(words(R.string.no_fit)));
+            // Models have words as well, and with this one the LoRAs are wrong
+            chooses("demo/dusk-flux", "watercolor", "flux-grain");
+            Phone.wait("the model's words", 20, () -> Phone.has(words(R.string.cue_in, "dusk light")));
+            assertTrue(Phone.has(words(R.string.no_fit)));
+            Phone.tap(words(R.string.cue_in, "dusk light"));
+            assertEquals("a lake, Watercolor Painting, dusk light", set("prompt"));
+            Phone.picture("15h-model-keywords");
+            // In the list as well, when it shows all of them
+            Phone.tap(words(R.string.tab_models));
+            Phone.tap("LoRA");
+            Phone.see("flux-grain");
+            Phone.tapBegins(Phone.CONTEXT.getString(R.string.fits, "").trim());
+            Phone.see("watercolor");
+            assertTrue(Phone.has(words(R.string.no_fit)));
+            SystemClock.sleep(600);
+            Phone.picture("15i-list-doesnt-fit");
+            Phone.tap(words(R.string.tab_create));
+        } finally {
+            // The next ones go on with what was there before
+            Phone.on(() -> {
+                swarm().choice.set(swarm().fields, "cfgscale", cfg);
+                activity.create().write(false, IDEA);
+                activity.create().write(true, "");
+            });
+            chooses("demo/meadow-xl", "watercolor");
+        }
     }
 
     @Test
