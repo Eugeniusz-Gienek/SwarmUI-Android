@@ -140,7 +140,11 @@ final class ModelsPage extends Page {
         Swarm swarm = Swarm.get(activity);
         Ui.say(activity, R.string.refreshing);
         swarm.refresh(true, changes -> {
-            if (changes == null || say(activity, changes)) return;
+            if (changes == null) {
+                Ui.say(activity, R.string.t_timeout);
+                return;
+            }
+            if (say(activity, changes)) return;
             if (swarm.may("control_model_refresh")) Ui.say(activity, R.string.nothing_new);
             else new Sheet(activity).title(activity.getText(R.string.nothing_new)).words(activity.getText(R.string.no_refresh_right)).show();
         });
@@ -258,6 +262,7 @@ final class ModelsPage extends Page {
             if (mine != turn) return;
             loading = false;
             trouble = e;
+            if (e.passing()) swarm.lost(e);
             fillNotes();
         });
     }
@@ -293,11 +298,12 @@ final class ModelsPage extends Page {
 
     private void fillNotes() {
         notes.removeAllViews();
-        if (trouble != null) {
+        if (swarm.gone() && (swarm.api == null || trouble != null)) {
+            notes.addView(TroubleWords.connection(activity), Ui.below(activity, 4));
+        } else if (trouble != null) {
             notes.addView(TroubleWords.helpful(activity, trouble, this::load), Ui.below(activity, 4));
         } else if (swarm.api == null) {
-            if (swarm.trouble != null) notes.addView(TroubleWords.helpful(activity, swarm.trouble, () -> swarm.connect(swarm.server)), Ui.below(activity, 4));
-            else notes.addView(Ui.quiet(activity, text(R.string.connecting)), Ui.below(activity, 8));
+            notes.addView(Ui.quiet(activity, text(R.string.connecting)), Ui.below(activity, 8));
         } else if (loading && all.isEmpty()) {
             notes.addView(Ui.quiet(activity, text(R.string.loading)), Ui.below(activity, 8));
         } else if (found.isEmpty()) {
@@ -318,7 +324,7 @@ final class ModelsPage extends Page {
     @Override
     void shown() {
         downloads.update();
-        if (loaded != swarm.api || trouble != null) {
+        if (loaded != swarm.api || trouble != null && !swarm.gone()) {
             fillTypes();
             folder = "";
             load();
@@ -336,6 +342,7 @@ final class ModelsPage extends Page {
             fillTypes();
             if (loaded != swarm.api) load();
             else if (seen != swarm.lists) load(true);
+            else if (swarm.gone()) fillNotes();
         }
         if ((what & Swarm.USER) != 0) filter();
         if ((what & Swarm.DOWNLOADS) != 0) downloads.update();

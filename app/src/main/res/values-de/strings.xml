@@ -146,8 +146,8 @@
     <string name="a_forbidden">Wenn die Meldung von SwarmUI kommt, fehlt deinem Konto die Berechtigung. Kommt sie von einem Proxy, gibt es dort eine Regel, wer hinein darf.</string>
     <string name="t_not_swarm">Hier ist etwas, aber es ist nicht SwarmUI</string>
     <string name="a_not_swarm">Vielleicht benutzt ein anderes Programm diesen Port, oder SwarmUI liegt in einem Ordner, wie https://home/swarm. Eine Anmeldeseite dazwischen sieht auch so aus.</string>
-    <string name="t_gateway">Der Proxy ist da, SwarmUI nicht</string>
-    <string name="a_gateway">Der Proxy vor SwarmUI bekommt von ihm keine Antwort. Läuft SwarmUI? Nach einem Neustart dauert es einen Moment.</string>
+    <string name="t_gateway">SwarmUI ist aus oder startet noch</string>
+    <string name="a_gateway">Der Proxy davor antwortet, SwarmUI selbst nicht. Nach dem Start braucht es einen Moment. Wenn es aus ist, starte es auf dem Server.</string>
     <string name="t_gateway_timeout">Der Proxy wollte nicht länger warten</string>
     <string name="a_gateway_timeout">SwarmUI hat länger gebraucht, als der Proxy erlaubt. In nginx hilft das:</string>
     <string name="t_no_socket">Der Proxy lässt keine Websockets durch</string>
@@ -570,6 +570,10 @@
     <string name="for_server_words">Jeder Server hat seine eigenen. Was du auf der Seite „Erstellen“ einstellst, wird auch für jeden getrennt behalten.</string>
     <string name="open_sign">Zeichen für „nicht verschlüsselt“</string>
     <string name="open_sign_words">Das kleine offene Schloss neben dem Namen des Servers</string>
+    <string name="a_off">Der Computer antwortet, SwarmUI darauf nicht. Nach dem Start braucht es einen Moment. Wenn es aus ist, starte es auf dem Server.</string>
+    <string name="keeps_trying">Du musst nichts tun. Die App versucht es weiter und verbindet sich, sobald es da ist.</string>
+    <string name="trying_now">Versuch läuft…</string>
+    <string name="last_try">Letzter Versuch: %1$s</string>
     <plurals name="altered">
         <item quantity="one">%1$d geändert</item>
         <item quantity="other">%1$d geändert</item>

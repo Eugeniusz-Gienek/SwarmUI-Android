@@ -1647,6 +1647,111 @@ public class SwarmTest {
     }
 
     /** Goes on when the app isn't on the screen, and says so, without giving away what it's about. */
+    /** The very same view, not one that looks like it. */
+    private static View note(String words) {
+        return Phone.get(() -> {
+            for (View one : Phone.views()) if (one instanceof android.widget.TextView && ((android.widget.TextView) one).getText().toString().equals(words)) return one;
+            return null;
+        });
+    }
+
+    /** While the app tries again and again, nothing may flash. */
+    private static void stands(Door door, String words, int tries) {
+        Phone.see(words, 30);
+        View note = note(words);
+        assertNotNull(note);
+        int until = door.knocks.get() + tries;
+        long end = SystemClock.uptimeMillis() + 60_000;
+        while (door.knocks.get() < until) {
+            assertTrue("tries again", SystemClock.uptimeMillis() < end);
+            assertTrue(words + " stays", Phone.get(() -> note.isAttachedToWindow() && note.isShown()));
+            SystemClock.sleep(30);
+        }
+        SystemClock.sleep(300);
+        assertTrue(words + " still stays", Phone.get(() -> note.isAttachedToWindow() && note.isShown()));
+    }
+
+    @Test
+    public void hd_waitsForTheServer() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        String home = Phone.get(() -> swarm().server.id);
+        Door door = new Door(HOME, 7801);
+        try {
+            Phone.on(() -> {
+                Server one = Store.fresh();
+                one.name = "Attic";
+                one.base = "http://127.0.0.1:" + door.port;
+                swarm().store.keep(one);
+                swarm().connect(one);
+            });
+            Phone.wait("the server behind the door", 40, () -> Phone.get(() -> swarm().state == Swarm.State.READY));
+            Phone.see("Core Parameters");
+            // SwarmUI is turned off, only the proxy still answers
+            door.off();
+            Phone.on(() -> swarm().visible(true));
+            String off = words(R.string.t_gateway);
+            Phone.see(off, 30);
+            Phone.see(words(R.string.a_gateway));
+            Phone.see(words(R.string.keeps_trying));
+            long before = Phone.get(() -> swarm().tried);
+            stands(door, off, 3);
+            assertTrue("says when", Phone.get(() -> swarm().tried) > before);
+            Phone.picture("26h-server-off");
+            Phone.comfortable(activity, "server off");
+            // Trying by hand doesn't take it away either
+            View note = note(off);
+            int knocks = door.knocks.get();
+            Phone.tap(words(R.string.try_again));
+            Phone.wait("a try", 10, () -> door.knocks.get() > knocks);
+            SystemClock.sleep(300);
+            assertTrue(Phone.get(note::isAttachedToWindow));
+            // One card, wherever one goes
+            for (int tab : new int[]{R.string.tab_gallery, R.string.tab_models, R.string.tab_server}) {
+                Phone.tap(words(tab));
+                if (tab == R.string.tab_server) stands(door, off, 2);
+                SystemClock.sleep(700);
+                Phone.picture("26i-off-" + (tab == R.string.tab_gallery ? "gallery" : tab == R.string.tab_models ? "models" : "server"));
+            }
+            Phone.tap(words(R.string.tab_create));
+            Phone.see(off);
+            // It has started. Nobody touches the phone
+            door.on();
+            Phone.wait("the server again", 30, () -> Phone.get(() -> swarm().state == Swarm.State.READY));
+            SystemClock.sleep(500);
+            assertFalse(Phone.sees(off));
+            Phone.see("Core Parameters");
+            // Without a proxy it looks different on the inside, but it's the same for whoever reads it
+            door.close();
+            Phone.on(() -> swarm().visible(true));
+            Phone.see(words(R.string.a_off), 30);
+            Phone.see(off);
+            Phone.picture("26j-off-without-proxy");
+            // At the start of the app, with nothing but a server that's off
+            Phone.on(() -> {
+                Server attic = swarm().server;
+                for (Server one : swarm().store.servers()) if (one.id.equals(home)) swarm().connect(one);
+                swarm().connect(attic);
+            });
+            Phone.see(words(R.string.a_off), 30);
+            Phone.tap(words(R.string.tab_gallery));
+            Phone.see(off);
+            Phone.tap(words(R.string.tab_models));
+            Phone.see(off);
+            Phone.picture("26k-off-from-the-start");
+            Phone.tap(words(R.string.tab_create));
+        } finally {
+            door.close();
+            Phone.on(() -> {
+                for (Server one : swarm().store.servers()) {
+                    if (one.name.equals("Attic")) swarm().forget(one);
+                }
+                for (Server one : swarm().store.servers()) if (one.id.equals(home)) swarm().connect(one);
+            });
+        }
+        ready();
+    }
+
     @Test
     public void hb_inTheBackground() {
         Phone.open();

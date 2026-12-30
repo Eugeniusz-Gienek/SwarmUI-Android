@@ -146,8 +146,8 @@
     <string name="a_forbidden">Якщо повідомлення від SwarmUI, твоєму обліковому запису бракує дозволу. Якщо від проксі, там є правило, кому можна входити.</string>
     <string name="t_not_swarm">Тут щось є, але це не SwarmUI</string>
     <string name="a_not_swarm">Може, цим портом користується інша програма, або SwarmUI лежить у теці, як-от https://home/swarm. Сторінка входу посередині теж так виглядає.</string>
-    <string name="t_gateway">Проксі є, а SwarmUI немає</string>
-    <string name="a_gateway">Проксі перед SwarmUI не отримує від нього відповіді. SwarmUI запущений? Після перезапуску це триває якусь мить.</string>
+    <string name="t_gateway">SwarmUI вимкнений або ще запускається</string>
+    <string name="a_gateway">Проксі перед ним відповідає, а сам SwarmUI ні. Після запуску йому потрібна хвилинка. Якщо він вимкнений, запусти його на сервері.</string>
     <string name="t_gateway_timeout">Проксі не захотіло чекати довше</string>
     <string name="a_gateway_timeout">SwarmUI потребував більше часу, ніж дозволяє проксі. У nginx допоможе це:</string>
     <string name="t_no_socket">Проксі не пропускає вебсокети</string>
@@ -570,6 +570,10 @@
     <string name="for_server_words">Кожен сервер має власні. Те, що встановлено на сторінці «Створити», теж зберігається окремо для кожного.</string>
     <string name="open_sign">Знак «не зашифровано»</string>
     <string name="open_sign_words">Маленький відкритий замок біля назви сервера</string>
+    <string name="a_off">Комп’ютер відповідає, а SwarmUI на ньому ні. Після запуску йому потрібна хвилинка. Якщо він вимкнений, запусти його на сервері.</string>
+    <string name="keeps_trying">Нічого робити не треба. Застосунок пробує далі й під’єднається, щойно він з’явиться.</string>
+    <string name="trying_now">Пробую…</string>
+    <string name="last_try">Остання спроба: %1$s</string>
     <plurals name="altered">
         <item quantity="one">%1$d змінено</item>
         <item quantity="few">%1$d змінено</item>

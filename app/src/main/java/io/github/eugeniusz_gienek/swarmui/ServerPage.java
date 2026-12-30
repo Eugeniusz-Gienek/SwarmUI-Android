@@ -38,7 +38,7 @@ final class ServerPage extends Page {
 
     private void fill() {
         inside.removeAllViews();
-        if (swarm.state == Swarm.State.TROUBLE && swarm.trouble != null) inside.addView(TroubleWords.helpful(activity, swarm.trouble, () -> swarm.connect(swarm.server)));
+        if (swarm.state == Swarm.State.TROUBLE && swarm.trouble != null) inside.addView(TroubleWords.connection(activity));
         LinearLayout card = Ui.card(activity);
         card.setPadding(0, dp(6), 0, dp(6));
         for (Server one : swarm.store.servers()) {
@@ -113,6 +113,7 @@ final class ServerPage extends Page {
             Work.MAIN.postDelayed(again, EVERY);
         }, e -> {
             asking = false;
+            if (api == swarm.api) swarm.lost(e);
             Work.MAIN.postDelayed(again, EVERY * 2);
         });
     }

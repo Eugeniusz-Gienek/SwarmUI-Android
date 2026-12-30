@@ -1,0 +1,3 @@
+- If SwarmUI is off or still starting, the message says so and stays where it is. Before, it vanished and came back with every try
+- The app keeps trying by itself, more often than before, says when it did that last, and goes on as soon as the server is there
+- One lost answer doesn't bring up a message any more, and one problem isn't shown twice

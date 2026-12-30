@@ -146,8 +146,8 @@
     <string name="a_forbidden">Se a mensagem vem do SwarmUI, falta a permissão à tua conta. Se vem de um proxy, há lá uma regra sobre quem pode entrar.</string>
     <string name="t_not_swarm">Há aqui alguma coisa, mas não é o SwarmUI</string>
     <string name="a_not_swarm">Talvez outro programa use esta porta, ou o SwarmUI esteja numa pasta, como https://home/swarm. Uma página de início de sessão pelo meio também dá isto.</string>
-    <string name="t_gateway">O proxy está lá, o SwarmUI não</string>
-    <string name="a_gateway">O proxy à frente do SwarmUI não recebe resposta. O SwarmUI está a funcionar? Depois de reiniciar demora um momento.</string>
+    <string name="t_gateway">O SwarmUI está desligado ou ainda a arrancar</string>
+    <string name="a_gateway">O proxy à frente dele responde, o SwarmUI não. Depois de arrancar precisa de um momento. Se estiver desligado, inicia-o no servidor.</string>
     <string name="t_gateway_timeout">O proxy não quis esperar mais</string>
     <string name="a_gateway_timeout">O SwarmUI precisou de mais tempo do que o proxy permite. No nginx ajuda isto:</string>
     <string name="t_no_socket">O proxy não deixa passar websockets</string>
@@ -570,6 +570,10 @@
     <string name="for_server_words">Cada servidor tem as suas. O que defines na página Criar também é guardado em separado para cada um.</string>
     <string name="open_sign">Sinal de “não cifrado”</string>
     <string name="open_sign_words">O pequeno cadeado aberto ao lado do nome do servidor</string>
+    <string name="a_off">O computador responde, o SwarmUI não. Depois de arrancar precisa de um momento. Se estiver desligado, inicia-o no servidor.</string>
+    <string name="keeps_trying">Não tens de fazer nada. A app continua a tentar e liga-se assim que ele estiver lá.</string>
+    <string name="trying_now">A tentar…</string>
+    <string name="last_try">Última tentativa: %1$s</string>
     <plurals name="altered">
         <item quantity="one">%1$d alterado</item>
         <item quantity="many">%1$d alterados</item>

@@ -189,6 +189,7 @@ final class GalleryPage extends Page {
             if (mine != turn) return;
             loading = false;
             trouble = e;
+            if (e.passing()) swarm.lost(e);
             // The folder may be gone, for example yesterday's after everything in it was deleted
             if (!from.isEmpty() && e.kind == Trouble.Kind.SWARM) {
                 go("");
@@ -200,11 +201,12 @@ final class GalleryPage extends Page {
 
     private void fillNotes() {
         notes.removeAllViews();
-        if (trouble != null) {
+        if (swarm.gone() && (swarm.api == null || trouble != null)) {
+            notes.addView(TroubleWords.connection(activity), Ui.below(activity, 4));
+        } else if (trouble != null) {
             notes.addView(TroubleWords.helpful(activity, trouble, this::load), Ui.below(activity, 4));
         } else if (swarm.api == null) {
-            if (swarm.trouble != null) notes.addView(TroubleWords.helpful(activity, swarm.trouble, () -> swarm.connect(swarm.server)), Ui.below(activity, 4));
-            else notes.addView(Ui.quiet(activity, text(R.string.connecting)), Ui.below(activity, 8));
+            notes.addView(Ui.quiet(activity, text(R.string.connecting)), Ui.below(activity, 8));
         } else if (loading && shots.isEmpty()) {
             notes.addView(Ui.quiet(activity, text(R.string.loading)), Ui.below(activity, 8));
         } else if (!loading && shots.isEmpty()) {
@@ -225,8 +227,10 @@ final class GalleryPage extends Page {
             folder = "";
             rows.notifyDataSetChanged();
             load();
-        } else if (finished != done() || trouble != null) {
+        } else if (finished != done() || trouble != null && !swarm.gone()) {
             load();
+        } else if (shots.isEmpty() || trouble != null) {
+            fillNotes();
         }
     }
 

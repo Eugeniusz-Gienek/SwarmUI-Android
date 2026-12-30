@@ -33,7 +33,7 @@ final class Swarm implements Generator.Listener {
     enum State { NONE, CONNECTING, READY, TROUBLE }
 
     /** What has changed, for {@link Watcher}. */
-    static final int STATE = 1, FIELDS = 2, CHOICE = 4, ITEMS = 8, STATUS = 16, USER = 32, PROBLEM = 64, DOWNLOADS = 128;
+    static final int STATE = 1, FIELDS = 2, CHOICE = 4, ITEMS = 8, STATUS = 16, USER = 32, PROBLEM = 64, DOWNLOADS = 128, TRIED = 256;
 
     interface Watcher {
         void news(int what);
@@ -80,6 +80,10 @@ final class Swarm implements Generator.Listener {
     private int attempt, turn;
     private String restored, restoredFor, asked = "";
     private boolean polling;
+    private int missed;
+    /** The app is knocking at the server right now, and when it did that last, in the clock's milliseconds. */
+    boolean trying;
+    long tried;
 
     static Swarm get(Context context) {
         if (only == null) only = new Swarm(context.getApplicationContext());
@@ -151,10 +155,15 @@ final class Swarm implements Generator.Listener {
         server = to;
         store.choose(to);
         attempt = other ? 0 : attempt;
-        state = State.CONNECTING;
-        trouble = null;
+        // While the app tries again and again, what's wrong stays on the screen. Otherwise it would flash each time, and nobody could read it
+        boolean again = !other && state == State.TROUBLE && trouble != null && trouble.passing();
+        if (!again) {
+            state = State.CONNECTING;
+            trouble = null;
+        }
+        trying = true;
         int mine = ++turn;
-        tell(STATE | (other ? FIELDS | CHOICE | ITEMS : 0));
+        tell(again ? TRIED : STATE | (other ? FIELDS | CHOICE | ITEMS : 0));
         Work.run(() -> {
             Api made = Api.connect(Collections.singletonList(to.base), to.site(), null);
             JSONObject list = made.call("ListT2IParams"), me = made.call("GetMyUserData"), status = made.call("GetCurrentStatus");
@@ -163,17 +172,35 @@ final class Swarm implements Generator.Listener {
             if (mine == turn) welcome((Api) all[0], (Fields) all[1], (JSONObject) all[2], (JSONObject) all[3]);
         }, e -> {
             if (mine != turn) return;
-            state = State.TROUBLE;
-            trouble = e;
-            tell(STATE);
+            trying = false;
+            broken(e);
             if (e.passing()) {
                 // Maybe the VPN is just coming up, or the server
-                int wait = Math.min(30, 2 << Math.min(attempt++, 4));
+                int wait = Math.min(10, 2 << Math.min(attempt++, 3));
                 Work.MAIN.postDelayed(() -> {
                     if (mine == turn && visible && state == State.TROUBLE) connect(server);
                 }, wait * 1000L);
             }
         });
+    }
+
+    /** Whether the server hasn't heard anything of it. */
+    static boolean away(Trouble e) {
+        return e.kind == Trouble.Kind.GATEWAY || e.kind == Trouble.Kind.REFUSED || e.kind == Trouble.Kind.UNREACHABLE || e.kind == Trouble.Kind.NO_HOST;
+    }
+
+    /** The server that's chosen can't be reached, and that's known. */
+    boolean gone() {
+        return state == State.TROUBLE && trouble != null;
+    }
+
+    /** There's no connection. If that's no news, only the time is. */
+    private void broken(Trouble e) {
+        tried = System.currentTimeMillis();
+        boolean known = state == State.TROUBLE && trouble != null && trouble.kind == e.kind;
+        state = State.TROUBLE;
+        if (!known) trouble = e;
+        tell(known ? TRIED : STATE);
     }
 
     /** Takes over a connection that has just been tried out. */
@@ -203,7 +230,10 @@ final class Swarm implements Generator.Listener {
         list.say(words);
         state = State.READY;
         trouble = null;
-        attempt = 0;
+        trying = false;
+        attempt = missed = 0;
+        // It never got to the server, and now the server is there
+        if (problem != null && away(problem)) problem = null;
         user(me);
         status(status);
         if (!store.hasChoice(server.id)) {
@@ -267,7 +297,7 @@ final class Swarm implements Generator.Listener {
         waiting = live = loading = 0;
         problem = null;
         looked = 0;
-        looking = false;
+        looking = trying = false;
         fresh.clear();
         turn++;
     }
@@ -308,7 +338,7 @@ final class Swarm implements Generator.Listener {
             if (now != api) return;
             user(me);
             tell(USER);
-        }, this::note);
+        }, this::lost);
     }
 
     // ---- What the server has ----
@@ -404,7 +434,7 @@ final class Swarm implements Generator.Listener {
         }, e -> {
             if (now != api) return;
             if (strong) looking = false;
-            if (!quiet || e.passing()) note(e);
+            if (!quiet || e.passing()) lost(e);
             else android.util.Log.d("SwarmUI", "Can't look for new models: " + e.kind);
             done.accept(null);
         });
@@ -453,6 +483,7 @@ final class Swarm implements Generator.Listener {
         Work.run(() -> now.call("GetCurrentStatus"), o -> {
             polling = false;
             if (now != api) return;
+            missed = 0;
             boolean wasLoading = backend != null && backend.optBoolean("any_loading");
             status(o);
             // Backends know some models and samplers only when they have started
@@ -463,10 +494,13 @@ final class Swarm implements Generator.Listener {
             Work.MAIN.postDelayed(polls, restless ? 3000 : 20_000);
         }, e -> {
             polling = false;
-            if (now != api || generating()) return;
-            state = State.TROUBLE;
-            trouble = e;
-            tell(STATE);
+            if (now != api || generating() || state != State.READY) return;
+            // Once is nothing, that's just the Wi-Fi. A message that's gone again after a moment only confuses
+            if (e.passing() && missed++ == 0) {
+                Work.MAIN.postDelayed(polls, 1500);
+                return;
+            }
+            broken(e);
             if (e.passing()) Work.MAIN.postDelayed(() -> {
                 if (now == api && visible && state == State.TROUBLE) connect(server);
             }, 3000);
@@ -672,6 +706,12 @@ final class Swarm implements Generator.Listener {
 
     private void note(Trouble e) {
         trouble(e);
+    }
+
+    /** Something in the background didn't work. If it's the connection, that's one message for everything and not one more. */
+    void lost(Trouble e) {
+        if (e.passing()) poll();
+        else note(e);
     }
 
     @Override

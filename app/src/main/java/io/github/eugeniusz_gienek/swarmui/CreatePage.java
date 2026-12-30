@@ -1057,6 +1057,9 @@ final class CreatePage extends Page implements FieldViews.Changes {
         if (!input.getText().toString().equals(text)) input.setText(text);
     }
 
+    /** What the notes were made from. */
+    private Object[] said;
+
     private void fillState() {
         server.setText(swarm.server == null ? "SwarmUI" : swarm.server.title());
         fillOpen();
@@ -1065,14 +1068,21 @@ final class CreatePage extends Page implements FieldViews.Changes {
             String kind = Json.text(swarm.backend, "class", "");
             color = kind.equals("error") ? R.color.bad : kind.isEmpty() ? R.color.good : R.color.warn;
         } else if (swarm.state == Swarm.State.TROUBLE) {
-            color = R.color.bad;
+            color = swarm.trouble != null && swarm.trouble.passing() ? R.color.warn : R.color.bad;
         } else if (swarm.state == Swarm.State.CONNECTING) {
             color = R.color.warn;
         }
         dot.setBackground(Ui.shape(activity, color, 5));
+        // Only if it says something else now. Whoever reads or marks something there doesn't want it to be taken away
+        Object[] says = {swarm.state, swarm.trouble, swarm.generating(), swarm.fields == null, String.valueOf(swarm.backend), swarm.recovering, swarm.problem, server.getText().toString()};
+        if (java.util.Arrays.equals(says, said)) {
+            fillGo();
+            return;
+        }
+        said = says;
         notes.removeAllViews();
         if (swarm.state == Swarm.State.TROUBLE && swarm.trouble != null && !swarm.generating()) {
-            notes.addView(TroubleWords.helpful(activity, swarm.trouble, () -> swarm.connect(swarm.server)), note());
+            notes.addView(TroubleWords.connection(activity), note());
         } else if (swarm.state == Swarm.State.CONNECTING && swarm.fields == null) {
             notes.addView(Ui.quiet(activity, text(R.string.connecting_to, swarm.server.title())), note());
         } else if (swarm.state == Swarm.State.READY && swarm.backend != null && !Json.text(swarm.backend, "class", "").isEmpty() && !Json.text(swarm.backend, "message", "").isEmpty()) {
@@ -1087,7 +1097,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             card.addView(Ui.bold(activity, text(R.string.recovering), 16));
             card.addView(Ui.quiet(activity, text(R.string.recovering_words)), Ui.below(activity, 4));
             notes.addView(card, note());
-        } else if (swarm.problem != null) {
+        } else if (swarm.problem != null && !(swarm.gone() && !swarm.generating() && Swarm.away(swarm.problem))) {
             LinearLayout card = TroubleWords.helpful(activity, swarm.problem, null);
             if (String.valueOf(swarm.problem.getMessage()).contains("but the backend does not have that")) {
                 // SwarmUI has it in its list, but ComfyUI got its own list before the file was there

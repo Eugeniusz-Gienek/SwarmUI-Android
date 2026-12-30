@@ -146,8 +146,8 @@
     <string name="a_forbidden">Jos viesti tulee SwarmUI:lta, tililtäsi puuttuu oikeus. Jos se tulee välityspalvelimelta, siellä on sääntö siitä, kuka pääsee sisään.</string>
     <string name="t_not_swarm">Täällä on jotain, mutta se ei ole SwarmUI</string>
     <string name="a_not_swarm">Ehkä toinen ohjelma käyttää tätä porttia, tai SwarmUI on kansiossa, kuten https://home/swarm. Välissä oleva kirjautumissivu näyttää myös tältä.</string>
-    <string name="t_gateway">Välityspalvelin on siellä, SwarmUI ei</string>
-    <string name="a_gateway">SwarmUI:n edessä oleva välityspalvelin ei saa siltä vastausta. Onko SwarmUI käynnissä? Uudelleenkäynnistyksen jälkeen se kestää hetken.</string>
+    <string name="t_gateway">SwarmUI on pois päältä tai vasta käynnistymässä</string>
+    <string name="a_gateway">Sen edessä oleva välityspalvelin vastaa, SwarmUI ei. Käynnistyksen jälkeen se tarvitsee hetken. Jos se on pois päältä, käynnistä se palvelimella.</string>
     <string name="t_gateway_timeout">Välityspalvelin ei halunnut odottaa pidempään</string>
     <string name="a_gateway_timeout">SwarmUI tarvitsi enemmän aikaa kuin välityspalvelin sallii. nginxissä auttaa tämä:</string>
     <string name="t_no_socket">Välityspalvelin ei päästä websocketeja läpi</string>
@@ -570,6 +570,10 @@
     <string name="for_server_words">Jokaisella palvelimella on omansa. Myös Luo-sivun asetukset säilyvät erikseen kullekin.</string>
     <string name="open_sign">Merkki ”ei salattu”</string>
     <string name="open_sign_words">Pieni avoin lukko palvelimen nimen vieressä</string>
+    <string name="a_off">Tietokone vastaa, SwarmUI ei. Käynnistyksen jälkeen se tarvitsee hetken. Jos se on pois päältä, käynnistä se palvelimella.</string>
+    <string name="keeps_trying">Sinun ei tarvitse tehdä mitään. Sovellus yrittää jatkuvasti ja yhdistää heti, kun se on käytettävissä.</string>
+    <string name="trying_now">Yritetään…</string>
+    <string name="last_try">Viimeisin yritys: %1$s</string>
     <plurals name="altered">
         <item quantity="one">%1$d muutettu</item>
         <item quantity="other">%1$d muutettu</item>

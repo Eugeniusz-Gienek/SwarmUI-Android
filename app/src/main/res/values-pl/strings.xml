@@ -146,8 +146,8 @@
     <string name="a_forbidden">Jeśli komunikat pochodzi od SwarmUI, Twoje konto nie ma tego uprawnienia. Jeśli od proxy, jest tam reguła, kto może wejść.</string>
     <string name="t_not_swarm">Coś tu jest, ale to nie SwarmUI</string>
     <string name="a_not_swarm">Może tego portu używa inny program, albo SwarmUI jest w folderze, jak https://home/swarm. Strona logowania po drodze też tak wygląda.</string>
-    <string name="t_gateway">Proxy jest, SwarmUI nie ma</string>
-    <string name="a_gateway">Proxy przed SwarmUI nie dostaje od niego odpowiedzi. Czy SwarmUI działa? Po restarcie trwa to chwilę.</string>
+    <string name="t_gateway">SwarmUI jest wyłączony albo dopiero się uruchamia</string>
+    <string name="a_gateway">Proxy przed nim odpowiada, sam SwarmUI nie. Po uruchomieniu potrzebuje chwili. Jeśli jest wyłączony, uruchom go na serwerze.</string>
     <string name="t_gateway_timeout">Proxy nie chciało dłużej czekać</string>
     <string name="a_gateway_timeout">SwarmUI potrzebowało więcej czasu, niż pozwala proxy. W nginx pomaga to:</string>
     <string name="t_no_socket">Proxy nie przepuszcza websocketów</string>
@@ -570,6 +570,10 @@
     <string name="for_server_words">Każdy serwer ma własne. To, co ustawisz na stronie Tworzenie, też jest pamiętane osobno dla każdego.</string>
     <string name="open_sign">Znak „nieszyfrowane”</string>
     <string name="open_sign_words">Mała otwarta kłódka obok nazwy serwera</string>
+    <string name="a_off">Komputer odpowiada, SwarmUI na nim nie. Po uruchomieniu potrzebuje chwili. Jeśli jest wyłączony, uruchom go na serwerze.</string>
+    <string name="keeps_trying">Nie musisz nic robić. Aplikacja próbuje dalej i połączy się, gdy tylko będzie dostępny.</string>
+    <string name="trying_now">Próbuję…</string>
+    <string name="last_try">Ostatnia próba: %1$s</string>
     <plurals name="altered">
         <item quantity="one">%1$d zmienione</item>
         <item quantity="few">%1$d zmienione</item>

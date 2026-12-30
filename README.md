@@ -59,8 +59,8 @@ Most people who reach their SwarmUI from outside have something in front of it, 
 - **SwarmUI's own accounts**
 - **Addresses in a folder**, like `https://home.example/swarm`
 
-If something doesn't work, the app says what it is (the CA is unknown, the certificate has another name, the proxy is there and SwarmUI
-isn't...) and what helps, instead of "network error".
+If something doesn't work, the app says what it is (the CA is unknown, the certificate has another name, SwarmUI is off or
+still starting...) and what helps, instead of "network error". If it may come back by itself, the app keeps trying and goes on as soon as it's there.
 
 For nginx, these lines belong into the `location`. Without the first three there are no live previews, SwarmUI sends them over a websocket.
 Pictures still get made.

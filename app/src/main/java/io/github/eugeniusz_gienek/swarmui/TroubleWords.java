@@ -127,9 +127,34 @@ final class TroubleWords {
         card.addView(button, Ui.below(card.getContext(), 10));
     }
 
+    /**
+     * There's no connection to the server that's chosen. If it may come back by itself, the app keeps trying, and this stays as it is meanwhile. Most
+     * of the time SwarmUI is just off or starting, and that's no reason for red.
+     */
+    static LinearLayout connection(MainActivity activity) {
+        Swarm swarm = Swarm.get(activity);
+        Trouble trouble = swarm.trouble;
+        Runnable again = () -> swarm.connect(swarm.server);
+        if (!trouble.passing()) return helpful(activity, trouble, again);
+        // It has worked here before, so the port is right and there's only nobody behind it
+        boolean off = trouble.kind == Trouble.Kind.REFUSED;
+        LinearLayout card = Ui.card(activity);
+        card.addView(Ui.withIcon(Ui.bold(activity, off ? activity.getString(R.string.t_gateway) : title(activity, trouble), 16.5f), R.drawable.ic_info, R.color.warn));
+        android.widget.TextView words = Ui.body(activity, off ? activity.getString(R.string.a_off) : advice(activity, trouble));
+        Ui.selectable(words);
+        card.addView(words, Ui.below(activity, 6));
+        if (trouble.kind == Trouble.Kind.GATEWAY_TIMEOUT) lines(card, NGINX_TIME);
+        card.addView(Ui.quiet(activity, activity.getString(R.string.keeps_trying)), Ui.below(activity, 8));
+        card.addView(new Tries(activity), Ui.below(activity, 2));
+        return buttons(activity, card, trouble, again);
+    }
+
     /** The card with buttons for wherever the app is, not just while connecting. */
     static LinearLayout helpful(MainActivity activity, Trouble trouble, Runnable again) {
-        LinearLayout card = card(activity, trouble);
+        return buttons(activity, card(activity, trouble), trouble, again);
+    }
+
+    private static LinearLayout buttons(MainActivity activity, LinearLayout card, Trouble trouble, Runnable again) {
         Swarm swarm = Swarm.get(activity);
         switch (trouble.kind) {
             case ADDRESS:

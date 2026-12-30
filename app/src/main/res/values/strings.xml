@@ -148,8 +148,8 @@
     <string name="a_forbidden">If the message comes from SwarmUI, your account lacks the permission. If it comes from a proxy, there’s a rule for who may get in.</string>
     <string name="t_not_swarm">There’s something here, but it isn’t SwarmUI</string>
     <string name="a_not_swarm">Maybe another program uses this port, or SwarmUI is in a folder, like https://home/swarm. A login page in between looks like this, too.</string>
-    <string name="t_gateway">The proxy is there, SwarmUI isn’t</string>
-    <string name="a_gateway">The proxy in front of SwarmUI gets no answer from it. Is SwarmUI running? After a restart it takes a moment.</string>
+    <string name="t_gateway">SwarmUI is off or still starting</string>
+    <string name="a_gateway">The proxy in front of it answers, SwarmUI itself doesn’t. After a start it needs a moment. If it’s off, start it on the server.</string>
     <string name="t_gateway_timeout">The proxy didn’t want to wait any longer</string>
     <string name="a_gateway_timeout">SwarmUI needed longer than the proxy allows. In nginx this helps:</string>
     <string name="t_no_socket">The proxy doesn’t let websockets through</string>
@@ -573,6 +573,10 @@
     <string name="for_server_words">Each server has its own. What you set on the Create page is also kept for each one separately.</string>
     <string name="open_sign">Sign for “not encrypted”</string>
     <string name="open_sign_words">The small open lock next to the server’s name</string>
+    <string name="a_off">The computer answers, SwarmUI on it doesn’t. After a start it needs a moment. If it’s off, start it on the server.</string>
+    <string name="keeps_trying">You don’t have to do anything. The app keeps trying and connects as soon as it’s there.</string>
+    <string name="trying_now">Trying…</string>
+    <string name="last_try">Last try: %1$s</string>
     <plurals name="altered">
         <item quantity="one">%1$d changed</item>
         <item quantity="other">%1$d changed</item>
