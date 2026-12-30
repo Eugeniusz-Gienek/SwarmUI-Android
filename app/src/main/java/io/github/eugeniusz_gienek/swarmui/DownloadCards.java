@@ -57,6 +57,7 @@ final class DownloadCards {
 
         void update() {
             if (shown != one.state) build();
+            if (one.state == Downloads.State.FINISHING) bar.setIndeterminate(true);
             if (one.state != Downloads.State.RUNNING) return;
             bar.setIndeterminate(one.part < 0);
             bar.setProgress((int) (Math.max(0, one.part) * 1000));
@@ -84,25 +85,30 @@ final class DownloadCards {
             names.addView(Ui.oneLine(Ui.bold(activity, Fields.last(one.model), 15.5f)));
             names.addView(Ui.oneLine(Ui.quiet(activity, ModelsPage.nameOf(activity, one.type))));
             row.addView(names, Ui.rest());
-            if (one.state != Downloads.State.RUNNING) row.addView(Ui.iconButton(activity, R.drawable.ic_close, R.string.remove, () -> swarm.downloads.remove(one)));
+            if (one.state != Downloads.State.RUNNING && one.state != Downloads.State.FINISHING) row.addView(Ui.iconButton(activity, R.drawable.ic_close, R.string.remove, () -> swarm.downloads.remove(one)));
             box.addView(row);
             words = Ui.quiet(activity, "");
             LinearLayout buttons = Ui.row(activity);
             switch (one.state) {
                 case RUNNING:
-                    bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-                    bar.setMax(1000);
-                    bar.setProgressTintList(ColorStateList.valueOf(activity.getColor(R.color.accent)));
-                    bar.setIndeterminateTintList(ColorStateList.valueOf(activity.getColor(R.color.accent)));
+                    bar = bar();
                     box.addView(bar, Ui.below(activity, 6));
                     box.addView(words, Ui.below(activity, 2));
                     box.addView(Ui.quiet(activity, text(R.string.download_alone_fine)), Ui.below(activity, 2));
                     button(buttons, R.string.cancel, false, () -> swarm.downloads.stop(one));
                     break;
+                case FINISHING:
+                    bar = bar();
+                    box.addView(bar, Ui.below(activity, 6));
+                    words.setText(R.string.download_finishing);
+                    box.addView(words, Ui.below(activity, 2));
+                    break;
                 case DONE:
                     words.setText(R.string.download_done);
                     words.setTextColor(activity.getColor(R.color.good));
                     box.addView(words, Ui.below(activity, 4));
+                    // Then ComfyUI can't be told about it from here
+                    if (!swarm.may("control_model_refresh")) box.addView(Ui.quiet(activity, text(R.string.backend_behind) + " " + text(R.string.no_refresh_right)), Ui.below(activity, 4));
                     if (usable()) button(buttons, R.string.use, true, this::use);
                     button(buttons, R.string.details, false, () -> activity.open(new ModelPage(activity, one.list(), one.model)));
                     break;
@@ -127,6 +133,14 @@ final class DownloadCards {
                     else button(buttons, R.string.try_again, false, () -> swarm.downloads.start(one));
             }
             box.addView(buttons, Ui.below(activity, 8));
+        }
+
+        private ProgressBar bar() {
+            ProgressBar bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(1000);
+            bar.setProgressTintList(ColorStateList.valueOf(activity.getColor(R.color.accent)));
+            bar.setIndeterminateTintList(ColorStateList.valueOf(activity.getColor(R.color.accent)));
+            return bar;
         }
 
         private void button(LinearLayout to, int name, boolean main, Runnable tap) {

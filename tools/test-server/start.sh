@@ -59,7 +59,7 @@ fi
 mkdir -p nginx
 sed "s#DIR#$dir#g" "$here/nginx.conf" > nginx.conf
 
-python3 "$here/comfy.py" 8188 "${STEP:-0.12}" > comfy.log 2>&1 &
+python3 "$here/comfy.py" 8188 "${STEP:-0.12}" "$swarm/Models" > comfy.log 2>&1 &
 nginx -p "$dir/nginx" -c "$dir/nginx.conf" 2>&1 | grep -v "error.log" || true
 (cd "$swarm" && exec ./src/bin/live_release/SwarmUI --launch_mode none --loglevel info) > swarm.log 2>&1 &
 for try in $(seq 1 90); do

@@ -12,6 +12,7 @@ import random
 import struct
 import sys
 import uuid
+from pathlib import Path
 
 import numpy as np
 from aiohttp import WSMsgType, web
@@ -20,6 +21,7 @@ from PIL import Image, ImageFilter
 SAMPLERS = ["euler", "euler_ancestral", "heun", "dpmpp_2m", "dpmpp_2m_sde", "dpmpp_3m_sde", "ddim", "uni_pc", "lcm", "res_multistep", "deis", "ipndm"]
 SCHEDULERS = ["normal", "karras", "exponential", "simple", "sgm_uniform", "ddim_uniform", "beta", "turbo"]
 STEP = float(sys.argv[2]) if len(sys.argv) > 2 else 0.12
+MODELS = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 
 sockets = {}
 queue = asyncio.Queue()
@@ -156,12 +158,18 @@ def choice(values):
     return [values, {}]
 
 
+def files(folder):
+    """What's there right now. SwarmUI only asks when it starts and when somebody wants a full refresh, and refuses whatever isn't in here."""
+    place = MODELS / folder if MODELS else None
+    return sorted(file.relative_to(place).as_posix() for file in place.rglob("*.safetensors")) if place and place.is_dir() else []
+
+
 def object_info():
-    models, loras = ["demo/meadow-xl.safetensors", "demo/dusk-flux.safetensors"], ["watercolor.safetensors", "styles/ink-lines.safetensors", "flux-grain.safetensors"]
+    models, loras = files("Stable-Diffusion") + files("diffusion_models"), files("Lora")
     ksampler = {"sampler_name": choice(SAMPLERS), "scheduler": choice(SCHEDULERS)}
     nodes = {
         "CheckpointLoaderSimple": {"ckpt_name": choice(models)}, "UNETLoader": {"unet_name": choice(models)}, "LoraLoader": {"lora_name": choice(loras)},
-        "VAELoader": {"vae_name": choice(["sdxl-vae.safetensors"])}, "ControlNetLoader": {"control_net_name": choice([])}, "CLIPVisionLoader": {"clip_name": choice([])},
+        "VAELoader": {"vae_name": choice(files("VAE"))}, "ControlNetLoader": {"control_net_name": choice([])}, "CLIPVisionLoader": {"clip_name": choice([])},
         "KSampler": ksampler, "SwarmKSampler": ksampler, "UpscaleModelLoader": {"model_name": choice(["4x-pretend.pth"])},
     }
     for name in ("SwarmLoadImageB64", "SwarmSaveImageWS", "SwarmJustLoadTheModelPlease", "SwarmLatentBlendMasked", "FreeU", "EmptyLatentImage", "VAEDecode", "VAEEncode"):

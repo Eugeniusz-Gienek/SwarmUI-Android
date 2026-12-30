@@ -1089,6 +1089,15 @@ final class CreatePage extends Page implements FieldViews.Changes {
             notes.addView(card, note());
         } else if (swarm.problem != null) {
             LinearLayout card = TroubleWords.helpful(activity, swarm.problem, null);
+            if (String.valueOf(swarm.problem.getMessage()).contains("but the backend does not have that")) {
+                // SwarmUI has it in its list, but ComfyUI got its own list before the file was there
+                card.addView(Ui.body(activity, text(R.string.backend_behind)), Ui.below(activity, 8));
+                TroubleWords.add(card, Ui.button(activity, text(R.string.refresh_lists), true, () -> {
+                    swarm.problem = null;
+                    fillState();
+                    ModelsPage.lookFor(activity);
+                }));
+            }
             TroubleWords.add(card, Ui.button(activity, text(R.string.got_it), false, () -> {
                 swarm.problem = null;
                 fillState();

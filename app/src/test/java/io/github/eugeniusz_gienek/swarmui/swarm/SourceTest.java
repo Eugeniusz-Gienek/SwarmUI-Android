@@ -46,7 +46,7 @@ public class SourceTest {
         String file = "https://huggingface.co/some/repo/resolve/main/split files/a b.safetensors".replace(" ", "%20");
         file("https://huggingface.co/some/repo/blob/main/split%20files/a%20b.safetensors", file, "a_b");
         file("https://huggingface.co/some/repo/resolve/main/split%20files/a%20b.safetensors?download=true", file, "a_b");
-        file("https://hf.co/some/repo/blob/main/x.Q8_0.gguf", "https://huggingface.co/some/repo/resolve/main/x.Q8_0.gguf", "x.Q8_0");
+        file("https://hf.co/some/repo/blob/main/x.Q8_0.gguf", "https://huggingface.co/some/repo/resolve/main/x.Q8_0.gguf", "x-Q8_0");
         assertEquals("https://huggingface.co/some/repo/tree/main", Source.read("https://huggingface.co/some/repo").url);
         for (String page : new String[]{"https://huggingface.co/some/repo", "https://huggingface.co/some/repo/tree/main", "https://huggingface.co/some/repo/blob/main/README.md"}) assertEquals(page, Source.Kind.REPO, Source.read(page).kind);
         assertEquals(Source.Kind.PICKLE, Source.read("https://huggingface.co/some/repo/blob/main/old.ckpt").kind);

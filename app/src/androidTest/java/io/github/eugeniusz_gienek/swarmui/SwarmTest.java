@@ -1138,6 +1138,47 @@ public class SwarmTest {
         Phone.on(() -> activity.create().prompt(before));
     }
 
+    private static void makesPicture() {
+        int before = Phone.get(() -> swarm().items.size());
+        Phone.on(() -> swarm().generate());
+        Phone.wait("a picture with it", 90, () -> Phone.get(() -> swarm().problem != null || swarm().items.size() > before && swarm().items.get(0).done() && !swarm().generating()));
+        assertNull(Phone.get(() -> swarm().problem == null ? null : swarm().problem.getMessage()));
+    }
+
+    /** A model that has just been downloaded, used right away. It also has to work in ComfyUI, not only in SwarmUI's list. */
+    @Test
+    public void hd_downloadAndUse() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        String name = "new-model-" + Build.VERSION.SDK_INT + "-1-5", before = Phone.get(() -> swarm().choice.get(swarm().fields, "model"));
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "5");
+            activity.open(new DownloadPage(activity, "Stable-Diffusion", "http://127.0.0.1:8083/new-model.safetensors"));
+        });
+        // SwarmUI leaves out the dot, so the app has to do something about it before
+        Phone.type(words(R.string.file_name), "new-model-" + Build.VERSION.SDK_INT + "-1.5");
+        try {
+            Phone.tap(words(R.string.download));
+            Phone.see(words(R.string.download_finishing), 20);
+            Phone.picture("17n-finishing");
+            assertFalse(Phone.sees(words(R.string.use)));
+            Phone.wait("it's there", 60, () -> Phone.get(() -> swarm().downloads.here().get(0).state == Downloads.State.DONE));
+            Phone.tap(words(R.string.use));
+            assertEquals(name, Phone.get(() -> swarm().choice.get(swarm().fields, "model")));
+            Phone.see(name);
+            assertFalse(Phone.sees(words(R.string.gone_choose)));
+            makesPicture();
+        } finally {
+            Phone.on(() -> {
+                swarm().chooseModel(before);
+                for (Downloads.One one : swarm().downloads.here()) swarm().downloads.remove(one);
+            });
+            swarm().api.call("DeleteModel", "modelName", name, "subtype", "Stable-Diffusion");
+            Phone.on(() -> swarm().refresh(false, changes -> { }));
+            SystemClock.sleep(1500);
+        }
+    }
+
     /** From a link to a picture with it, and everything that can be in the way. */
     @Test
     public void hd_downloads() throws Exception {
@@ -1168,6 +1209,7 @@ public class SwarmTest {
             Phone.tap(words(R.string.use));
             assertTrue(Phone.get(() -> swarm().choice.loras.stream().anyMatch(lora -> lora.name.equals(name))));
             assertTrue(Phone.get(() -> activity.current() instanceof CreatePage));
+            makesPicture();
             // In the list of models it's there and new, without looking for it
             Phone.tap(words(R.string.tab_models));
             Phone.tap("LoRA");

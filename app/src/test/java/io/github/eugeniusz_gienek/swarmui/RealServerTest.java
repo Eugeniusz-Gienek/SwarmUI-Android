@@ -338,6 +338,21 @@ public class RealServerTest {
         return false;
     }
 
+    /** Generates a picture with this LoRA. Gives back what went wrong, or null. */
+    private String with(Api api, String lora) throws Exception {
+        Fields fields = new Fields(api.call("ListT2IParams"));
+        Set<String> can = fields.features(Json.texts(api.call("GetCurrentStatus"), "supported_features"), fields.kindOf("Stable-Diffusion", "demo/meadow-xl"));
+        Choice choice = choice(fields, "a meadow", "1");
+        choice.loras.add(new io.github.eugeniusz_gienek.swarmui.swarm.Lora(lora, 1, 0));
+        Ear ear = new Ear();
+        new Generator(api, ear).generate(choice.request(fields, can));
+        ear.end(60);
+        if (!ear.troubles.isEmpty()) return ear.troubles.get(0).getMessage();
+        assertEquals(1, ear.done.size());
+        api.call("DeleteImage", "path", api.path(ear.done.get(0).src));
+        return null;
+    }
+
     /** The server gets models from a link, writes down what's known about them, and doesn't need the phone for it. */
     @Test
     public void downloadsModels() throws Exception {
@@ -348,6 +363,13 @@ public class RealServerTest {
             assertTrue(download(api, here + "new-lora.safetensors", "got/new-lora", about, 1_000_000));
             // It's in the lists without looking for new files
             assertTrue(new Fields(api.call("TriggerRefresh", "strong", false)).has("LoRA", "got/new-lora"));
+            // But ComfyUI doesn't know it before a full refresh. That's why the app does one
+            String refused = String.valueOf(with(api, "got/new-lora"));
+            System.out.println("SAYS before the refresh: " + refused);
+            assertTrue(refused, refused.contains("but the backend does not have that LoRA"));
+            Thread.sleep(10_500);
+            api.call("TriggerRefresh", Json.of("strong", true), 60_000, null);
+            assertEquals(null, with(api, "got/new-lora"));
             JSONObject model = api.call("DescribeModel", "modelName", "got/new-lora", "subtype", "LoRA").getJSONObject("model");
             assertEquals("From a link", model.getString("title"));
             assertEquals("a new one", model.getString("trigger_phrase"));

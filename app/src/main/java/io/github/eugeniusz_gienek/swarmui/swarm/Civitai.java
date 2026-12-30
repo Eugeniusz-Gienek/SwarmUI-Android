@@ -102,7 +102,7 @@ public final class Civitai {
 
     /** A name for the file, like SwarmUI makes it. */
     public String file(Version version) {
-        return Source.clean((name + " - " + version.name).replace('.', '-'));
+        return Source.clean(name + " - " + version.name);
     }
 
     /**

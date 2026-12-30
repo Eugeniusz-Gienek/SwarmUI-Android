@@ -563,6 +563,8 @@
     <string name="phone_wide">Цей телефон, горизонтально</string>
     <string name="rename_server">Дати цьому серверу назву</string>
     <string name="rename_server_words">«Дім» читається легше за адресу</string>
+    <string name="download_finishing">Завантажено. ComfyUI саме дізнається про це, це триватиме кілька секунд…</string>
+    <string name="backend_behind">ComfyUI ще про це не знає. Дізнається, коли сервер пошукає нові моделі.</string>
     <plurals name="altered">
         <item quantity="one">%1$d змінено</item>
         <item quantity="few">%1$d змінено</item>

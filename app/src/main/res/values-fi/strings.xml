@@ -563,6 +563,8 @@
     <string name="phone_wide">Tämä puhelin, vaakana</string>
     <string name="rename_server">Anna tälle palvelimelle nimi</string>
     <string name="rename_server_words">”Koti” on helpompi lukea kuin osoite</string>
+    <string name="download_finishing">Ladattu. ComfyUI saa juuri tiedon siitä, se kestää muutaman sekunnin…</string>
+    <string name="backend_behind">ComfyUI ei vielä tunne sitä. Se oppii tuntemaan sen, kun palvelin etsii uusia malleja.</string>
     <plurals name="altered">
         <item quantity="one">%1$d muutettu</item>
         <item quantity="other">%1$d muutettu</item>

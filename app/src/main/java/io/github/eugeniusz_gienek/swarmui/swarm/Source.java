@@ -117,7 +117,8 @@ public final class Source {
     public static String clean(String name) {
         String clean = name.trim();
         for (String end : SAFE) if (clean.toLowerCase(Locale.ROOT).endsWith(end)) clean = clean.substring(0, clean.length() - end.length());
-        return clean.replaceAll("[|\\\\/:*?\"<>,&!\\[\\]()#%]", "-").replaceAll("\\s+", "_");
+        // SwarmUI simply leaves out dots, and then v1.5 would be v15 there
+        return clean.replaceAll("[|\\\\/:*?\"<>,&!\\[\\]()#%~@;$^.]", "-").replaceAll("\\s+", "_");
     }
 
     /** CivitAI has moved its downloads around. This is the address that every SwarmUI adds the user's key to. */

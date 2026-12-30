@@ -1,6 +1,7 @@
 package io.github.eugeniusz_gienek.swarmui;
 
 import android.graphics.Bitmap;
+import android.os.SystemClock;
 
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
@@ -16,7 +17,9 @@ import java.util.List;
 /** Models on their way to the server. The server gets them itself and goes on when the phone is away. Only touched on the main thread. */
 final class Downloads {
     enum State {
-        RUNNING, DONE, FAILED,
+        RUNNING,
+        /** It's there, but ComfyUI doesn't know it yet. */
+        FINISHING, DONE, FAILED,
         /** The phone has lost the connection, but the server goes on. */
         ALONE
     }
@@ -40,6 +43,7 @@ final class Downloads {
         private volatile Api.Line line;
         private volatile boolean begun;
         private boolean stopped;
+        private long since;
 
         One(String server, String type, String name, String url, JSONObject about, Bitmap picture) {
             this.server = server;
@@ -105,8 +109,8 @@ final class Downloads {
                         one.part = part;
                         one.speed = speed;
                         // It comes many times a second
-                        if (android.os.SystemClock.uptimeMillis() - told < 300) return;
-                        told = android.os.SystemClock.uptimeMillis();
+                        if (SystemClock.uptimeMillis() - told < 300) return;
+                        told = SystemClock.uptimeMillis();
                         swarm.tell(Swarm.DOWNLOADS);
                     });
                 }
@@ -130,9 +134,19 @@ final class Downloads {
         });
     }
 
+    /**
+     * SwarmUI has put it into its own lists, but ComfyUI behind it has a list as well, and only gets a new one with a full refresh. Until then every
+     * picture with it is refused, because "the backend does not have that model". So there's no "Use" before that.
+     */
     private void there(One one) {
-        // The server has put it into its lists already
-        swarm.refresh(false, changes -> {
+        one.state = State.FINISHING;
+        one.since = SystemClock.elapsedRealtime();
+        swarm.tell(Swarm.DOWNLOADS);
+        swarm.refresh(true, changes -> {
+            if (changes == null) {
+                alone(one);
+                return;
+            }
             done(one, changes);
             swarm.tell(Swarm.DOWNLOADS);
         });
@@ -162,7 +176,11 @@ final class Downloads {
     void look() {
         Work.MAIN.removeCallbacks(looks);
         boolean some = false;
-        for (One one : here()) some |= one.state == State.ALONE;
+        for (One one : here()) {
+            some |= one.state == State.ALONE;
+            // The server was changed in the middle of it, and now it's back
+            if (one.state == State.FINISHING && SystemClock.elapsedRealtime() - one.since > 90_000) there(one);
+        }
         if (!some || !swarm.watched()) return;
         if (swarm.state != Swarm.State.READY) {
             Work.MAIN.postDelayed(looks, EVERY);
@@ -172,7 +190,7 @@ final class Downloads {
             boolean left = false;
             for (One one : here()) {
                 if (one.state != State.ALONE) continue;
-                if (swarm.fields != null && (swarm.fields.has(one.list(), one.name) || swarm.fields.has(one.list(), one.name + ".gguf"))) done(one, changes);
+                if (swarm.fields != null && (swarm.fields.has(one.list(), one.name) || swarm.fields.has(one.list(), one.name + ".gguf"))) there(one);
                 else left = true;
             }
             swarm.tell(Swarm.DOWNLOADS);

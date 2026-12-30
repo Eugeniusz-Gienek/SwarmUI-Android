@@ -563,6 +563,8 @@
     <string name="phone_wide">Dieses Handy, quer</string>
     <string name="rename_server">Diesem Server einen Namen geben</string>
     <string name="rename_server_words">„Zuhause“ liest sich leichter als eine Adresse</string>
+    <string name="download_finishing">Heruntergeladen. ComfyUI erfährt gerade davon, das dauert ein paar Sekunden…</string>
+    <string name="backend_behind">ComfyUI kennt es noch nicht. Es lernt es kennen, wenn der Server nach neuen Modellen sucht.</string>
     <plurals name="altered">
         <item quantity="one">%1$d geändert</item>
         <item quantity="other">%1$d geändert</item>
