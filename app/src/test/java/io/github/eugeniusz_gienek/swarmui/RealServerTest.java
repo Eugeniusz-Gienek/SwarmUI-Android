@@ -326,6 +326,130 @@ public class RealServerTest {
         assertFalse(new io.github.eugeniusz_gienek.swarmui.swarm.Changes(before, last).any());
     }
 
+    private static boolean download(Api api, String url, String name, JSONObject about, int messages) throws Trouble {
+        try (Api.Line line = api.line("DoModelDownloadWS", Json.of("url", url, "type", "LoRA", "name", name, "metadata", about == null ? null : about.toString()))) {
+            for (JSONObject o; (o = line.next()) != null; ) {
+                if (o.has("error")) throw new Trouble(Trouble.Kind.SWARM, Json.text(o, "error"));
+                if (o.has("success")) return true;
+                assertTrue(o.toString(), o.has("current_percent"));
+                if (--messages == 0) return false;
+            }
+        }
+        return false;
+    }
+
+    /** The server gets models from a link, writes down what's known about them, and doesn't need the phone for it. */
+    @Test
+    public void downloadsModels() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        JSONObject about = Json.of("modelspec.title", "From a link", "modelspec.trigger_phrase", "a new one", "modelspec.author", "Somebody");
+        String here = "http://127.0.0.1:8083/";
+        try {
+            assertTrue(download(api, here + "new-lora.safetensors", "got/new-lora", about, 1_000_000));
+            // It's in the lists without looking for new files
+            assertTrue(new Fields(api.call("TriggerRefresh", "strong", false)).has("LoRA", "got/new-lora"));
+            JSONObject model = api.call("DescribeModel", "modelName", "got/new-lora", "subtype", "LoRA").getJSONObject("model");
+            assertEquals("From a link", model.getString("title"));
+            assertEquals("a new one", model.getString("trigger_phrase"));
+            try {
+                download(api, here + "new-lora.safetensors", "got/new-lora", null, 1_000_000);
+                assertTrue("twice the same", false);
+            } catch (Trouble e) {
+                assertTrue(e.getMessage(), e.getMessage().contains("already exists"));
+            }
+            try {
+                download(api, here + "locked/x.safetensors", "got/locked", null, 1_000_000);
+                assertTrue("locked", false);
+            } catch (Trouble e) {
+                System.out.println("SAYS locked: " + e.getMessage());
+                assertTrue(e.getMessage(), e.getMessage().contains("403"));
+            }
+            // The phone goes away in the middle
+            assertFalse(download(api, here + "slow/new-lora.safetensors", "got/alone", null, 3));
+            boolean there = false;
+            for (int i = 0; i < 40 && !there; i++) {
+                Thread.sleep(1000);
+                there = new Fields(api.call("TriggerRefresh", "strong", false)).has("LoRA", "got/alone");
+                if (i == 0) assertFalse("it was too quick to say something", there);
+            }
+            assertTrue("the server goes on alone", there);
+        } finally {
+            for (String name : new String[]{"got/new-lora", "got/alone"}) {
+                try {
+                    api.call("DeleteModel", "modelName", name, "subtype", "LoRA");
+                } catch (Trouble e) {
+                    System.out.println("SAYS " + name + ": " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    @Test
+    public void keepsKeysAndCountsTokens() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        assertEquals("not set", api.call("GetAPIKeyStatus", "keyType", "civitai_api").getString("status"));
+        api.call("SetAPIKey", "keyType", "civitai_api", "key", "only-for-tests");
+        assertTrue(api.call("GetAPIKeyStatus", "keyType", "civitai_api").getString("status").startsWith("last updated 20"));
+        api.call("SetAPIKey", "keyType", "civitai_api", "key", "none");
+        assertEquals("not set", api.call("GetAPIKeyStatus", "keyType", "civitai_api").getString("status"));
+        assertTrue(api.may("use_tokenizer"));
+        List<JSONObject> tokens = Json.objects(api.call("TokenizeInDetail", "text", "a quiet valley, (unbelievably:1.3) <segment:face> soft", "skipPromptSyntax", true).getJSONArray("tokens"));
+        System.out.println("SAYS tokens " + tokens);
+        assertEquals("quiet</w>", tokens.get(1).getString("text"));
+        assertEquals(1.3, tokens.get(tokens.size() - 1).getDouble("weight"), 0.001);
+        assertEquals(tokens.size(), api.call("CountTokens", "text", "a quiet valley, (unbelievably:1.3) <segment:face> soft", "skipPromptSyntax", true).getInt("count"));
+    }
+
+    /** The background goes, and nothing is painted anew. */
+    @Test
+    public void removesBackgrounds() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        Fields fields = new Fields(api.call("ListT2IParams"));
+        Set<String> can = fields.features(Json.texts(api.call("GetCurrentStatus"), "supported_features"), fields.kindOf("Stable-Diffusion", "demo/meadow-xl"));
+        Ear ear = new Ear();
+        Generator generator = new Generator(api, ear);
+        generator.generate(choice(fields, "a meadow", "1").request(fields, can));
+        ear.end(60);
+        assertEquals(ear.troubles.toString(), 1, ear.done.size());
+        String path = api.path(ear.done.get(0).src);
+        ear = new Ear();
+        generator = new Generator(api, ear);
+        Choice what = new Choice();
+        what.set(fields, "model", "demo/meadow-xl");
+        JSONObject request = what.request(fields, can);
+        for (Object[] one : new Object[][]{{"initimage", path}, {"initimagecreativity", 0}, {"images", 1}, {"aspectratio", "Custom"}, {"width", 1344}, {"height", 768}, {"removebackground", true}, {"imageformat", "PNG"}}) Json.put(request, (String) one[0], one[1]);
+        generator.generate(request);
+        ear.end(60);
+        assertEquals(ear.troubles.toString(), 1, ear.done.size());
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        assertEquals(200, Http.get(api.site, api.address(ear.done.get(0).src), null, file, null).status);
+        byte[] png = file.toByteArray();
+        assertEquals("PNG with a fourth channel for what's transparent", 6, png[25]);
+        for (String gone : new String[]{path, api.path(ear.done.get(0).src)}) api.call("DeleteImage", "path", gone);
+    }
+
+    /** Not a test: CivitAI is somebody else's, and it can be away or say no. But if it answers, it has to be understood. */
+    @Test
+    public void asksCivitai() throws Exception {
+        Api api = Api.connect(Collections.singletonList("https://localhost:8443"), new Site("", KEY, null, home), null);
+        try {
+            JSONObject answer = api.call("ForwardMetadataRequest", Json.of("url", "https://civitai.com/api/v1/models/4384"), 60_000, null).optJSONObject("response");
+            if (answer == null || answer.has("error")) {
+                System.out.println("SAYS civitai: " + answer);
+                return;
+            }
+            io.github.eugeniusz_gienek.swarmui.swarm.Civitai found = new io.github.eugeniusz_gienek.swarmui.swarm.Civitai(answer);
+            io.github.eugeniusz_gienek.swarmui.swarm.Civitai.Version version = found.version(null);
+            System.out.println("SAYS civitai: " + found.name + " by " + found.creator + ", " + found.type + ", " + found.versions.size() + " versions, " + version.name + ", " + version.base + ", " + version.files.size() + " files, " + version.files.get(0).url
+                    + ", " + version.files.get(0).size + ", " + version.pictures.size() + " pictures, " + found.file(version));
+            assertEquals("Stable-Diffusion", found.kind(version.files.get(0)));
+            JSONObject picture = api.call("ForwardImageRequest", Json.of("url", version.pictures.get(0)), 60_000, null);
+            System.out.println("SAYS civitai picture: " + picture.optString("image").length() + " " + picture.optString("image").substring(0, 30));
+        } catch (Trouble e) {
+            System.out.println("SAYS civitai: " + e.getMessage());
+        }
+    }
+
     /** The server has a word in it, too, whether pictures are kept. */
     @Test
     public void knowsIfPicturesAreKept() throws Exception {

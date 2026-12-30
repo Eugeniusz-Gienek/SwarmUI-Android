@@ -47,7 +47,7 @@ final class ModelsPage extends Page {
     private Api loaded;
     private Trouble trouble;
     private int turn, seen;
-    private Download download;
+    private DownloadCards downloads;
 
     /** With a type and choose it's for picking one of them. */
     ModelsPage(MainActivity activity, String type, Consumer<String> choose) {
@@ -72,6 +72,9 @@ final class ModelsPage extends Page {
         notes = Ui.column(activity);
         notes.setPadding(dp(16), 0, dp(16), 0);
         page.addView(notes);
+        downloads = new DownloadCards(activity);
+        downloads.view.setPadding(dp(16), 0, dp(16), dp(8));
+        if (!picking) page.addView(downloads.view);
         list = new ListView(activity);
         list.setDivider(null);
         list.setSelector(new ColorDrawable(0));
@@ -100,6 +103,7 @@ final class ModelsPage extends Page {
                     sort = way;
                     load();
                 })));
+        actions.add(Ui.iconButton(activity, R.drawable.ic_save, R.string.download_model, this::download));
         actions.add(Ui.iconButton(activity, R.drawable.ic_more, R.string.more_actions, this::menu));
         header.addView(top(text(picking ? (type.equals("LoRA") ? R.string.choose_lora : R.string.choose_model) : R.string.tab_models), picking, actions.toArray(new View[0])));
         if (searching) {
@@ -115,12 +119,16 @@ final class ModelsPage extends Page {
         }
     }
 
+    private void download() {
+        activity.open(new DownloadPage(activity, type, null));
+    }
+
     private void menu() {
         Sheet sheet = new Sheet(activity);
         sheet.item(R.drawable.ic_refresh, text(R.string.refresh_lists), text(R.string.refresh_lists_words), () -> {
             lookFor(activity);
         });
-        if (swarm.may("download_models") && !type.equals(WILDCARDS)) sheet.item(R.drawable.ic_save, text(R.string.download_model), text(R.string.download_model_words), this::askDownload);
+        sheet.item(R.drawable.ic_save, text(R.string.download_model), text(R.string.download_model_words), this::download);
         if (type.equals(WILDCARDS) && swarm.may("edit_wildcards")) sheet.item(R.drawable.ic_add, R.string.new_wildcard, () -> Sheet.type(activity, text(R.string.new_wildcard), text(R.string.name), "", Ui.NAME, text(R.string.next), name -> {
             if (!name.isEmpty()) activity.open(new WildcardPage(activity, name, ""));
         }));
@@ -147,12 +155,13 @@ final class ModelsPage extends Page {
         return !says.isEmpty();
     }
 
-    private String nameOf(String type) {
+    static String nameOf(MainActivity activity, String type) {
         switch (type) {
-            case "Stable-Diffusion": return text(R.string.type_models);
+            case "Stable-Diffusion": return activity.getString(R.string.type_models);
+            case Downloads.PARTS: return activity.getString(R.string.type_parts);
             case "LoRA": return "LoRA";
-            case "Embedding": return text(R.string.type_embeddings);
-            case WILDCARDS: return text(R.string.type_wildcards);
+            case "Embedding": return activity.getString(R.string.type_embeddings);
+            case WILDCARDS: return activity.getString(R.string.type_wildcards);
             default: return type;
         }
     }
@@ -168,7 +177,7 @@ final class ModelsPage extends Page {
         types.addAll(others);
         types.add(WILDCARDS);
         for (String one : types) {
-            Ui.addChip(chips, Ui.chip(activity, nameOf(one), one.equals(type), () -> {
+            Ui.addChip(chips, Ui.chip(activity, nameOf(activity, one), one.equals(type), () -> {
                 type = one;
                 folder = "";
                 fillTypes();
@@ -284,7 +293,6 @@ final class ModelsPage extends Page {
 
     private void fillNotes() {
         notes.removeAllViews();
-        if (download != null) notes.addView(download.view(), Ui.below(activity, 4));
         if (trouble != null) {
             notes.addView(TroubleWords.helpful(activity, trouble, this::load), Ui.below(activity, 4));
         } else if (swarm.api == null) {
@@ -309,6 +317,7 @@ final class ModelsPage extends Page {
 
     @Override
     void shown() {
+        downloads.update();
         if (loaded != swarm.api || trouble != null) {
             fillTypes();
             folder = "";
@@ -329,6 +338,7 @@ final class ModelsPage extends Page {
             else if (seen != swarm.lists) load(true);
         }
         if ((what & Swarm.USER) != 0) filter();
+        if ((what & Swarm.DOWNLOADS) != 0) downloads.update();
     }
 
     @Override
@@ -381,83 +391,5 @@ final class ModelsPage extends Page {
             else activity.open(new ModelPage(activity, type, name));
         });
         return row;
-    }
-
-    // ---- Downloading, which the server does ----
-
-    private void askDownload() {
-        EditText address = Ui.input(activity, "https://…", "", Ui.ADDRESS), name = Ui.input(activity, text(R.string.file_name), "", Ui.NAME);
-        Ui.typed(address, text -> {
-            // The name is mostly in the address already
-            String last = text.replaceAll("[?#].*$", "").replaceAll("^.*/", "");
-            if (last.matches("(?i).+\\.(safetensors|sft|gguf)")) name.setText(last.replaceAll("(?i)\\.(safetensors|sft|gguf)$", ""));
-        });
-        new Sheet(activity).title(text(R.string.download_to, nameOf(type))).words(text(R.string.download_words)).view(address).view(name).buttons(text(R.string.cancel), text(R.string.download), () -> {
-            String from = address.getText().toString().trim(), as = name.getText().toString().trim();
-            if (from.isEmpty() || as.isEmpty() || swarm.api == null) {
-                Ui.say(activity, R.string.download_incomplete);
-                return;
-            }
-            download = new Download(swarm.api, from, type, folder.isEmpty() ? as : folder + "/" + as);
-            fillNotes();
-        }).show();
-        Ui.keyboard(address, true);
-    }
-
-    private final class Download {
-        private final LinearLayout card = Ui.card(activity);
-        private final TextView words = Ui.quiet(activity, "");
-        private final android.widget.ProgressBar bar = new android.widget.ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-        private volatile Api.Line line;
-
-        Download(Api api, String from, String type, String name) {
-            card.addView(Ui.oneLine(Ui.bold(activity, Fields.last(name), 15.5f)));
-            bar.setMax(1000);
-            bar.setIndeterminate(true);
-            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(activity.getColor(R.color.accent)));
-            card.addView(bar, Ui.below(activity, 6));
-            words.setText(R.string.starting);
-            card.addView(words, Ui.below(activity, 2));
-            card.addView(Ui.button(activity, text(R.string.cancel), false, () -> {
-                Api.Line now = line;
-                if (now != null) Work.quietly(() -> {
-                    try {
-                        now.send(Json.of("signal", "cancel"));
-                    } catch (Trouble e) {
-                        now.close();
-                    }
-                });
-            }), Ui.below(activity, 8));
-            Work.run(() -> {
-                try (Api.Line now = api.line("DoModelDownloadWS", Json.of("url", from, "type", type, "name", name))) {
-                    line = now;
-                    for (JSONObject o; (o = now.next()) != null; ) {
-                        if (o.has("error")) throw new Trouble(Trouble.Kind.SWARM, Json.text(o, "error"));
-                        if (o.has("success")) return true;
-                        double part = Json.number(o, "current_percent", 0), speed = Json.number(o, "per_second", 0);
-                        Work.MAIN.post(() -> {
-                            bar.setIndeterminate(false);
-                            bar.setProgress((int) (part * 1000));
-                            words.setText(text(R.string.download_state, (int) (part * 100), Ui.size(activity, speed)));
-                        });
-                    }
-                }
-                return false;
-            }, good -> {
-                download = null;
-                Ui.say(activity, good ? R.string.download_done : R.string.t_broken);
-                fillNotes();
-                swarm.refresh(true, changes -> { });
-            }, e -> {
-                download = null;
-                fillNotes();
-                new Sheet(activity).title(text(R.string.download_failed)).words(e.kind == Trouble.Kind.SWARM ? e.getMessage() : TroubleWords.title(activity, e) + "\n" + TroubleWords.advice(activity, e)).show();
-            });
-        }
-
-        View view() {
-            if (card.getParent() != null) ((android.view.ViewGroup) card.getParent()).removeView(card);
-            return card;
-        }
     }
 }

@@ -65,6 +65,7 @@ final class ServerPage extends Page {
             card.addView(Ui.item(activity, R.drawable.ic_refresh, text(R.string.restart_backends), text(R.string.restart_backends_words), () -> Sheet.ask(activity, text(R.string.restart_backends_ask), text(R.string.restart_backends_warn), text(R.string.restart), () -> restart("all"))));
         }
         if (swarm.may("view_logs")) card.addView(Ui.item(activity, R.drawable.ic_log, text(R.string.log), text(R.string.log_words), () -> activity.open(new LogPage(activity))));
+        card.addView(Ui.item(activity, R.drawable.ic_save, text(R.string.download_model), text(R.string.download_model_words), () -> activity.open(new DownloadPage(activity, null, null))));
         card.addView(Ui.item(activity, R.drawable.ic_open, text(R.string.open_web), text(R.string.open_web_words), () -> Ui.browse(activity, swarm.api.site.base)));
         inside.addView(card, Ui.below(activity, 12));
         if (!swarm.may("read_server_info_panels") || !swarm.may("view_backends_list") || !swarm.may("view_logs")) {

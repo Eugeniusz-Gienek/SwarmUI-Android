@@ -1,8 +1,9 @@
-- Set a picture as wallpaper or screensaver
-- SwarmUI's fields in your language, with the English name one tap away
-- Edit the details of models and LoRAs
-- New models and LoRAs on the server show up by themselves, and it says if a chosen one is gone
-- Long prompts scroll well, or show them whole
-- Presets are easier to find, look into and use
-- A small open lock if the connection isn't encrypted
-- Settings say truthfully whether the server keeps new pictures
+- Download models from CivitAI, Hugging Face or a link, then "Use"
+- Remove the background of a picture
+- Wallpaper, screensaver, "This phone" as a resolution
+- Take over a single setting, copy all as text
+- SwarmUI's fields in your language
+- Edit models and LoRAs, see new ones by themselves
+- Presets are easier to use, long prompts scroll, tokens are counted
+- Open lock if there's no https
+- Tap a picture for the whole screen

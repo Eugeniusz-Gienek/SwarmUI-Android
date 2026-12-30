@@ -150,7 +150,73 @@ final class FieldViews {
         return box;
     }
 
+    /** The size of the screen in pixels: the short side and the long one. */
+    @SuppressWarnings("deprecation") // The new way is only there since Android 11
+    private int[] screen() {
+        int wide, high;
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Rect all = activity.getWindowManager().getMaximumWindowMetrics().getBounds();
+            wide = all.width();
+            high = all.height();
+        } else {
+            android.graphics.Point all = new android.graphics.Point();
+            activity.getWindowManager().getDefaultDisplay().getRealSize(all);
+            wide = all.x;
+            high = all.y;
+        }
+        return new int[]{Math.min(wide, high), Math.max(wide, high)};
+    }
+
+    private static final String TALL = "phone tall", WIDE = "phone wide";
+
+    /** A picture that fills this phone's screen, for a wallpaper for example. */
+    private int[] phone(boolean tall) {
+        int[] screen = screen();
+        return tall ? choice().screen(swarm.fields, screen[0], screen[1]) : choice().screen(swarm.fields, screen[1], screen[0]);
+    }
+
+    private String shape(Param param, String value) {
+        if (value.equals(TALL)) return text(R.string.phone_tall);
+        if (value.equals(WIDE)) return text(R.string.phone_wide);
+        return param.nameOf(value);
+    }
+
+    /** What the size is right now, as one of the things that can be chosen. */
+    private String shape(Param param) {
+        String now = choice().get(param);
+        if (!now.equals(Aspect.CUSTOM)) return now;
+        int[] size = choice().size(swarm.fields);
+        if (java.util.Arrays.equals(size, phone(true))) return TALL;
+        return java.util.Arrays.equals(size, phone(false)) ? WIDE : now;
+    }
+
+    /** The shapes that SwarmUI knows, and this phone. */
+    private View shapes(Param param) {
+        TextView box = box(shape(param, shape(param)), () -> { });
+        box.setContentDescription(param.name + ": " + box.getText());
+        List<String> all = new ArrayList<>(java.util.Arrays.asList(TALL, WIDE));
+        all.addAll(param.values);
+        box.setOnClickListener(v -> Sheet.choose(activity, param.name, all, value -> shape(param, value), value -> {
+            if (!value.equals(TALL) && !value.equals(WIDE)) return null;
+            int[] size = phone(value.equals(TALL));
+            return size[0] + "×" + size[1];
+        }, shape(param), value -> {
+            if (value.equals(TALL) || value.equals(WIDE)) {
+                int[] size = phone(value.equals(TALL));
+                choice().exactly(swarm.fields, size[0], size[1]);
+                changes.value(param);
+            } else {
+                set(param, value);
+            }
+            box.setText(shape(param, shape(param)));
+            box.setContentDescription(param.name + ": " + box.getText());
+            changes.structure();
+        }));
+        return box;
+    }
+
     private View dropdown(Param param) {
+        if (param.id.equals("aspectratio") && param.values.contains(Aspect.CUSTOM) && swarm.fields.get("width") != null) return shapes(param);
         TextView box = box(param.nameOf(choice().get(param)), () -> { });
         box.setContentDescription(param.name + ": " + box.getText());
         box.setOnClickListener(v -> Sheet.choose(activity, param.name, param.values, param::nameOf, null, choice().get(param), value -> {

@@ -65,6 +65,7 @@ final class StageView extends FrameLayout {
         change = -1;
         overall = -1;
         picture.setImageBitmap(null);
+        picture.setBackground(null);
         Ui.show(play, false);
         words.setText(text);
         setContentDescription(text);
@@ -118,6 +119,7 @@ final class StageView extends FrameLayout {
     private void put(Bitmap bitmap) {
         if (bitmap == null) return;
         picture.setImageBitmap(bitmap);
+        picture.setBackground(bitmap.hasAlpha() ? Ui.checked(getContext()) : null);
         ratio((float) bitmap.getWidth() / bitmap.getHeight());
     }
 

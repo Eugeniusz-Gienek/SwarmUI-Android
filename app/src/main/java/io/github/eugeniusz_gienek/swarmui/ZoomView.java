@@ -186,4 +186,21 @@ final class ZoomView extends ImageView {
         gestures.onTouchEvent(event);
         return true;
     }
+
+    private Drawable nothing;
+
+    @Override
+    protected void onDraw(android.graphics.Canvas canvas) {
+        Drawable now = getDrawable();
+        android.graphics.Bitmap bitmap = now instanceof android.graphics.drawable.BitmapDrawable ? ((android.graphics.drawable.BitmapDrawable) now).getBitmap() : null;
+        if (bitmap != null && bitmap.hasAlpha()) {
+            // Black would look like a part of the picture
+            if (nothing == null) nothing = Ui.checked(getContext());
+            RectF where = new RectF(0, 0, now.getIntrinsicWidth(), now.getIntrinsicHeight());
+            getImageMatrix().mapRect(where);
+            nothing.setBounds(Math.round(where.left), Math.round(where.top), Math.round(where.right), Math.round(where.bottom));
+            nothing.draw(canvas);
+        }
+        super.onDraw(canvas);
+    }
 }

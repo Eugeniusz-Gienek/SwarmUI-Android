@@ -31,13 +31,18 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
 - **Prompts on a phone**: tap a word and make it stronger or weaker, suggestions while you type (if SwarmUI has a word list),
   LoRAs, embeddings, wildcards, regions and segments from a menu instead of from memory
 - **Init images and masks**: from the phone, the gallery or another app, and you paint the mask with your finger
-- **Gallery** of everything on the server, with search, folders and stars. Take over the settings of any picture, with one tap, also from a file
-- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, downloading new ones to the server,
-  and editing what's written about them: title, trigger words, usual weight, preview picture and so on
+- **Gallery** of everything on the server, with search, folders and stars. Take over the settings of any picture, with one tap, also from a file. Or
+  only one of them
+- **Removing the background** of any picture, with SwarmUI's own tool for it
+- **Pictures in the shape of your phone**: "This phone" is one of the resolutions, upright and sideways
+- **Downloading models** from CivitAI, Hugging Face or any link. Paste the link, or share it from the browser to the app. It fills in what CivitAI knows
+  about it, the server does the download, and there's a "Use" button at the end. Keys for what only your account can get are entered here as well
+- **Models**, LoRAs, VAEs, embeddings, wildcards: what they are, what fits, trigger words, loading them, and editing what's written about them: title, trigger words, usual weight, preview picture and so on
 - **What's new on the server** is there when you open the models: the app asks SwarmUI to look into its folders. If something that you've chosen was deleted or
   renamed, it says so before generating
 - **A picture you like** can become the phone's wallpaper, or its screensaver together with others
 - **Presets**, the same ones as in the browser
+- **How long the prompt is** for CLIP, and into which tokens it's split
 - **The server**: memory, graphics cards, backends, the log live
 - Generating goes on when you leave the app, and it tells you when it's done. If the phone loses the connection in the middle, the app
   gets the pictures afterwards

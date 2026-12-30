@@ -1,6 +1,10 @@
 package io.github.eugeniusz_gienek.swarmui.swarm;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** What SwarmUI has written down about a picture: how it was made. */
 public final class Meta {
@@ -25,6 +29,24 @@ public final class Meta {
 
     public boolean empty() {
         return params.length() == 0;
+    }
+
+    /**
+     * The parameters the way somebody has set them, and not what became of them: the prompt before wildcards were filled in, and without the
+     * LoRAs that came from the prompt itself.
+     */
+    public JSONObject typed() {
+        JSONObject typed = Json.copy(params);
+        if (!extra.isNull("original_prompt")) Json.put(typed, "prompt", extra.opt("original_prompt"));
+        if (!extra.isNull("original_negativeprompt")) Json.put(typed, "negativeprompt", extra.opt("original_negativeprompt"));
+        List<String> prompted = Json.texts(extra, "prompted_loras"), names = Choice.texts(params, Facts.LORAS);
+        if (prompted.isEmpty() || names.isEmpty()) return typed;
+        for (String key : new String[]{Facts.LORAS, "loraweights", "lorasectionconfinement"}) {
+            List<String> all = Choice.texts(params, key), left = new ArrayList<>();
+            for (int i = 0; i < all.size(); i++) if (i >= names.size() || !prompted.contains(names.get(i))) left.add(all.get(i));
+            if (typed.has(key)) Json.put(typed, key, new JSONArray(left));
+        }
+        return typed;
     }
 
     /** The prompt as it was typed, before wildcards and the like were filled in. */

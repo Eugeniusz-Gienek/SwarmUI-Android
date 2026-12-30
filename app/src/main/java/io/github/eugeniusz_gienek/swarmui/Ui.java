@@ -282,6 +282,21 @@ final class Ui {
         row.addView(chip, params);
     }
 
+    /** Little squares, as everybody draws "nothing" behind a transparent picture. */
+    static Drawable checked(Context c) {
+        int one = dp(c, 8);
+        android.graphics.Bitmap tile = android.graphics.Bitmap.createBitmap(2 * one, 2 * one, android.graphics.Bitmap.Config.ARGB_8888);
+        tile.eraseColor(0xFFB4B4B4);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(tile);
+        android.graphics.Paint dark = new android.graphics.Paint();
+        dark.setColor(0xFF8E8E8E);
+        canvas.drawRect(0, 0, one, one, dark);
+        canvas.drawRect(one, one, 2 * one, 2 * one, dark);
+        android.graphics.drawable.BitmapDrawable all = new android.graphics.drawable.BitmapDrawable(c.getResources(), tile);
+        all.setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
+        return all;
+    }
+
     /** A line in a list or a menu: an icon, what it is, and maybe a few words about it. */
     static LinearLayout item(Context c, int icon, CharSequence title, CharSequence about, Runnable tap) {
         LinearLayout row = row(c);

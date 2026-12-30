@@ -43,7 +43,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
     private View dot;
     /** So long can a prompt get before one has to scroll in it, or tap to see it whole. */
     private static final int LINES = 12;
-    private TextView more;
+    private TextView more, tokens;
     private boolean whole;
     private LinearLayout notes, content, promptCard, modelCard, loraCard, fieldsBox, bottom, attached;
     private ScrollView scroll;
@@ -272,6 +272,8 @@ final class CreatePage extends Page implements FieldViews.Changes {
                 if (!current || swarm.state != Swarm.State.READY) swarm.connect(one);
             });
         }
+        if (swarm.server != null) sheet.item(R.drawable.ic_edit, text(R.string.rename_server), text(R.string.rename_server_words),
+                () -> Sheet.type(activity, text(R.string.rename_server), text(R.string.name_hint), swarm.server.name, Ui.NAME, text(R.string.save), name -> swarm.rename(swarm.server.id, name)));
         if (swarm.server != null) sheet.item(R.drawable.ic_settings, R.string.open_connection, () -> activity.open(new ConnectPage(activity, swarm.server, swarm.trouble)));
         sheet.item(R.drawable.ic_add, R.string.new_server, () -> activity.open(new ConnectPage(activity, null, null)));
         sheet.show();
@@ -320,6 +322,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             swarm.changed();
             fillNegative();
             suggest(prompt);
+            countLater();
         });
         promptCard.addView(prompt, Ui.wide());
         more = Ui.text(activity, "", 14, R.color.accent_ink);
@@ -339,7 +342,19 @@ final class CreatePage extends Page implements FieldViews.Changes {
             });
         });
         Ui.show(more, false);
-        promptCard.addView(more, Ui.wide());
+        tokens = Ui.quiet(activity, "");
+        tokens.setMinHeight(dp(44));
+        tokens.setGravity(Gravity.CENTER_VERTICAL);
+        tokens.setPadding(dp(14), 0, dp(14), 0);
+        tokens.setBackground(Ui.tappable(activity, 0, 14));
+        tokens.setOnClickListener(v -> showTokens());
+        Ui.role(tokens);
+        Ui.show(tokens, false);
+        LinearLayout under = Ui.row(activity);
+        under.addView(more);
+        under.addView(new View(activity), Ui.rest());
+        under.addView(tokens);
+        promptCard.addView(under, Ui.wide());
         attached = Ui.row(activity);
         attached.setPadding(dp(8), 0, dp(8), 0);
         promptCard.addView(Ui.strip(activity, attached));
@@ -471,6 +486,36 @@ final class CreatePage extends Page implements FieldViews.Changes {
         }, 80);
     }
 
+    private void showTokens() {
+        activity.open(new TokensPage(activity, prompt.getText().toString()));
+    }
+
+    private final Runnable counting = this::count;
+    private String counted;
+
+    private void countLater() {
+        Work.MAIN.removeCallbacks(counting);
+        Work.MAIN.postDelayed(counting, 700);
+    }
+
+    /** How long the prompt is for CLIP. Only the server can count that, so it isn't there while the server is away. */
+    private void count() {
+        Api api = swarm.api;
+        String text = prompt.getText().toString();
+        if (text.trim().isEmpty() || api == null || !swarm.may("use_tokenizer")) {
+            counted = null;
+            Ui.show(tokens, false);
+            return;
+        }
+        if (text.equals(counted) && tokens.getVisibility() == View.VISIBLE) return;
+        Work.run(() -> api.call("CountTokens", "text", text, "skipPromptSyntax", true).optInt("count", -1), count -> {
+            if (!text.contentEquals(prompt.getText()) || count < 0) return;
+            counted = text;
+            tokens.setText(text(R.string.token_count, count, TokensPage.room(count)));
+            Ui.show(tokens, true);
+        }, e -> Ui.show(tokens, false));
+    }
+
     private EditText typing() {
         return negative.hasFocus() ? negative : prompt;
     }
@@ -493,6 +538,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         sheet.item(R.drawable.ic_reuse, text(R.string.syntax_alternate), "<alternate:cat, dog>", () -> type("<alternate:cat, dog>"));
         sheet.item(R.drawable.ic_brush, text(R.string.syntax_segment), "<segment:face,0.6,0.5>", () -> type("<segment:face,0.6,0.5> "));
         sheet.item(R.drawable.ic_image, text(R.string.syntax_region), "<region:0,0,0.5,1>", () -> type("<region:0,0,0.5,1> "));
+        sheet.item(R.drawable.ic_tokens, text(R.string.tokens), text(R.string.tokens_about), this::showTokens);
         sheet.item(R.drawable.ic_info, text(R.string.syntax_docs), null, () -> Ui.browse(activity, "https://github.com/mcmonkeyprojects/SwarmUI/blob/master/docs/Features/Prompt%20Syntax.md"));
         sheet.show();
     }
@@ -996,6 +1042,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
             put(negative, swarm.choice.get(swarm.fields, "negativeprompt"));
         }
         filling = false;
+        countLater();
         if (Boolean.FALSE.equals(showNegative)) showNegative = null;
         fillNegative();
         fillParts();
@@ -1263,6 +1310,25 @@ final class CreatePage extends Page implements FieldViews.Changes {
         swarm.changed();
         refill();
         undo(before, R.string.settings_taken);
+    }
+
+    /** A single thing from a picture or a preset. The rest stays as it is, and so does the page that shows it. */
+    boolean take(JSONObject from, String id, String called) {
+        if (swarm.fields == null) {
+            Ui.say(activity, R.string.connecting);
+            return false;
+        }
+        view();
+        String gone = swarm.choice.take(swarm.fields, from, id);
+        if (gone != null) {
+            new Sheet(activity).title(text(R.string.gone_title)).words(gone + "\n\n" + text(R.string.gone_words)).item(R.drawable.ic_refresh, R.string.look_again, () -> ModelsPage.lookFor(activity)).show();
+            return false;
+        }
+        if (id.equals("model")) swarm.chooseModel(swarm.choice.get(swarm.fields, "model"));
+        swarm.changed();
+        refill();
+        Ui.say(activity, text(R.string.field_taken, called));
+        return true;
     }
 
     void attach(Media media) {

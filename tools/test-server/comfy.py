@@ -5,6 +5,7 @@ It takes SwarmUI's workflows, sends progress and previews the way ComfyUI does, 
 a model. Same seed, same landscape.
 """
 import asyncio
+import base64
 import io
 import json
 import random
@@ -68,6 +69,25 @@ def facts(workflow):
     return width or 1024, height or 1024, steps, seed
 
 
+def cut_out(workflow):
+    """Pretends to remove the background: the upper third of the picture that came along gets transparent."""
+    if not any(node.get("class_type") == "SwarmRemBg" for node in workflow.values()):
+        return None
+    for node in workflow.values():
+        for value in node.get("inputs", {}).values():
+            if not isinstance(value, str) or len(value) < 1000:
+                continue
+            try:
+                image = Image.open(io.BytesIO(base64.b64decode(value.split(",")[-1]))).convert("RGBA")
+            except (ValueError, OSError):
+                continue
+            stays = Image.new("L", image.size, 255)
+            stays.paste(0, (0, 0, image.width, image.height // 3))
+            image.putalpha(stays)
+            return image
+    return None
+
+
 def encoded(image, kind, **how):
     out = io.BytesIO()
     image.save(out, kind, **how)
@@ -104,7 +124,12 @@ async def work():
         for node in nodes[:3]:
             await say(client, {"type": "executing", "data": {"node": node, "prompt_id": prompt}})
             await asyncio.sleep(STEP / 2)
-        if steps > 0:
+        without = cut_out(workflow)
+        if without is not None:
+            await say(client, {"type": "executing", "data": {"node": "9", "prompt_id": prompt}})
+            await say(client, {"type": "progress", "data": {"value": 0, "max": 12345, "prompt_id": prompt, "node": "9"}})
+            await say(client, struct.pack(">II", 1, 2) + encoded(without, "PNG"))
+        elif steps > 0:
             picture = await asyncio.to_thread(paint, width, height, seed)
             small = picture.copy()
             small.thumbnail((320, 320))

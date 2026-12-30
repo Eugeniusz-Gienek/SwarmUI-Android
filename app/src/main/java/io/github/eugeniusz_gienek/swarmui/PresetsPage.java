@@ -8,6 +8,7 @@ import android.widget.LinearLayout;
 
 import io.github.eugeniusz_gienek.swarmui.net.Http;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
+import io.github.eugeniusz_gienek.swarmui.swarm.Facts;
 import io.github.eugeniusz_gienek.swarmui.swarm.Json;
 import io.github.eugeniusz_gienek.swarmui.swarm.Param;
 
@@ -15,7 +16,6 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -68,7 +68,7 @@ final class PresetsPage extends Page {
         LinearLayout words = Ui.column(activity);
         words.addView(Ui.oneLine(Ui.bold(activity, (preset.optBoolean("is_starred") ? "★ " : "") + title, 15.5f)));
         String about = Json.text(preset, "description", "");
-        words.addView(Ui.oneLine(Ui.quiet(activity, about.isEmpty() ? contents(preset, ", ") : about)));
+        words.addView(Ui.oneLine(Ui.quiet(activity, about.isEmpty() ? contents(preset) : about)));
         row.addView(words, Ui.rest());
         // The quick way. The whole one, with what's in there, is a tap on the row
         CheckBox check = new CheckBox(activity);
@@ -90,23 +90,20 @@ final class PresetsPage extends Page {
         swarm.changed();
     }
 
-    /** What's in there, in words. */
-    private String contents(JSONObject preset, String between) {
+    /** What's in there, in a line. */
+    private String contents(JSONObject preset) {
         JSONObject values = preset.optJSONObject("param_map");
         List<String> all = new ArrayList<>();
-        if (values != null) for (Iterator<String> keys = values.keys(); keys.hasNext(); ) {
-            String key = keys.next();
-            Param param = swarm.fields == null ? null : swarm.fields.get(key);
-            String value = String.valueOf(values.opt(key));
-            all.add((param == null ? key : param.name) + ": " + (param == null ? value : param.nameOf(value)));
-        }
-        return String.join(between, all);
+        if (values != null) for (Facts.Fact fact : Facts.of(swarm.fields, values)) all.add(fact.name == null ? fact.value : fact.name + ": " + fact.value);
+        return String.join(", ", all);
     }
 
     private void open(JSONObject preset, String title) {
         Sheet sheet = new Sheet(activity).title(title);
         String about = Json.text(preset, "description", "");
-        sheet.words((about.isEmpty() ? "" : about + "\n\n") + contents(preset, "\n"));
+        if (!about.isEmpty()) sheet.words(about);
+        JSONObject values = preset.optJSONObject("param_map");
+        if (values != null) sheet.view(FactRows.view(activity, Facts.of(swarm.fields, values), values));
         sheet.item(R.drawable.ic_reuse, text(R.string.apply_preset), text(R.string.apply_preset_words), () -> activity.create().apply(preset, title));
         boolean on = swarm.choice.presets.contains(title);
         if (on) sheet.item(R.drawable.ic_close, R.string.preset_no_more, () -> {

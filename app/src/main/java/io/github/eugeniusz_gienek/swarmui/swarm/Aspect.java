@@ -40,6 +40,12 @@ public final class Aspect {
         return null;
     }
 
+    /** The shape of a screen with that many pixels, as close as the model's steps allow. */
+    public static int[] screen(int width, int height, long pixels, int by) {
+        double wide = Math.sqrt(pixels * (double) width / height), high = wide * height / width;
+        return new int[]{Math.max(by, round(wide, by)), Math.max(by, round(high, by))};
+    }
+
     public static int round(double value, int by) {
         return (int) (Math.floor(value / by + 0.5) * by);
     }

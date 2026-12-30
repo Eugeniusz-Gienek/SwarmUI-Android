@@ -9,8 +9,10 @@ What it does:
 * Tap a word in the prompt to make it stronger or weaker. LoRAs, embeddings, wildcards, regions from a menu
 * Init images and masks that you paint with your finger
 * The gallery of everything on the server, with search, folders and stars. Take over the settings of any picture
-* Models: what they are, what fits, trigger words, loading, downloading new ones to the server, editing their details
-* Pictures as wallpaper or screensaver
+* Models: what they are, what fits, trigger words, loading, editing their details
+* Downloading models from CivitAI, Hugging Face or any link, done by the server
+* Removing the background of a picture
+* Pictures as wallpaper or screensaver, and in the shape of your phone
 * In eight languages, SwarmUI's fields included
 * Presets, memory, backends, the live log
 * Goes on in the background and tells you when it's done

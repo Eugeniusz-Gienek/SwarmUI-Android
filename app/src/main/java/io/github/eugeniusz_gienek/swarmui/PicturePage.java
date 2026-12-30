@@ -25,7 +25,7 @@ import android.widget.VideoView;
 import io.github.eugeniusz_gienek.swarmui.net.Http;
 import io.github.eugeniusz_gienek.swarmui.net.Trouble;
 import io.github.eugeniusz_gienek.swarmui.swarm.Api;
-import io.github.eugeniusz_gienek.swarmui.swarm.Json;
+import io.github.eugeniusz_gienek.swarmui.swarm.Facts;
 import io.github.eugeniusz_gienek.swarmui.swarm.Media;
 import io.github.eugeniusz_gienek.swarmui.swarm.Meta;
 import io.github.eugeniusz_gienek.swarmui.swarm.Param;
@@ -35,7 +35,6 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -73,7 +72,7 @@ final class PicturePage extends Page {
         return true;
     }
 
-    private Shot shot() {
+    Shot shot() {
         return shots.get(at);
     }
 
@@ -121,6 +120,7 @@ final class PicturePage extends Page {
         bottom.setBackgroundColor(activity.getColor(R.color.shade));
         action(R.drawable.ic_reuse, R.string.reuse_short, () -> activity.create().reuse(shot().meta()));
         action(R.drawable.ic_image, R.string.as_init_short, () -> media(activity.create()::init));
+        action(R.drawable.ic_cut_out, R.string.cut_out_short, this::cutOut);
         action(R.drawable.ic_save, R.string.save, this::save);
         action(R.drawable.ic_share, R.string.share, this::share);
         action(R.drawable.ic_more, R.string.more_short, this::more);
@@ -152,10 +152,12 @@ final class PicturePage extends Page {
         bars = show;
         Ui.show(top, show);
         Ui.show(bottom, show);
+        activity.bars(show);
     }
 
     @Override
     void shown() {
+        activity.bars(bars);
         edged();
     }
 
@@ -173,6 +175,7 @@ final class PicturePage extends Page {
 
     @Override
     void hidden() {
+        activity.bars(true);
         stopVideo();
         if (loading != null) Work.quietly(loading::cancel);
     }
@@ -472,6 +475,61 @@ final class PicturePage extends Page {
         });
     }
 
+    /** What SwarmUI does with "Remove Background", but for a picture that's there already. No model paints on it, so what stays is exactly as it was. */
+    private void cutOut() {
+        if (!shot().sort().equals("image")) {
+            Ui.say(activity, R.string.only_pictures);
+            return;
+        }
+        Api api = swarm.api;
+        if (api == null || swarm.fields == null) {
+            Ui.say(activity, R.string.connecting);
+            return;
+        }
+        if (swarm.fields.get("removebackground") == null) {
+            new Sheet(activity).title(text(R.string.cut_out)).words(text(R.string.cant_cut_out)).show();
+            return;
+        }
+        // SwarmUI wants to know a model, although nothing is done with it. One that's loaded already costs no time
+        media(media -> Work.run(api::loaded, loaded -> cutOut(media, loaded), e -> cutOut(media, java.util.Collections.emptySet())));
+    }
+
+    private void cutOut(Media media, java.util.Set<String> loaded) {
+        String model = swarm.choice.get(swarm.fields, "model");
+        if (!loaded.contains(model)) for (String one : loaded) {
+            io.github.eugeniusz_gienek.swarmui.swarm.Fields.Kind kind = swarm.fields.kindOf("Stable-Diffusion", one);
+            if (kind == null || kind.compat == null || !kind.compat.textToVideo) model = one;
+        }
+        if (model.isEmpty()) {
+            Ui.say(activity, R.string.choose_model_first);
+            return;
+        }
+        // Only this and nothing of what's set: no refiner, no LoRAs, no parts of the prompt that paint something
+        io.github.eugeniusz_gienek.swarmui.swarm.Choice what = new io.github.eugeniusz_gienek.swarmui.swarm.Choice();
+        what.set(swarm.fields, "model", model);
+        what.set(swarm.fields, "prompt", shot().meta().prompt().replaceAll("<[^<>]*>", " ").trim());
+        Param silent = swarm.fields.get("donotsave"), init = swarm.fields.get("initimage");
+        if (silent != null) what.set(silent, swarm.choice.get(silent));
+        what.set(init, media);
+        what.touch(init);
+        Map<String, Object> with = new HashMap<>();
+        with.put("images", 1);
+        with.put("aspectratio", "Custom");
+        with.put("width", media.width);
+        with.put("height", media.height);
+        with.put("sidelength", null);
+        with.put("initimagecreativity", 0);
+        with.put("removebackground", true);
+        // Others can't be transparent
+        if (swarm.fields.get("imageformat") != null) with.put("imageformat", "PNG");
+        JSONObject params = shot().meta().params;
+        if (params.has("seed")) with.put("seed", params.opt("seed"));
+        activity.askForNotifications();
+        activity.go(MainActivity.CREATE);
+        swarm.generate(what, with);
+        Ui.say(activity, R.string.cutting_out);
+    }
+
     private void again(Media media, Map<String, Object> with) {
         if (swarm.choice.get(swarm.fields, "model").isEmpty()) {
             Ui.say(activity, R.string.choose_model_first);
@@ -521,25 +579,15 @@ final class PicturePage extends Page {
     private void info() {
         Shot now = shot();
         Sheet sheet = new Sheet(activity).title(text(R.string.details));
-        LinearLayout facts = Ui.column(activity);
         Meta meta = now.meta();
-        fact(facts, text(R.string.prompt), meta.prompt());
-        for (Iterator<String> keys = meta.params.keys(); keys.hasNext(); ) {
-            String key = keys.next();
-            if (key.equals("prompt") || key.equals("swarm_version")) continue;
-            Param param = swarm.fields == null ? null : swarm.fields.get(key);
-            String value = meta.params.optJSONArray(key) != null ? String.join(", ", Json.texts(meta.params, key)) : String.valueOf(meta.params.opt(key));
-            fact(facts, param == null ? key : param.name, param == null ? value : param.nameOf(value));
-        }
-        for (Iterator<String> keys = meta.extra.keys(); keys.hasNext(); ) {
-            String key = keys.next();
-            if (key.startsWith("original_")) continue;
-            fact(facts, key.replace('_', ' '), meta.extra.optJSONArray(key) != null ? String.join(", ", Json.texts(meta.extra, key)) : String.valueOf(meta.extra.opt(key)));
-        }
-        if (now.path != null) fact(facts, text(R.string.path), now.path);
-        if (facts.getChildCount() == 0) facts.addView(Ui.quiet(activity, text(R.string.no_details)));
-        sheet.view(facts);
-        if (now.metadata != null && !now.metadata.isEmpty()) sheet.item(R.drawable.ic_copy, R.string.copy_all, () -> Ui.copySecret(activity, now.metadata));
+        List<Facts.Fact> facts = Facts.of(swarm.fields, meta.params), more = Facts.more(meta.extra);
+        if (!facts.isEmpty()) sheet.view(FactRows.view(activity, facts, meta.typed()));
+        LinearLayout rest = Ui.column(activity);
+        for (Facts.Fact one : more) fact(rest, one.name, one.value);
+        if (now.path != null) fact(rest, text(R.string.path), now.path);
+        if (facts.isEmpty() && more.isEmpty()) rest.addView(Ui.quiet(activity, text(R.string.no_details)), 0);
+        sheet.view(rest);
+        if (now.metadata != null && !now.metadata.isEmpty()) sheet.item(R.drawable.ic_copy, text(R.string.copy_json), text(R.string.copy_json_words), () -> Ui.copySecret(activity, now.metadata));
         sheet.show();
     }
 

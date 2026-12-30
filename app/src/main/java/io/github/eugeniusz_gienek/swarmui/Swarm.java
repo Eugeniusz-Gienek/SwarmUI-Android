@@ -33,7 +33,7 @@ final class Swarm implements Generator.Listener {
     enum State { NONE, CONNECTING, READY, TROUBLE }
 
     /** What has changed, for {@link Watcher}. */
-    static final int STATE = 1, FIELDS = 2, CHOICE = 4, ITEMS = 8, STATUS = 16, USER = 32, PROBLEM = 64;
+    static final int STATE = 1, FIELDS = 2, CHOICE = 4, ITEMS = 8, STATUS = 16, USER = 32, PROBLEM = 64, DOWNLOADS = 128;
 
     interface Watcher {
         void news(int what);
@@ -48,6 +48,7 @@ final class Swarm implements Generator.Listener {
     final Store store;
     private final List<Watcher> watchers = new ArrayList<>();
     private boolean visible;
+    final Downloads downloads = new Downloads(this);
 
     Server server;
     State state = State.NONE;
@@ -117,6 +118,7 @@ final class Swarm implements Generator.Listener {
         } else if (state == State.READY) {
             poll();
             look(5 * 60_000, changes -> { });
+            downloads.look();
         }
     }
 
@@ -331,6 +333,27 @@ final class Swarm implements Generator.Listener {
         if (state != State.READY || looking || generating() || !may("control_model_refresh")) return;
         if (looked != 0 && SystemClock.elapsedRealtime() - looked < every) return;
         ask(true, true, done);
+    }
+
+    /** The server's lists as they are now. Nothing moves on the screen if nothing is different. */
+    void peek(Consumer<Changes> done) {
+        ask(false, true, done);
+    }
+
+    /** Whether somebody looks at the app. */
+    boolean watched() {
+        return visible;
+    }
+
+    /** What the user calls a server. Kept right away, there's nothing to try out. */
+    void rename(String id, String name) {
+        for (Server one : store.servers()) {
+            if (!one.id.equals(id)) continue;
+            one.name = name.trim();
+            store.keep(one);
+        }
+        if (server != null && server.id.equals(id)) server.name = name.trim();
+        tell(STATE);
     }
 
     /**

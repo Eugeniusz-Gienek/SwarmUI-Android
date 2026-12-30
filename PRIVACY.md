@@ -43,6 +43,11 @@ None of it goes into Android's cloud backup or to a new phone. Uninstalling the 
   recorded and with what. The app takes that out before anything is sent, without making the picture or the video worse. If it can't, it asks you first
 - Your password, but never without encryption unless you've agreed to that: by typing `http://` in front of the address, or when the app asks
 
+While you write a prompt, the app asks your server how many tokens it has. That's a question to your own SwarmUI, nobody else sees it.
+
+**Keys for CivitAI and Hugging Face** go to your server, which downloads with them. The app doesn't keep them. When you download a model, it's your server that talks
+to CivitAI or Hugging Face, also for the description and the example picture. The phone itself never does, unless you open a page in the browser.
+
 ## What happens on the server
 
 That's not up to the app. SwarmUI saves pictures with their prompts in its output folder, unless "Save Files" is off in its user settings, writes a log, and whoever

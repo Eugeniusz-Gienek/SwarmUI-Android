@@ -12,15 +12,15 @@ from comfy import paint, encoded
 root = Path(sys.argv[1]) / "Models"
 
 
-def model(path, seed=None, **facts):
+def model(path, seed=None, folder=root, size=4, **facts):
     header = {"modelspec.sai_model_spec": "1.0.0", **{"modelspec." + key: value for key, value in facts.items()}}
     if seed is not None:
         header["modelspec.thumbnail"] = "data:image/jpeg;base64," + base64.b64encode(encoded(paint(256, 256, seed), "JPEG", quality=85)).decode()
-    text = json.dumps({"__metadata__": header, "nothing": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]}}).encode()
+    text = json.dumps({"__metadata__": header, "nothing": {"dtype": "F32", "shape": [size // 4], "data_offsets": [0, size]}}).encode()
     text += b" " * (-len(text) % 8)
-    file = root / path
+    file = folder / path
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_bytes(struct.pack("<Q", len(text)) + text + b"\0" * 4)
+    file.write_bytes(struct.pack("<Q", len(text)) + text + b"\0" * size)
 
 
 model("Stable-Diffusion/demo/meadow-xl.safetensors", 11, title="Meadow XL", architecture="stable-diffusion-xl-v1-base", resolution="1024x1024", author="Somebody",
@@ -34,3 +34,6 @@ model("VAE/sdxl-vae.safetensors", title="SDXL VAE", architecture="stable-diffusi
 cards = Path(sys.argv[1]) / "Data" / "Wildcards"
 cards.mkdir(parents=True, exist_ok=True)
 (cards / "weather.txt").write_text("sunny\nfoggy\nafter the rain\nfirst snow\n")
+
+# Somewhere on the internet, to be downloaded from there. At port 8083, see nginx.conf
+model("new-lora.safetensors", 21, folder=Path(sys.argv[1]).parent / "files", size=1_400_000, architecture="stable-diffusion-xl-v1-base/lora")

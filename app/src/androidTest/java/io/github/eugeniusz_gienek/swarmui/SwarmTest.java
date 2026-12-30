@@ -2,6 +2,7 @@ package io.github.eugeniusz_gienek.swarmui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -986,6 +987,277 @@ public class SwarmTest {
             });
             SystemClock.sleep(800);
         }
+    }
+
+    /** What a picture was made with: to copy, to mark, and to take over one by one. */
+    @Test
+    public void ge_singleFields() {
+        MainActivity activity = Phone.open();
+        openPicture(activity);
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "steps", "11");
+            swarm().choice.set(swarm().fields, "cfgscale", "3");
+            swarm().tell(Swarm.CHOICE);
+        });
+        Phone.tap(words(R.string.details));
+        Phone.see(words(R.string.select_text));
+        SystemClock.sleep(600);
+        Phone.picture("09b-details");
+        Phone.comfortable(activity, "details");
+        String steps = Phone.get(() -> ((PicturePage) activity.current()).shot().meta().params.optString("steps"));
+        assertNotEquals("11", steps);
+        Phone.tap(words(R.string.take_field_named, "Steps"));
+        assertEquals(steps, Phone.get(() -> swarm().choice.get(swarm().fields, "steps")));
+        assertEquals("3", Phone.get(() -> swarm().choice.get(swarm().fields, "cfgscale")));
+        assertEquals(words(R.string.field_taken, "Steps"), String.valueOf(Ui.said));
+        Phone.tap(words(R.string.take_field_named, "Resolution"));
+        assertEquals("1152×896", Phone.get(() -> swarm().choice.size(swarm().fields)[0] + "×" + swarm().choice.size(swarm().fields)[1]));
+        Phone.picture("09c-taken");
+        Phone.tap(words(R.string.select_text));
+        Phone.wait("all in one text", 10, () -> Phone.get(() -> {
+            for (View view : Phone.views()) if (view instanceof android.widget.TextView && ((android.widget.TextView) view).isTextSelectable() && ((android.widget.TextView) view).getText().toString().matches("(?s)Prompt: .*Steps: " + steps + ".*")) return true;
+            return false;
+        }));
+        Phone.picture("09d-select-text");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "cfgscale", "7");
+            swarm().tell(Swarm.CHOICE);
+        });
+    }
+
+    private static boolean barsShown(MainActivity activity) {
+        return Phone.get(() -> {
+            View decor = activity.getWindow().getDecorView();
+            if (Build.VERSION.SDK_INT >= 30) return decor.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.navigationBars()) && decor.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.statusBars());
+            return (decor.getWindowSystemUiVisibility() & (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN)) == 0;
+        });
+    }
+
+    /** One tap and there's only the picture, one more and everything is back. */
+    @Test
+    public void gf_wholeScreen() {
+        MainActivity activity = Phone.open();
+        openPicture(activity);
+        assertTrue(barsShown(activity));
+        int x = activity.getResources().getDisplayMetrics().widthPixels / 2, y = activity.getResources().getDisplayMetrics().heightPixels / 2;
+        Phone.touch(x, y);
+        Phone.wait("no bars", 10, () -> !barsShown(activity));
+        SystemClock.sleep(900);
+        Phone.picture("08b-only-the-picture");
+        Phone.touch(x, y);
+        Phone.wait("the bars again", 10, () -> barsShown(activity));
+        SystemClock.sleep(600);
+        Phone.picture("08c-with-bars");
+        Phone.comfortable(activity, "picture");
+        Phone.touch(x, y);
+        Phone.wait("no bars", 10, () -> !barsShown(activity));
+        // Whoever leaves the picture gets them back in any case
+        Phone.back();
+        Phone.wait("the bars on the other page", 10, () -> barsShown(activity) && !Phone.get(() -> activity.current() instanceof PicturePage));
+    }
+
+    @Test
+    public void gg_cutsOut() {
+        MainActivity activity = Phone.open();
+        openPicture(activity);
+        int before = Phone.get(() -> swarm().items.size());
+        String old = Phone.get(() -> swarm().items.get(0).src);
+        Phone.tap(words(R.string.cut_out_short));
+        Phone.wait("a picture without a background", 60, () -> Phone.get(() -> swarm().items.size() > before && swarm().items.get(0).done() && !swarm().generating()));
+        assertNull(Phone.get(() -> swarm().problem));
+        assertNotEquals(old, Phone.get(() -> swarm().items.get(0).src));
+        SystemClock.sleep(1500);
+        Phone.picture("10b-cut-out");
+        Phone.tap(words(R.string.finished_picture));
+        SystemClock.sleep(2000);
+        Phone.picture("10c-cut-out-large");
+        assertTrue("it's transparent", Phone.get(() -> {
+            for (View view : Phone.views()) if (view instanceof ZoomView && ((ZoomView) view).getDrawable() instanceof android.graphics.drawable.BitmapDrawable) return ((android.graphics.drawable.BitmapDrawable) ((ZoomView) view).getDrawable()).getBitmap().hasAlpha();
+            return false;
+        }));
+        // Nothing of what's set has changed, and the words are still known
+        assertFalse(Phone.get(() -> "true".equals(swarm().choice.get(swarm().fields, "removebackground"))));
+        assertTrue(Phone.get(() -> ((PicturePage) activity.current()).shot().meta().prompt().length() > 3));
+        Phone.on(() -> {
+            swarm().items.remove(0);
+            swarm().shown = null;
+        });
+    }
+
+    @Test
+    public void ea_thisPhone() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        String before = Phone.get(() -> swarm().choice.get(swarm().fields, "aspectratio"));
+        Phone.on(() -> {
+            swarm().store.set("open resolution", true);
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+        SystemClock.sleep(600);
+        Phone.scrollTo("Aspect Ratio");
+        Phone.tapBegins("Aspect Ratio: ");
+        Phone.see(words(R.string.phone_wide));
+        Phone.picture("12i-this-phone");
+        Phone.tap(words(R.string.phone_tall));
+        int[] size = Phone.get(() -> swarm().choice.size(swarm().fields));
+        android.graphics.Point screen = new android.graphics.Point();
+        Phone.on(() -> activity.getWindowManager().getDefaultDisplay().getRealSize(screen));
+        android.util.Log.i("SwarmTest", "This phone: " + screen.x + "×" + screen.y + " -> " + size[0] + "×" + size[1]);
+        assertEquals((double) screen.x / screen.y, (double) size[0] / size[1], 0.02);
+        assertEquals(1024 * 1024, size[0] * size[1], 1024 * 1024 * 0.05);
+        Phone.wait("it says so", 10, () -> Phone.sees(words(R.string.phone_tall)));
+        Phone.picture("12j-this-phone-chosen");
+        Phone.comfortable(activity, "this phone");
+        Phone.on(() -> {
+            swarm().choice.set(swarm().fields, "aspectratio", before);
+            swarm().tell(Swarm.FIELDS | Swarm.CHOICE);
+        });
+    }
+
+    @Test
+    public void ed_tokens() {
+        MainActivity activity = Phone.open();
+        ready();
+        Phone.see("Core Parameters");
+        String before = Phone.get(() -> swarm().choice.get(swarm().fields, "prompt"));
+        Phone.on(() -> activity.create().prompt("a quiet valley in the evening, (unbelievably:1.3) soft light"));
+        Phone.wait("the count", 15, () -> Phone.words().contains("/75"));
+        Phone.picture("06e-token-count");
+        String says = Phone.get(() -> {
+            for (View view : Phone.views()) if (view instanceof android.widget.TextView && ((android.widget.TextView) view).getText().toString().endsWith("/75")) return ((android.widget.TextView) view).getText().toString();
+            return "";
+        });
+        Phone.tap(says);
+        Phone.see("valley", 15);
+        Phone.see("1.30");
+        SystemClock.sleep(500);
+        Phone.picture("06f-tokens");
+        Phone.comfortable(activity, "tokens");
+        Phone.back();
+        Phone.on(() -> activity.create().prompt(before));
+    }
+
+    /** From a link to a picture with it, and everything that can be in the way. */
+    @Test
+    public void hd_downloads() throws Exception {
+        MainActivity activity = Phone.open();
+        ready();
+        // The way it comes from a browser
+        android.content.Intent shared = new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, "Look: http://127.0.0.1:8083/slow/new-lora.safetensors");
+        Phone.on(() -> Phone.TEST.callActivityOnNewIntent(activity, shared));
+        Phone.see(words(R.string.download_from), 20);
+        assertTrue(Phone.get(() -> activity.current() instanceof DownloadPage));
+        Phone.tapBegins(words(R.string.m_kind) + ": ");
+        Phone.tap("LoRA");
+        Phone.type(words(R.string.file_name), "from the phone " + Build.VERSION.SDK_INT);
+        SystemClock.sleep(500);
+        Phone.picture("17g-download");
+        Phone.comfortable(activity, "download");
+        String name = "from_the_phone_" + Build.VERSION.SDK_INT;
+        try {
+            Phone.tap(words(R.string.download));
+            Phone.wait("progress", 20, () -> Phone.get(() -> !swarm().downloads.here().isEmpty() && swarm().downloads.here().get(0).part > 0.1));
+            Phone.picture("17h-downloading");
+            Phone.wait("it's there", 60, () -> Phone.get(() -> swarm().downloads.here().get(0).state == Downloads.State.DONE));
+            Phone.see(words(R.string.download_done));
+            assertTrue(Phone.get(() -> swarm().fields.has("LoRA", name)));
+            Phone.scrollTo(words(R.string.use));
+            Phone.picture("17i-downloaded");
+            Phone.comfortable(activity, "downloaded");
+            Phone.tap(words(R.string.use));
+            assertTrue(Phone.get(() -> swarm().choice.loras.stream().anyMatch(lora -> lora.name.equals(name))));
+            assertTrue(Phone.get(() -> activity.current() instanceof CreatePage));
+            // In the list of models it's there and new, without looking for it
+            Phone.tap(words(R.string.tab_models));
+            Phone.tap("LoRA");
+            Phone.see(name, 20);
+            Phone.see(words(R.string.is_new));
+            Phone.see(words(R.string.download_done));
+            Phone.picture("17j-in-the-list");
+            Phone.tap(words(R.string.remove));
+            Phone.wait("no card", 10, () -> !Phone.sees(words(R.string.download_done)));
+        } finally {
+            Phone.on(() -> swarm().choice.loras.removeIf(lora -> lora.name.equals(name)));
+            swarm().api.call("DeleteModel", "modelName", name, "subtype", "LoRA");
+        }
+        // One that isn't allowed says what to do
+        Phone.on(() -> activity.open(new DownloadPage(activity, "LoRA", "http://127.0.0.1:8083/locked/secret.safetensors")));
+        Phone.tap(words(R.string.download));
+        Phone.wait("no", 20, () -> Phone.get(() -> !swarm().downloads.here().isEmpty() && swarm().downloads.here().get(0).state == Downloads.State.FAILED));
+        Phone.see(words(R.string.download_needs_key));
+        Phone.picture("17k-needs-key");
+        Phone.tap(words(R.string.remove));
+        for (Object[] one : new Object[][]{{"https://huggingface.co/some/repo", R.string.repo_only}, {"https://civitai.com/images/1", R.string.not_a_model}, {"https://example.org/a.ckpt", R.string.pickle}}) {
+            Phone.type(words(R.string.link), (String) one[0]);
+            Phone.see(words((Integer) one[1]), 10);
+        }
+        Phone.back();
+    }
+
+    /** What CivitAI says, without asking it: that's somebody else's server. */
+    @Test
+    public void he_civitai() {
+        MainActivity activity = Phone.open();
+        ready();
+        String json = "{'id':42,'name':'Ink lines','type':'LORA','creator':{'username':'somebody'},'tags':['ink'],'modelVersions':[{'id':7,'name':'v2.0','baseModel':'SDXL 1.0','trainedWords':['ink lines','paper'],"
+                + "'files':[{'id':1,'name':'ink.safetensors','type':'Model','primary':true,'sizeKB':223000,'downloadUrl':'https://civitai.com/api/download/models/7','metadata':{'fp':'fp16'}},{'id':2,'name':'ink-full.safetensors','type':'Model','sizeKB':446000,'downloadUrl':'https://civitai.com/api/download/models/7?x=1','metadata':{'fp':'fp32'}}]},"
+                + "{'id':6,'name':'v1.0','baseModel':'SD 1.5','files':[{'id':3,'name':'old.pt','type':'Model','downloadUrl':'https://civitai.com/api/download/models/6'}]}]}";
+        DownloadPage page = Phone.get(() -> new DownloadPage(activity, null, null));
+        Phone.on(() -> {
+            activity.open(page);
+            page.found(new io.github.eugeniusz_gienek.swarmui.swarm.Civitai(Json.read(json.replace((char) 39, (char) 34))));
+            Ui.keyboard(activity.getWindow().getDecorView(), false);
+        });
+        Phone.see("ink lines; paper");
+        Phone.see("SDXL 1.0");
+        assertEquals("Ink_lines_-_v2-0", Phone.get(() -> ((android.widget.EditText) typedNow(words(R.string.file_name))).getText().toString()));
+        SystemClock.sleep(900);
+        Phone.picture("17l-civitai");
+        Phone.comfortable(activity, "civitai");
+        Phone.tap(words(R.string.version) + ": v2.0");
+        Phone.tap("v1.0");
+        Phone.see(words(R.string.nothing_to_download));
+        // A key for the server, and away with it again
+        Phone.scrollTo(words(R.string.key_for, "Hugging Face"));
+        Phone.tap(words(R.string.key_for, "Hugging Face"));
+        Phone.type(words(R.string.key_paste), "only-for-tests");
+        Phone.picture("17m-key");
+        Phone.tap(words(R.string.save));
+        String since = words(R.string.key_since, "20");
+        Phone.wait("there's a key", 20, () -> Phone.sees(since));
+        Phone.tap(words(R.string.key_for, "Hugging Face"));
+        Phone.tap(words(R.string.key_remove));
+        Phone.wait("no key", 20, () -> !Phone.sees(since));
+        Phone.back();
+    }
+
+    private static View typedNow(String name) throws Exception {
+        for (View view : Phone.views()) if (view instanceof android.widget.EditText && name.contentEquals(String.valueOf(view.getContentDescription()))) return view;
+        throw new AssertionError(name);
+    }
+
+    @Test
+    public void ia_nickname() {
+        MainActivity activity = Phone.open();
+        ready();
+        String before = Phone.get(() -> swarm().server.title()), own = Phone.get(() -> swarm().server.name);
+        Phone.tap(before);
+        Phone.tap(words(R.string.rename_server));
+        Phone.type(words(R.string.name_hint), "The big one");
+        Phone.picture("20b-nickname");
+        Phone.tap(words(R.string.save));
+        Phone.see("The big one");
+        assertEquals("The big one", Phone.get(() -> swarm().store.current().name));
+        assertEquals(Swarm.State.READY, Phone.get(() -> swarm().state));
+        // And at the top of its connection, where one looks for it as well
+        Phone.on(() -> activity.open(new ConnectPage(activity, swarm().server, null)));
+        Phone.type(words(R.string.name_hint), "The bigger one");
+        Phone.picture("20c-name-in-connection");
+        Phone.back();
+        Phone.see("The bigger one");
+        Phone.on(() -> swarm().rename(swarm().server.id, own));
+        Phone.see(before);
     }
 
     /** On the server somebody renames a LoRA, so one is gone and there's a new one. The app has to find that out itself. */

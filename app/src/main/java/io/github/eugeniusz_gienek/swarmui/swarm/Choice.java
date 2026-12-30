@@ -312,22 +312,14 @@ public final class Choice {
      */
     public List<String> reuse(Fields fields, Meta meta) {
         List<String> missing = new ArrayList<>();
-        JSONObject params = Json.copy(meta.params);
-        if (!meta.extra.isNull("original_prompt")) Json.put(params, "prompt", meta.extra.opt("original_prompt"));
-        if (!meta.extra.isNull("original_negativeprompt")) Json.put(params, "negativeprompt", meta.extra.opt("original_negativeprompt"));
+        JSONObject params = meta.typed();
         if (!params.has("aspectratio") && params.has("width") && params.has("height")) Json.put(params, "aspectratio", Aspect.CUSTOM);
         Map<String, Media> pictures = new HashMap<>(media);
         String model = get(fields, "model");
         reset(fields);
         set(fields, "prompt", "");
         set(fields, "negativeprompt", "");
-        List<String> prompted = Json.texts(meta.extra, "prompted_loras");
-        List<String> names = texts(params, "loras"), weights = texts(params, "loraweights"), places = texts(params, "lorasectionconfinement");
-        for (int i = 0; i < names.size(); i++) {
-            // Those from <lora:...> are in the prompt already
-            if (prompted.contains(names.get(i))) continue;
-            loras.add(new Lora(names.get(i), i < weights.size() ? decimal(weights.get(i), 1) : 1, i < places.size() ? (int) decimal(places.get(i), 0) : 0));
-        }
+        loras(params);
         for (Iterator<String> keys = params.keys(); keys.hasNext(); ) {
             String id = keys.next();
             Param param = fields.get(id);
@@ -366,7 +358,79 @@ public final class Choice {
         return missing;
     }
 
-    private static List<String> texts(JSONObject o, String key) {
+    /** Adds them to those that are there. One that's there already gets the new weight. */
+    private void loras(JSONObject params) {
+        List<String> names = texts(params, "loras"), weights = texts(params, "loraweights"), places = texts(params, "lorasectionconfinement");
+        for (int i = 0; i < names.size(); i++) {
+            String name = Fields.clean(names.get(i));
+            loras.removeIf(lora -> lora.name.equals(name));
+            loras.add(new Lora(name, i < weights.size() ? decimal(weights.get(i), 1) : 1, i < places.size() ? (int) decimal(places.get(i), 0) : 0));
+        }
+    }
+
+    /**
+     * Takes over a single thing from a picture or a preset, everything else stays as it is.
+     *
+     * @param id from {@link Facts}
+     * @return what the server doesn't have, or null if it worked
+     */
+    public String take(Fields fields, JSONObject params, String id) {
+        if (id.equals(Facts.LORAS)) {
+            List<String> gone = new ArrayList<>();
+            for (String name : texts(params, "loras")) if (!fields.has("LoRA", name)) gone.add(Fields.clean(name));
+            if (!gone.isEmpty()) return String.join(", ", gone);
+            loras(params);
+            return null;
+        }
+        if (id.equals(Facts.SIZE)) {
+            size(fields, params);
+            return null;
+        }
+        Param param = fields.get(id);
+        if (param == null || param.media() || params.isNull(id)) return id;
+        String value = params.optJSONArray(id) != null ? String.join(",", Json.texts(params, id)) : String.valueOf(params.opt(id));
+        if (value.contains("{value}")) value = fill(value, get(param));
+        if (param.type == Param.Type.MODEL) {
+            value = Fields.clean(value);
+            boolean there = value.equals(param.def) || param.values != null && param.values.contains(value) || fields.has(param.subtype, value);
+            if (!there) return value;
+        }
+        set(param, value);
+        touch(param);
+        return null;
+    }
+
+    /** Exactly this many pixels, whatever the model likes. A ratio without pixels is taken as a ratio. */
+    private void size(Fields fields, JSONObject params) {
+        String ratio = Json.text(params, "aspectratio", ""), width = Json.text(params, "width", ""), height = Json.text(params, "height", ""), length = Json.text(params, "sidelength", "");
+        Param side = fields.get("sidelength");
+        if (side != null) {
+            turn(side, !length.isEmpty());
+            if (!length.isEmpty()) set(side, length);
+        }
+        if (!ratio.isEmpty()) set(fields, "aspectratio", ratio);
+        if (width.isEmpty() || height.isEmpty()) return;
+        int[] now = size(fields);
+        if (!ratio.isEmpty() && !ratio.equals(Aspect.CUSTOM) && width.equals(String.valueOf(now[0])) && height.equals(String.valueOf(now[1]))) return;
+        exactly(fields, (int) decimal(width, 1024), (int) decimal(height, 1024));
+    }
+
+    public void exactly(Fields fields, int width, int height) {
+        set(fields, "aspectratio", Aspect.CUSTOM);
+        set(fields, "width", String.valueOf(width));
+        set(fields, "height", String.valueOf(height));
+    }
+
+    /** The size in the shape of a screen, with about as many pixels as the model likes. */
+    public int[] screen(Fields fields, int width, int height) {
+        Fields.Kind kind = fields.kindOf("Stable-Diffusion", get(fields, "model"));
+        Param side = fields.get("sidelength");
+        boolean own = side != null && on.contains(side.id);
+        int wide = own ? whole(get(side), 1024) : modelWidth, high = own ? wide : modelHeight;
+        return Aspect.screen(width, height, wide <= 0 || high <= 0 ? 1024 * 1024L : (long) wide * high, kind == null || kind.compat == null ? 16 : kind.compat.precision);
+    }
+
+    static List<String> texts(JSONObject o, String key) {
         return o.optJSONArray(key) != null ? Json.texts(o, key) : list(Json.text(o, key, ""));
     }
 
@@ -380,12 +444,7 @@ public final class Choice {
 
     /** Puts a preset's values into the fields, the same as "Direct Apply" in SwarmUI. */
     public void apply(Fields fields, JSONObject values) {
-        List<String> names = texts(values, "loras"), weights = texts(values, "loraweights"), places = texts(values, "lorasectionconfinement");
-        for (int i = 0; i < names.size(); i++) {
-            String name = Fields.clean(names.get(i));
-            loras.removeIf(lora -> lora.name.equals(name));
-            loras.add(new Lora(name, i < weights.size() ? decimal(weights.get(i), 1) : 1, i < places.size() ? (int) decimal(places.get(i), 0) : 0));
-        }
+        loras(values);
         for (Iterator<String> keys = values.keys(); keys.hasNext(); ) {
             String id = keys.next();
             Param param = fields.get(id);

@@ -64,7 +64,17 @@ final class ConnectPage extends Page {
             page.addView(logo, params);
             page.addView(Ui.bold(activity, text(R.string.welcome), 26), Ui.below(activity, 14));
         }
-        page.addView(Ui.text(activity, text(R.string.where), 15, R.color.quiet), Ui.below(activity, first ? 6 : 0));
+        if (!fresh) {
+            // Kept while it's typed. Everything else here has to be tried out first
+            page.addView(Ui.quiet(activity, text(R.string.name_heading)));
+            EditText name = field(R.string.name_hint, draft.name, Ui.NAME, text -> {
+                draft.name = text.trim();
+                swarm.rename(draft.id, text);
+            });
+            name.setBackground(Ui.shape(activity, R.color.card, 14));
+            page.addView(name, Ui.below(activity, 6));
+        }
+        page.addView(Ui.text(activity, text(R.string.where), 15, R.color.quiet), Ui.below(activity, first ? 6 : fresh ? 0 : 16));
         address = Ui.input(activity, "https://swarm.home", draft.base, Ui.ADDRESS);
         address.setContentDescription(text(R.string.address));
         address.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
@@ -174,10 +184,13 @@ final class ConnectPage extends Page {
         for (X509Certificate one : draft.exact) card.addView(certificate(one, true));
         card.addView(Ui.withIcon(Ui.button(activity, text(R.string.add_ca), false, this::pickCa), R.drawable.ic_add, R.color.ink), Ui.below(activity, 10));
 
+        if (!fresh && draft.token.isEmpty()) return;
         card = Ui.card(activity);
         details.addView(card, Ui.below(activity, 12));
-        card.addView(Ui.heading(activity, text(R.string.name_heading)));
-        card.addView(field(R.string.name_hint, draft.name, Ui.NAME, text -> draft.name = text.trim()), Ui.below(activity, 8));
+        if (fresh) {
+            card.addView(Ui.heading(activity, text(R.string.name_heading)));
+            card.addView(field(R.string.name_hint, draft.name, Ui.NAME, text -> draft.name = text.trim()), Ui.below(activity, 8));
+        }
         if (!draft.token.isEmpty()) {
             card.addView(Ui.item(activity, R.drawable.ic_lock, draft.account.isEmpty() ? text(R.string.logged_in) : text(R.string.logged_in_as, draft.account), text(R.string.tap_to_log_out), () -> {
                 draft.token = "";
