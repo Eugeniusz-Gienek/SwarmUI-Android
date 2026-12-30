@@ -242,7 +242,7 @@
     <string name="channel_progress">Mientras genera</string>
     <string name="channel_done">Cuando ha terminado</string>
     <string name="presets">Preajustes</string>
-    <string name="no_presets">Aún no hay presets. Un preset guarda lo que has puesto, como el tamaño, los pasos y los LoRA. Guarda uno y estará en esta lista para usarlo otra vez. Los del navegador también están aquí.</string>
+    <string name="no_presets">Aún no hay preajustes. Un preajuste guarda lo que has puesto, como el tamaño, los pasos y los LoRA. Guarda uno y estará en esta lista para usarlo otra vez. Los del navegador también están aquí.</string>
     <string name="presets_words">Toca uno para ver qué contiene y usarlo. SwarmUI añade los marcados a cada imagen.</string>
     <string name="save_preset">Guardar como preajuste</string>
     <string name="preset_what">¿Qué debe incluir?</string>

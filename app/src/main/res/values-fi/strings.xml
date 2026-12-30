@@ -242,8 +242,8 @@
     <string name="channel_progress">Luomisen aikana</string>
     <string name="channel_done">Kun se on valmis</string>
     <string name="presets">Esiasetukset</string>
-    <string name="no_presets">Presettejä ei vielä ole. Presetti muistaa asetuksesi, kuten koon, askeleet ja LoRAt. Tallenna yksi, niin se on tässä luettelossa ja voit käyttää sitä uudelleen. Selaimessa tehdyt ovat myös täällä.</string>
-    <string name="presets_words">Napauta presettiä, niin näet sen sisällön ja voit käyttää sitä. SwarmUI lisää valitut jokaiseen kuvaan.</string>
+    <string name="no_presets">Esiasetuksia ei vielä ole. Esiasetus muistaa, mitä olet asettanut, kuten koon, askeleet ja LoRAt. Tallenna yksi, niin se on tässä luettelossa ja voit käyttää sitä uudelleen. Selaimessa tehdyt ovat myös täällä.</string>
+    <string name="presets_words">Napauta esiasetusta, niin näet sen sisällön ja voit käyttää sitä. SwarmUI lisää valitut jokaiseen kuvaan.</string>
     <string name="save_preset">Tallenna esiasetukseksi</string>
     <string name="preset_what">Mitä siihen otetaan mukaan?</string>
     <string name="preset_not_saved">Esiasetusta ei tallennettu</string>

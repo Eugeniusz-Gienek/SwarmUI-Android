@@ -242,8 +242,8 @@
     <string name="channel_progress">Pendant la génération</string>
     <string name="channel_done">Quand c’est fini</string>
     <string name="presets">Préréglages</string>
-    <string name="no_presets">Il n’y a pas encore de presets. Un preset garde ce que tu as réglé, comme la taille, les étapes et les LoRA. Enregistres-en un, et il sera dans cette liste pour resservir. Ceux du navigateur sont ici aussi.</string>
-    <string name="presets_words">Touche un preset pour voir ce qu’il contient et l’utiliser. SwarmUI ajoute ceux qui sont cochés à chaque image.</string>
+    <string name="no_presets">Il n’y a pas encore de préréglages. Un préréglage garde ce que tu as réglé, comme la taille, les étapes et les LoRA. Enregistres-en un, et il sera dans cette liste pour resservir. Ceux du navigateur sont ici aussi.</string>
+    <string name="presets_words">Touche un préréglage pour voir ce qu’il contient et l’utiliser. SwarmUI ajoute ceux qui sont cochés à chaque image.</string>
     <string name="save_preset">Enregistrer comme préréglage</string>
     <string name="preset_what">Que doit-il contenir ?</string>
     <string name="preset_not_saved">Le préréglage n’a pas été enregistré</string>
