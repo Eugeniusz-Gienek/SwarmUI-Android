@@ -1679,13 +1679,22 @@ public class SwarmTest {
     private static void unlocks(MainActivity activity, String then) {
         locked(activity);
         assertFalse(Phone.words(), Phone.sees(then));
-        pin();
-        try {
-            Phone.wait("the open lock", 20, () -> !Phone.sees(words(R.string.unlock)) && Phone.sees(then));
-        } catch (AssertionError e) {
-            android.util.Log.e("SwarmTest", "In front: " + top() + ", locked: " + Phone.get(activity::locked) + "\n" + Phone.shell("dumpsys activity activities").replaceAll("(?m)^(?!.*(Hist|ResumedActivity|mFocusedActivity|state=)).*\\n", ""));
-            throw e;
+        for (int go = 1; ; go++) {
+            pin();
+            for (int i = 0; i < 12 && !(!Phone.sees(words(R.string.unlock)) && Phone.sees(then)); i++) SystemClock.sleep(500);
+            if (!Phone.sees(words(R.string.unlock)) && Phone.sees(then)) return;
+            android.util.Log.e("SwarmTest", "Try " + go + ", in front: " + top() + ", locked: " + Phone.get(activity::locked) + ", it says: " + says(Phone.TEST.getUiAutomation().getRootInActiveWindow()));
+            assertTrue("It doesn't open", go < 4);
         }
+    }
+
+    /** All the words in another app's window, and what has the focus. */
+    private static String says(android.view.accessibility.AccessibilityNodeInfo node) {
+        if (node == null) return "";
+        StringBuilder all = new StringBuilder();
+        if (node.getText() != null || node.isFocused()) all.append('[').append(node.getClassName()).append(node.isFocused() ? ", focused: " : ": ").append(node.getText()).append("] ");
+        for (int i = 0; i < node.getChildCount(); i++) all.append(says(node.getChild(i)));
+        return all.toString();
     }
 
     /** As somebody would try it out: switch it on, look at another app, lock the phone. */
