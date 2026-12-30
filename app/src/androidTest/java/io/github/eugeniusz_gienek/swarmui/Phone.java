@@ -35,7 +35,13 @@ final class Phone {
     }
 
     static MainActivity open() {
-        return (MainActivity) TEST.startActivitySync(new Intent(CONTEXT, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        // The old one goes before the new one comes, and on a slow phone that looks as if somebody had closed the app for good
+        on(() -> MainActivity.alive++);
+        try {
+            return (MainActivity) TEST.startActivitySync(new Intent(CONTEXT, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        } finally {
+            on(() -> MainActivity.alive--);
+        }
     }
 
     static void on(Runnable what) {

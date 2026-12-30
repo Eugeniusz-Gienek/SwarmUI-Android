@@ -697,7 +697,7 @@ public class SwarmTest {
         });
         Phone.wait("the file", 10, kept::exists);
         SystemClock.sleep(500);
-        lookThrough(Phone.CONTEXT.getDataDir());
+        lookThrough(kept.getParentFile());
         // It's right next to the prompt
         Phone.scrollTo(words(R.string.history));
         Phone.picture("37b-history-button");
@@ -721,6 +721,9 @@ public class SwarmTest {
         assertEquals("blurry, text", set("negativeprompt"));
         // Closed and opened again: the prompt is gone, the history isn't
         closes(activity);
+        // The pictures have SwarmUI's words in them, and they go as well
+        Phone.wait("an empty cache", 15, () -> count(new File(Phone.CONTEXT.getCacheDir(), "pictures")) == 0);
+        lookThrough(Phone.CONTEXT.getDataDir());
         MainActivity anew = Phone.open();
         ready();
         assertEquals("", set("prompt"));
@@ -2224,6 +2227,7 @@ public class SwarmTest {
                 SystemClock.sleep(1200);
                 MainActivity activity = Phone.open();
                 ready();
+                if (Phone.get(() -> swarm().items.isEmpty())) makesPicture();
                 Phone.see(activity.getString(R.string.generate), 20);
                 assertEquals(tag, activity.getResources().getConfiguration().getLocales().get(0).getLanguage());
                 Phone.picture("30-" + tag + "-create", 0.25f);
