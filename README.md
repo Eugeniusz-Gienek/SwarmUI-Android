@@ -7,6 +7,12 @@
 A native Android app for [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI), the server that generates images and videos on
 your own graphics card. It's not the web page in a frame: every button, field and list is Android's own.
 
+[<img src=".github/badges/apk.png" alt="Download the APK" height="48" align="middle">](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/releases/latest)
+[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48" align="middle">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.swarmui%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2FSwarmUI-Android%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22SwarmUI%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
+[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72" align="middle">](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=A0CC947EE80AA887867C409480AE14CA1112CC8BDE95E4F4982A19698A14DD3B)
+
+The first button opens the newest release, tap the file ending in `.apk` there. It's for Android 8 or newer. With Obtainium or F-Droid you also get the updates. [More about that](#download)
+
 **This is an unofficial app.** It's not made, checked or supported by the SwarmUI project. If something in the app doesn't work,
 please tell [me](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/issues) and not them.
 
@@ -149,11 +155,8 @@ More in [PRIVACY.md](PRIVACY.md).
 
 ## Download
 
-APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/releases), for Android 8 and newer.
-[Obtainium](https://github.com/ImranR98/Obtainium) can follow them for you:
-
-[<img src=".github/badges/obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.eugeniusz_gienek.swarmui%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEugeniusz-Gienek%2FSwarmUI-Android%22%2C%22author%22%3A%22Eugeniusz-Gienek%22%2C%22name%22%3A%22SwarmUI%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="72">](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=A0CC947EE80AA887867C409480AE14CA1112CC8BDE95E4F4982A19698A14DD3B)
+The buttons are [at the top](#swarmui-android). APKs are attached to the [releases](https://github.com/Eugeniusz-Gienek/SwarmUI-Android/releases), for Android 8 and newer.
+[Obtainium](https://github.com/ImranR98/Obtainium) can follow them for you.
 
 There's also an F-Droid repository with the same APKs, for F-Droid and the other apps that read F-Droid repos.
 [Open it on your phone](https://eugeniusz-gienek.github.io/SwarmUI-Android/fdroid/repo?fingerprint=A0CC947EE80AA887867C409480AE14CA1112CC8BDE95E4F4982A19698A14DD3B), or add it in the app under
