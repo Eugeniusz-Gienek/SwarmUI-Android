@@ -559,8 +559,8 @@
     <string name="key_where">Отримати ключ</string>
     <string name="key_where_words">На сторінці твого облікового запису, у браузері</string>
     <string name="key_remove">Прибрати ключ</string>
-    <string name="phone_tall">Цей телефон, вертикально</string>
-    <string name="phone_wide">Цей телефон, горизонтально</string>
+    <string name="phone_tall">Цей екран, вертикально</string>
+    <string name="phone_wide">Цей екран, горизонтально</string>
     <string name="rename_server">Дати цьому серверу назву</string>
     <string name="rename_server_words">«Дім» читається легше за адресу</string>
     <string name="download_finishing">Завантажено. ComfyUI саме дізнається про це, це триватиме кілька секунд…</string>

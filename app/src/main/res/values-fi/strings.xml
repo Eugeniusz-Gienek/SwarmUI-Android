@@ -559,8 +559,8 @@
     <string name="key_where">Hanki avain</string>
     <string name="key_where_words">Tilisi sivulla siellä, selaimessa</string>
     <string name="key_remove">Poista avain</string>
-    <string name="phone_tall">Tämä puhelin, pystyssä</string>
-    <string name="phone_wide">Tämä puhelin, vaakana</string>
+    <string name="phone_tall">Tämä näyttö, pystyssä</string>
+    <string name="phone_wide">Tämä näyttö, vaakana</string>
     <string name="rename_server">Anna tälle palvelimelle nimi</string>
     <string name="rename_server_words">”Koti” on helpompi lukea kuin osoite</string>
     <string name="download_finishing">Ladattu. ComfyUI saa juuri tiedon siitä, se kestää muutaman sekunnin…</string>

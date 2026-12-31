@@ -59,7 +59,7 @@ final class ModelsPage extends Page {
 
     @Override
     View make() {
-        LinearLayout page = Ui.column(activity);
+        LinearLayout page = new Middle(activity, 760);
         header = Ui.column(activity);
         page.addView(header);
         chips = Ui.row(activity);

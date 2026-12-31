@@ -72,9 +72,17 @@ final class Sheet {
         pull(top, frame);
         frame.addView(inside, new LinearLayout.LayoutParams(Ui.FULL, scrolls ? Ui.WRAP : 0, scrolls ? 0 : 1));
         // Above the keyboard and the navigation bar, and with a bit of air around it
-        LinearLayout air = Ui.column(context);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(Ui.FULL, scrolls ? Ui.WRAP : Ui.FULL);
+        LinearLayout air = new LinearLayout(context) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                // Each time, because the phone can be turned while this is open
+                params.width = Math.min(Ui.dp(c, 560), MeasureSpec.getSize(widthSpec) - Ui.dp(c, 16));
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        air.setOrientation(LinearLayout.VERTICAL);
         air.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(Math.min(Ui.dp(c, 560), context.getResources().getDisplayMetrics().widthPixels - Ui.dp(c, 16)), scrolls ? Ui.WRAP : Ui.FULL);
         air.addView(frame, params);
         air.setOnClickListener(v -> dialog.dismiss());
         frame.setClickable(true);

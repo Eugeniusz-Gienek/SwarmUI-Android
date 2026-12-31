@@ -1,0 +1,3 @@
+- Tablets: the tabs are at the side when it lies, the picture is big on top when it stands, lists stay readable, and the gallery shows bigger pictures
+- Pages and menus aren't cut off any more when you turn the phone while they're open
+- New since 1.3: a history of your prompts if you want one, and an app lock that asks every time

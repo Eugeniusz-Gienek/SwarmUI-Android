@@ -1797,6 +1797,109 @@ public class SwarmTest {
                 .putExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri.fromFile(file))));
     }
 
+    /** Something that's open while the phone is turned gets its width anew. */
+    @Test
+    public void ma_turningPages() {
+        MainActivity activity = Phone.open();
+        ready();
+        try {
+            TestTurn.turn(true);
+            SystemClock.sleep(2500);
+            Phone.on(() -> {
+                Ui.keyboard(activity.getWindow().getDecorView(), false);
+                activity.open(new SettingsPage(activity));
+            });
+            Phone.see(words(R.string.privacy));
+            Phone.fits("settings, sideways");
+            TestTurn.turn(false);
+            SystemClock.sleep(2500);
+            Phone.fits("settings, turned upright");
+            Phone.picture("28b-settings-turned");
+            Phone.on(() -> new Sheet(activity).title("Turn me").words("These are quite a few words, so that they need all the room there is, and a bit more than that.").buttons("No", "Yes", () -> { }).show());
+            Phone.see("Turn me");
+            Phone.fits("menu, upright");
+            TestTurn.turn(true);
+            SystemClock.sleep(2500);
+            Phone.fits("menu, turned sideways");
+            TestTurn.turn(false);
+            SystemClock.sleep(2500);
+            Phone.fits("menu, turned upright");
+            Phone.picture("28c-menu-turned");
+        } finally {
+            TestTurn.turn(false);
+            Phone.on(() -> Sheet.forget(activity));
+        }
+    }
+
+    /** An 11-inch tablet with 1200×1920, in the two sizes that makers choose for it. */
+    @Test
+    public void mb_tablet() {
+        try {
+            for (String density : new String[]{"240", "320"}) {
+                Phone.shell("wm size 1200x1920");
+                Phone.shell("wm density " + density);
+                SystemClock.sleep(4000);
+                MainActivity activity = Phone.open();
+                ready();
+                Phone.on(() -> {
+                    Ui.keyboard(activity.getWindow().getDecorView(), false);
+                    swarm().store.set(Store.HISTORY, true);
+                    activity.create().write(false, IDEA);
+                });
+                chooses("demo/meadow-xl", "watercolor");
+                makesPicture();
+                for (boolean side : new boolean[]{false, true}) {
+                    TestTurn.turn(side);
+                    SystemClock.sleep(3000);
+                    String where = "40-tablet-" + density + (side ? "-lying-" : "-standing-");
+                    Phone.on(() -> activity.go(MainActivity.CREATE));
+                    Phone.see(words(R.string.generate));
+                    tablet(activity, where + "1-create");
+                    Phone.on(() -> activity.go(MainActivity.GALLERY));
+                    SystemClock.sleep(1500);
+                    tablet(activity, where + "2-gallery");
+                    Phone.on(() -> activity.go(MainActivity.MODELS));
+                    Phone.see("meadow-xl");
+                    tablet(activity, where + "3-models");
+                    Phone.on(() -> activity.go(MainActivity.SERVER));
+                    SystemClock.sleep(1000);
+                    tablet(activity, where + "4-server");
+                    Phone.on(() -> activity.open(new SettingsPage(activity)));
+                    tablet(activity, where + "5-settings");
+                    Phone.on(() -> activity.open(new HistoryPage(activity)));
+                    Phone.see(IDEA);
+                    tablet(activity, where + "6-history");
+                    Phone.on(() -> activity.go(MainActivity.CREATE));
+                    Phone.tap(words(R.string.finished_picture));
+                    SystemClock.sleep(1000);
+                    tablet(activity, where + "7-picture");
+                    Phone.tap(words(R.string.details));
+                    Phone.see(words(R.string.select_text));
+                    SystemClock.sleep(600);
+                    tablet(activity, where + "8-details");
+                    Phone.on(() -> Sheet.forget(activity));
+                }
+                TestTurn.turn(false);
+            }
+        } finally {
+            TestTurn.turn(false);
+            Phone.shell("wm size reset");
+            Phone.shell("wm density reset");
+            SystemClock.sleep(4000);
+            Phone.on(() -> {
+                swarm().store.set(Store.HISTORY, false);
+                History.get(Phone.CONTEXT).remove(one -> true, () -> { });
+            });
+        }
+    }
+
+    private static void tablet(MainActivity activity, String where) {
+        SystemClock.sleep(500);
+        Phone.picture(where, 0.4f);
+        Phone.fits(where);
+        Phone.comfortable(activity, where);
+    }
+
     @Test
     public void m_turning() {
         MainActivity activity = Phone.open();

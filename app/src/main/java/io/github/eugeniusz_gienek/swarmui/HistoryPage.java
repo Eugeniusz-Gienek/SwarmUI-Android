@@ -32,7 +32,7 @@ final class HistoryPage extends Page {
 
     @Override
     View make() {
-        LinearLayout page = Ui.column(activity);
+        LinearLayout page = new Middle(activity, 760);
         clean = Ui.iconButton(activity, R.drawable.ic_delete, R.string.history_clean, () -> clean(activity, this::read));
         page.addView(top(text(R.string.history), true, clean));
         search = Ui.input(activity, text(R.string.search), "", Ui.NAME);
@@ -40,9 +40,10 @@ final class HistoryPage extends Page {
             wanted = text.trim().toLowerCase(Locale.ROOT);
             filter();
         });
-        LinearLayout.LayoutParams params = Ui.wide();
-        params.setMargins(dp(16), 0, dp(16), dp(8));
-        page.addView(search, params);
+        LinearLayout box = Ui.column(activity);
+        box.setPadding(dp(16), 0, dp(16), dp(8));
+        box.addView(search, Ui.wide());
+        page.addView(box);
         notes = Ui.column(activity);
         notes.setPadding(dp(16), dp(4), dp(16), 0);
         page.addView(notes);

@@ -40,7 +40,7 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
 - **Gallery** of everything on the server, with search, folders and stars. Take over the settings of any picture, with one tap, also from a file. Or
   only one of them
 - **Removing the background** of any picture, with SwarmUI's own tool for it
-- **Pictures in the shape of your phone**: "This phone" is one of the resolutions, upright and sideways
+- **Pictures in the shape of your phone or tablet**: "This screen" is one of the resolutions, upright and sideways
 - **Downloading models** from CivitAI, Hugging Face or any link. Paste the link, or share it from the browser to the app. It fills in what CivitAI knows
   about it, the server does the download, and there's a "Use" button at the end. Keys for what only your account can get are entered here as well
 - **LoRAs with their picture and their keywords**, for the prompt and for the negative prompt, each of them one tap away. If one doesn't fit the model, there's a sign
@@ -53,6 +53,7 @@ You need a SwarmUI that's running somewhere, on your computer or on a server. Th
 - **The server**: memory, graphics cards, backends, the log live
 - Generating goes on when you leave the app, and it tells you when it's done. If the phone loses the connection in the middle, the app
   gets the pictures afterwards
+- **Tablets**: picture and fields next to each other when it lies, a big picture on top when it stands
 - Several servers, light, dark and black, in English, German, Spanish, Finnish, French, Polish, Portuguese and Ukrainian. SwarmUI's fields are
   translated too, as far as the app knows them. The English name is always one tap away, the search finds both, and a switch brings the English ones back
 

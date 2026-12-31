@@ -101,6 +101,24 @@ final class Phone {
         return all;
     }
 
+    /** Nothing sticks out at the sides, except in rows that are meant to be pushed. */
+    static void fits(String where) {
+        List<String> out = get(() -> {
+            List<String> all = new ArrayList<>();
+            for (View view : views()) {
+                boolean strip = false;
+                for (android.view.ViewParent up = view.getParent(); up instanceof View; up = up.getParent()) strip |= up instanceof android.widget.HorizontalScrollView;
+                if (strip || view.getWidth() == 0 || !(view instanceof TextView || view.isClickable())) continue;
+                int[] at = new int[2];
+                view.getLocationInWindow(at);
+                int room = view.getRootView().getWidth();
+                if (at[0] < 0 || at[0] + view.getWidth() > room) all.add(view + " " + (view instanceof TextView ? ((TextView) view).getText() : view.getContentDescription()) + ": " + at[0] + " to " + (at[0] + view.getWidth()) + " of " + room);
+            }
+            return all;
+        });
+        org.junit.Assert.assertTrue(where + ": " + out, out.isEmpty());
+    }
+
     static String words() {
         return get(() -> {
             StringBuilder all = new StringBuilder();

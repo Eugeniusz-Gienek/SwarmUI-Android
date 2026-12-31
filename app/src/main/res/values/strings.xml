@@ -562,8 +562,8 @@
     <string name="key_where">Get a key</string>
     <string name="key_where_words">On the page of your account there, in the browser</string>
     <string name="key_remove">Remove the key</string>
-    <string name="phone_tall">This phone, upright</string>
-    <string name="phone_wide">This phone, sideways</string>
+    <string name="phone_tall">This screen, upright</string>
+    <string name="phone_wide">This screen, sideways</string>
     <string name="rename_server">Give this server a name</string>
     <string name="rename_server_words">“Home” is easier to read than an address</string>
     <string name="download_finishing">Downloaded. ComfyUI is being told about it, that takes a few seconds…</string>

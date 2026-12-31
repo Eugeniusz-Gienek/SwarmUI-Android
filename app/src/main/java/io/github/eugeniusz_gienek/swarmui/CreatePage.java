@@ -74,8 +74,10 @@ final class CreatePage extends Page implements FieldViews.Changes {
     @Override
     View make() {
         views = new FieldViews(activity, this);
-        boolean wide = activity.getResources().getConfiguration().screenWidthDp >= 720;
-        LinearLayout page = Ui.column(activity);
+        android.content.res.Configuration screen = activity.getResources().getConfiguration();
+        // A tablet that stands has enough room for a big picture on top. Next to it there would only be a hole below it
+        boolean wide = screen.screenWidthDp >= 720 && screen.screenWidthDp > screen.screenHeightDp;
+        LinearLayout page = wide ? Ui.column(activity) : new Middle(activity, 760);
         page.addView(header());
         content = Ui.column(activity);
         content.setPadding(dp(12), dp(2), dp(12), dp(16));
@@ -94,7 +96,7 @@ final class CreatePage extends Page implements FieldViews.Changes {
         thumbStrip = Ui.strip(activity, thumbs);
         stageBox.addView(thumbStrip, Ui.wide());
         if (wide) {
-            // Next to each other on tablets, unfolded phones, and when the phone lies on its side
+            // Next to each other on tablets and phones that lie on their side
             LinearLayout both = Ui.row(activity);
             both.setGravity(Gravity.TOP);
             stageBox.setPadding(dp(12), 0, 0, dp(12));

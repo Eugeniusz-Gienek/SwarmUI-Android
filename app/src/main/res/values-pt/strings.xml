@@ -559,8 +559,8 @@
     <string name="key_where">Obter uma chave</string>
     <string name="key_where_words">Na página da tua conta lá, no navegador</string>
     <string name="key_remove">Remover a chave</string>
-    <string name="phone_tall">Este telemóvel, ao alto</string>
-    <string name="phone_wide">Este telemóvel, deitado</string>
+    <string name="phone_tall">Este ecrã, ao alto</string>
+    <string name="phone_wide">Este ecrã, deitado</string>
     <string name="rename_server">Dar um nome a este servidor</string>
     <string name="rename_server_words">“Casa” lê-se melhor do que um endereço</string>
     <string name="download_finishing">Descarregado. O ComfyUI está a ficar a saber, demora uns segundos…</string>

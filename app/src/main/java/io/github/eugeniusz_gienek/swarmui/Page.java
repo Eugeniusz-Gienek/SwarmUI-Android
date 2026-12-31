@@ -90,13 +90,12 @@ abstract class Page implements Swarm.Watcher {
 
     /** A page that's a column to scroll through, under its title. */
     final View scrolling(View top, LinearLayout inside) {
-        LinearLayout page = Ui.column(activity);
+        LinearLayout page = new Middle(activity, 640);
         page.addView(top);
         ScrollView scroll = new ScrollView(activity);
         scroll.setClipToPadding(false);
         inside.setPadding(dp(16), dp(4), dp(16), dp(24));
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(Math.min(dp(640), activity.getResources().getDisplayMetrics().widthPixels), Ui.WRAP, Gravity.CENTER_HORIZONTAL);
-        scroll.addView(inside, params);
+        scroll.addView(inside, new FrameLayout.LayoutParams(Ui.FULL, Ui.WRAP));
         page.addView(scroll, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
         return page;
     }

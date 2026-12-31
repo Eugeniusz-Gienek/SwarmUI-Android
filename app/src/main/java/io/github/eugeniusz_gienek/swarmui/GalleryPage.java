@@ -65,7 +65,7 @@ final class GalleryPage extends Page {
         page.addView(notes);
         grid = new GridView(activity);
         grid.setNumColumns(GridView.AUTO_FIT);
-        grid.setColumnWidth(dp(112));
+        grid.setColumnWidth(dp(across()));
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.setHorizontalSpacing(dp(4));
         grid.setVerticalSpacing(dp(4));
@@ -77,6 +77,16 @@ final class GalleryPage extends Page {
         page.addView(grid, new LinearLayout.LayoutParams(Ui.FULL, 0, 1));
         fillHeader();
         return page;
+    }
+
+    /** How wide a picture is at least. With more room they're bigger, not only more. */
+    private int across() {
+        return activity.getResources().getConfiguration().screenWidthDp >= 600 ? 168 : 112;
+    }
+
+    @Override
+    void resized() {
+        if (grid != null) grid.setColumnWidth(dp(across()));
     }
 
     private void fillHeader() {
@@ -289,7 +299,7 @@ final class GalleryPage extends Page {
             cell = (FrameLayout) old;
         }
         String sort = shot.sort();
-        if (swarm.api != null) Pictures.get(activity).show((ImageView) cell.getChildAt(0), swarm.api, sort.equals("html") ? null : Pictures.small(swarm.api, shot.src), dp(160), null);
+        if (swarm.api != null) Pictures.get(activity).show((ImageView) cell.getChildAt(0), swarm.api, sort.equals("html") ? null : Pictures.small(swarm.api, shot.src), dp(across() + 48), null);
         Ui.show(cell.getChildAt(1), !sort.equals("image"));
         Ui.show(cell.getChildAt(2), shot.starred());
         Ui.show(cell.getChildAt(3), chosen.contains(shot));

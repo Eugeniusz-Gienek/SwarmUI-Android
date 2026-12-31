@@ -140,17 +140,24 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         if (saved == null) arrived(getIntent());
     }
 
-    /** A phone that lies on its side has no height to give away, so the buttons go to the side. */
+    /** A phone that lies on its side has no height to give away, so the buttons go to the side. A tablet has width to give away then. */
+    private boolean aside() {
+        Configuration screen = getResources().getConfiguration();
+        return screen.screenHeightDp < 480 || screen.screenWidthDp >= 720 && screen.screenWidthDp > screen.screenHeightDp;
+    }
+
+    /** Not even that much height that the buttons could sit together. */
     private boolean low() {
         return getResources().getConfiguration().screenHeightDp < 480;
     }
 
     private void arrange() {
-        boolean low = low();
+        boolean aside = aside();
         root.removeAllViews();
-        root.setOrientation(low ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        bar.setOrientation(low ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        if (low) {
+        root.setOrientation(aside ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        bar.setOrientation(aside ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        if (aside) {
             root.addView(bar, new LinearLayout.LayoutParams(Ui.WRAP, Ui.FULL));
             root.addView(frame, new LinearLayout.LayoutParams(0, Ui.FULL, 1));
         } else {
@@ -216,11 +223,11 @@ public class MainActivity extends Activity implements Swarm.Watcher {
         boolean whole = current != null && current.whole();
         boolean withBar = stack.isEmpty() && !typing;
         Ui.show(bar, withBar);
-        boolean low = low();
-        if (low) bar.setPadding(edges[0], edges[1], 0, edges[3]);
+        boolean aside = aside();
+        if (aside) bar.setPadding(edges[0], edges[1], 0, edges[3]);
         else bar.setPadding(edges[0], 0, edges[2], edges[3]);
         if (whole) frame.setPadding(0, 0, 0, 0);
-        else if (low) frame.setPadding(withBar ? 0 : edges[0], edges[1], edges[2], edges[3]);
+        else if (aside) frame.setPadding(withBar ? 0 : edges[0], edges[1], edges[2], edges[3]);
         else frame.setPadding(edges[0], edges[1], edges[2], withBar ? 0 : edges[3]);
     }
 
@@ -251,7 +258,10 @@ public class MainActivity extends Activity implements Swarm.Watcher {
             button.setContentDescription(getString(names[i]));
             Ui.role(button);
             button.setOnClickListener(v -> go(which));
-            bar.addView(button, low() ? new LinearLayout.LayoutParams(Ui.dp(this, 88), 0, 1) : new LinearLayout.LayoutParams(0, Ui.WRAP, 1));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, Ui.WRAP, 1);
+            if (low()) params = new LinearLayout.LayoutParams(Ui.dp(this, 88), 0, 1);
+            else if (aside()) params = new LinearLayout.LayoutParams(Ui.dp(this, 88), Ui.dp(this, 84));
+            bar.addView(button, params);
         }
     }
 
